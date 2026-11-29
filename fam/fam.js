@@ -19,6 +19,9 @@ MF.toast=function(t){var e=document.getElementById('mfToast');if(!e){e=document.
 MF.head=function(title,cat,sub){var m=document.querySelector('main');var h=document.createElement('div');
   h.innerHTML='<div class="mf-head"><a class="mf-home" href="../#'+cat+'" aria-label="몽치치 패밀리로 돌아가기">🏠</a><h1>'+title+'</h1></div>'+(sub?'<p class="mf-sub">'+sub+'</p>':'');
   m.insertBefore(h,m.firstChild);
+  /* 가족 공유가 꺼진 폰에는 켜는 길을 맨 위에 보여 줍니다(켜면 사라져요) */
+  if(!cfg()){var t=document.createElement('a');t.href='../fam/';t.className='card tap';t.style.cssText='display:block;text-decoration:none;color:inherit;background:#fff7d6';
+    t.innerHTML='📱 지금은 <b>이 폰에서만</b> 보여요. 가족이 서로 보려면 여기를 눌러 <b>가족 공유</b>를 켜 주세요. <span class="muted">(폰마다 같은 가족 비밀번호를 한 번만 넣으면 돼요)</span>';h.appendChild(t);}
   var f=document.createElement('p');f.className='mf-foot';f.innerHTML='<span id="mfSync">적은 내용은 이 기기에만 저장돼요.</span> <a href="../fam/">설정 · 공유 · 백업</a>';m.appendChild(f);};
 /* 가족 고르기 줄. opt.kids 아이만, opt.all '모두' 버튼 추가. 고른 사람은 기억해 둡니다. */
 MF.who=function(el,opt,cb){opt=opt||{};var list=MF.members().filter(function(x){return !opt.kids||x.kid;});if(!list.length)list=MF.members();
