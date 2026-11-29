@@ -120,9 +120,14 @@ var save0=MF.save;
 MF.save=function(k,v){var ok=save0(k,v);if(ok&&SK.indexOf(k)>=0&&cfg()){LS('mfs_d_'+k,'1');clearTimeout(timers[k]);timers[k]=setTimeout(function(){syncKey(k);},700);}return ok;};
 /* 설정 화면에서 쓰는 것 */
 MF.shareProbe=function(){return MF._rpc('fam_get',{p_room:'0000000000000000000000000000000000000000',p_keys:['x']}).then(function(){return true;},function(){return false;});};
-MF.shareOn=function(pass){return derive(pass).then(function(c){LS('mfs_cfg',JSON.stringify(c));keyCache=null;SK.forEach(function(k){LS('mfs_v_'+k,null);LS('mfs_b_'+k,null);if(LS('mf_'+k)!=null)LS('mfs_d_'+k,'1');});
-    return MF._rpc('fam_get',{p_room:c.room,p_keys:SK}).then(function(rows){return Promise.all(SK.map(function(k){return runKey(k,0);})).then(function(){return{existing:rows.length};});});})
-    .catch(function(e){MF.shareOff();throw e;});};
+function begin(c){LS('mfs_cfg',JSON.stringify(c));keyCache=null;SK.forEach(function(k){LS('mfs_v_'+k,null);LS('mfs_b_'+k,null);if(LS('mf_'+k)!=null)LS('mfs_d_'+k,'1');});
+  return MF._rpc('fam_get',{p_room:c.room,p_keys:SK}).then(function(rows){return Promise.all(SK.map(function(k){return runKey(k,0);})).then(function(){return{existing:rows.length};});}).catch(function(e){MF.shareOff();throw e;});}
+MF.shareOn=function(pass){return derive(pass).then(begin);};
+/* 초대 링크: 방 번호와 열쇠를 주소의 # 뒤에 담습니다(# 뒤는 서버로 가지 않아요). 링크를 받은 폰은 비밀번호 없이 같은 방에 들어옵니다. */
+MF.shareInvite=function(base){var c=cfg();if(!c)return '';return base+'#join='+c.room+'.'+c.key.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
+MF.parseInvite=function(t){var m=/join=([0-9a-f]{40})\.([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/.exec(String(t||''));if(!m)return null;return{room:m[1],key:m[2].replace(/-/g,'+').replace(/_/g,'/')+'='};};
+MF.shareRoom=function(){var c=cfg();return c?c.room:'';};
+MF.shareJoin=function(t){var c=MF.parseInvite(t);if(!c)return Promise.reject(new Error('bad invite'));return begin(c);};
 MF.shareOff=function(){LS('mfs_cfg',null);SK.forEach(function(k){LS('mfs_v_'+k,null);LS('mfs_b_'+k,null);LS('mfs_d_'+k,null);});keyCache=null;};
 MF.markAllDirty=function(){SK.forEach(function(k){if(LS('mf_'+k)!=null)LS('mfs_d_'+k,'1');});};
 MF.stars=function(n){n=+n||0;return '<span style="color:#f2a100;letter-spacing:1px">'+'★'.repeat(n)+'</span><span style="color:#d9d2c2;letter-spacing:1px">'+'★'.repeat(5-n)+'</span>';};
