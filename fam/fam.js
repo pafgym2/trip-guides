@@ -26,6 +26,8 @@ MF.who=function(el,opt,cb){opt=opt||{};var list=MF.members().filter(function(x){
   function draw(){el.className='mf-who';el.innerHTML=(opt.all?'<button data-id="all" aria-pressed="'+(cur==='all')+'">모두</button>':'')+list.map(function(x){return '<button data-id="'+x.id+'" style="--c:'+x.color+'" aria-pressed="'+(cur===x.id)+'">'+MF.esc(x.name)+'</button>';}).join('');}
   el.onclick=function(e){var b=e.target.closest('button');if(!b)return;cur=b.dataset.id;MF.save(key,cur);draw();cb(cur);};draw();cb(cur);return{get:function(){return cur;},list:list};};
 /* 입력 창. fields: [{k,label,type:'text|date|time|number|select|opts|stars|textarea|who',opts:[[값,이름]],ph,req,step,kids}] */
+function clean(t){return String(t==null?'':t).replace(/,/g,'.').replace(/[^0-9.\-]/g,'');}
+function num(t){return parseFloat(clean(t));}
 MF.form=function(o){var v=Object.assign({},o.value||{}),old=document.getElementById('mfSheet');if(old)old.remove();
   var root=document.createElement('div');root.id='mfSheet';
   var h='<div class="sh" role="dialog" aria-modal="true"><h2>'+MF.esc(o.title)+'</h2>';
@@ -34,16 +36,22 @@ MF.form=function(o){var v=Object.assign({},o.value||{}),old=document.getElementB
     else if(f.type==='select')h+='<select data-k="'+f.k+'">'+f.opts.map(function(x){return '<option value="'+MF.esc(x[0])+'"'+(String(val)===String(x[0])?' selected':'')+'>'+MF.esc(x[1])+'</option>';}).join('')+'</select>';
     else if(f.type==='opts'||f.type==='stars'||f.type==='who'){var op=f.type==='stars'?[1,2,3,4,5].map(function(n){return[n,'★'.repeat(n)];}):f.type==='who'?MF.members().filter(function(x){return !f.kids||x.kid;}).map(function(x){return[x.id,x.name];}):f.opts;
       h+='<div class="opts" data-k="'+f.k+'">'+op.map(function(x){return '<button type="button" data-v="'+MF.esc(x[0])+'" aria-pressed="'+(String(val)===String(x[0]))+'">'+MF.esc(x[1])+'</button>';}).join('')+'</div>';}
-    else h+='<input type="'+(f.type||'text')+'" data-k="'+f.k+'" value="'+MF.esc(val)+'" placeholder="'+MF.esc(f.ph||'')+'"'+(f.type==='number'?' inputmode="decimal" step="'+(f.step||'any')+'"':'')+(f.max?' maxlength="'+f.max+'"':'')+' autocomplete="off">';});
+    else if(f.type==='step')h+='<div class="stp" data-base="'+(f.base||f.def||0)+'"><div class="stp-in"><input type="text" inputmode="decimal" data-num="1" data-k="'+f.k+'" value="'+MF.esc(val)+'" placeholder="'+MF.esc(f.ph||'0.0')+'" autocomplete="off" enterkeyhint="done" maxlength="6"><span>'+MF.esc(f.unit||'')+'</span></div><div class="stp-b">'+[-1,-0.1,0.1,1].map(function(d){return '<button type="button" data-d="'+d+'">'+(d>0?'+':'−')+Math.abs(d)+'</button>';}).join('')+'</div></div>';
+    else h+='<input type="'+(f.type==='number'?'text':(f.type||'text'))+'" data-k="'+f.k+'" value="'+MF.esc(val)+'" placeholder="'+MF.esc(f.ph||'')+'"'+(f.type==='number'?' inputmode="decimal" data-num="1" enterkeyhint="done"':'')+(f.max?' maxlength="'+f.max+'"':'')+' autocomplete="off">';});
   h+='<div class="acts">'+(o.onDelete?'<button class="btn del" data-a="del">지우기</button>':'')+'<button class="btn" data-a="x">취소</button><button class="btn go" data-a="ok">저장</button></div></div>';
   root.innerHTML=h;document.body.appendChild(root);
   root.addEventListener('click',function(e){if(e.target===root){root.remove();return;}var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.d!==undefined){var bx=b.closest('.stp'),inp=bx.querySelector('input'),cur=num(inp.value);if(isNaN(cur))cur=+bx.dataset.base||0;inp.value=String(Math.max(0,Math.round((cur+ +b.dataset.d)*10)/10));return;}
     if(b.dataset.v!==undefined){var g=b.parentNode;v[g.dataset.k]=b.dataset.v;g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});return;}
     if(b.dataset.a==='x'){root.remove();return;}
     if(b.dataset.a==='del'){if(confirm('지울까요? 되돌릴 수 없어요.')){root.remove();o.onDelete();}return;}
-    if(b.dataset.a==='ok'){root.querySelectorAll('[data-k]').forEach(function(i){if(i.classList.contains('opts'))return;v[i.dataset.k]=i.value.trim();});
+    if(b.dataset.a==='ok'){root.querySelectorAll('[data-k]').forEach(function(i){if(i.classList.contains('opts'))return;v[i.dataset.k]=i.dataset.num?clean(i.value):i.value.trim();});
       for(var j=0;j<o.fields.length;j++){var f=o.fields[j];if(f.req&&(v[f.k]==null||v[f.k]==='')){MF.toast(f.label+'을(를) 넣어 주세요');return;}}
-      root.remove();o.onSave(v);}});
+      if(o.onSave(v)===false)return;root.remove();}});
+  /* 숫자 자판에서 '완료/엔터'를 누르면 자판을 내립니다 */
+  root.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur();}});
+  /* 폰 자판이 올라와도 입력 창과 저장 버튼이 가려지지 않게, 보이는 화면 크기에 맞춥니다 */
+  var vv=window.visualViewport;if(vv){var fit=function(){if(!root.isConnected){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit);return;}root.style.top=vv.offsetTop+'px';root.style.bottom='auto';root.style.height=vv.height+'px';};vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();}
   var first=root.querySelector('input[type=text],textarea');if(first&&!o.value)setTimeout(function(){try{first.focus();}catch(e){}},60);};
 /* ---------- 가족 공유(폰끼리 같이 보기) ----------
    가족 비밀번호로 이 기기에서 내용을 잠근(AES-GCM) 뒤 공용 저장소에 올립니다. 저장소에는 잠긴 글자만 있고, 방 번호도 비밀번호에서 만들어져서
