@@ -85,7 +85,8 @@ footer{grid-area:foot;text-align:center;margin:0}
   </a>
 
   <div class="row games">
-    <a class="tile" href="games/train.html" style="--c:#bfeeb8"><span class="tag new">NEW</span><canvas data-t="train"></canvas><span class="label"><span class="nm">기차 운전</span></span></a>
+    <a class="tile" href="games/shooter.html" style="--c:#8fd3f7"><span class="tag new">NEW</span><canvas data-t="shoot"></canvas><span class="label"><span class="nm">하늘 수비대</span></span></a>
+    <a class="tile" href="games/train.html" style="--c:#bfeeb8"><canvas data-t="train"></canvas><span class="label"><span class="nm">기차 운전</span></span></a>
     <a class="tile" href="games/skate.html" style="--c:var(--ice)"><canvas data-t="skate"></canvas><span class="label"><span class="nm">아이스 대시</span></span></a>
     <a class="tile" href="games/racing.html" style="--c:var(--grass)"><canvas data-t="race"></canvas><span class="label"><span class="nm">레이싱</span></span></a>
     <a class="tile" href="games/puppy.html" style="--c:#ffe9c7"><canvas data-t="puppy"></canvas><span class="label"><span class="nm">멍멍 구조대</span></span></a>
@@ -169,6 +170,13 @@ const D={
   g.fillStyle='#2a2740';g.beginPath();g.moveTo(x0+60*u,by-10*u);g.lineTo(x0+68*u,by);g.lineTo(x0+58*u,by);g.fill();
   [[-24,4],[-12,4],[8,7],[24,7],[40,4],[52,4]].forEach(p=>{g.fillStyle='#2a2740';g.beginPath();g.arc(x0+p[0]*u,by-p[1]*u,p[1]*u,0,TAU);g.fill();g.fillStyle='#e2574c';g.beginPath();g.arc(x0+p[0]*u,by-p[1]*u,p[1]*u*.55,0,TAU);g.fill();});
   g.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<4;i++){const k=((t*.9+i*.25)%1);g.beginPath();g.arc(x0+(52-k*38)*u,by-(42+k*22)*u,(3+k*7)*u,0,TAU);g.fill();}},
+ shoot(g,w,h,t){const H=h-30,sk=g.createLinearGradient(0,0,0,h);sk.addColorStop(0,'#46aeea');sk.addColorStop(1,'#86d8f8');g.fillStyle=sk;g.fillRect(0,0,w,h);
+  const u=Math.max(.5,Math.min(w/150,H/95)),C=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,TAU);g.fill();},E=(x,y,a,b)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,TAU);g.fill();};
+  g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<3;i++){const y=((t*30+i*H/3)%(H+30))-15,x=w*(.15+i*.34);C(x,y,9*u);C(x+9*u,y+2*u,7*u);C(x-9*u,y+2*u,6*u);}
+  const px=w*.5+Math.sin(t*1.6)*w*.18,py=H*.74;
+  g.fillStyle='#fff6a8';for(let i=0;i<4;i++){const y=py-18*u-((t*120+i*H/4)%(H*.7));g.fillRect(px-1.5*u,y,3*u,8*u);}
+  const bx=w*.5+Math.sin(t*1.1+1)*w*.25,by=H*.22;g.fillStyle='rgba(255,255,255,.85)';E(bx-8*u,by-7*u,7*u,4*u);E(bx+8*u,by-7*u,7*u,4*u);g.fillStyle='#ffd84d';E(bx,by,10*u,11*u);g.fillStyle='#7a5230';g.fillRect(bx-9*u,by+3*u,18*u,3*u);g.fillStyle='#4a3f6b';C(bx-3.5*u,by-3*u,1.4*u);C(bx+3.5*u,by-3*u,1.4*u);
+  g.fillStyle='#fff1a8';g.beginPath();g.ellipse(px,py+2*u,22*u,6*u,0,0,TAU);g.fill();g.fillStyle='#ffd84d';E(px,py,9*u,16*u);g.fillStyle='#fff7ee';C(px,py-3*u,5.4*u);g.fillStyle='#4a3f6b';C(px-2*u,py-3.5*u,1*u);C(px+2*u,py-3.5*u,1*u);g.fillStyle='#ffb347';E(px,py+18*u,3*u,(5+Math.sin(t*30)*1.5)*u);},
  roo(g,w,h,t){const H=h-30,gy=H*.8;const sk=g.createLinearGradient(0,0,0,gy);sk.addColorStop(0,'#7fd0ff');sk.addColorStop(1,'#ffe9b8');g.fillStyle=sk;g.fillRect(0,0,w,h);
   g.fillStyle='#fff3a8';g.beginPath();g.arc(w*.8,H*.2,Math.min(12,H*.13),0,TAU);g.fill();g.fillStyle='#e9a468';g.beginPath();g.moveTo(w*.42,gy);g.lineTo(w*.5,gy-H*.3);g.lineTo(w*.92,gy-H*.27);g.lineTo(w,gy-H*.12);g.lineTo(w,gy);g.closePath();g.fill();
   g.fillStyle='#cf5f2f';g.fillRect(0,gy,w,h);g.strokeStyle=INK;g.lineWidth=2.5;g.beginPath();g.moveTo(0,gy);g.lineTo(w,gy);g.stroke();
