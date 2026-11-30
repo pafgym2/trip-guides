@@ -4,23 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#fbf4e6">
+<meta name="theme-color" content="#f4f5f7">
 <title>가족 일정표 · 몽치치 패밀리</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="../fam/fam.css">
 <style>
-.day.today{background:#fff6cf;box-shadow:0 4px 0 var(--line)}
-.day.none{padding:6px 10px 6px 14px;margin-bottom:7px;background:rgba(255,253,248,.55);border-width:2px}
-.day.none h2{font-size:15.5px;margin:0;color:var(--ink2)}.day.none.today h2{color:var(--ink)}
+.day.today{box-shadow:0 0 0 2px var(--accent),var(--sh)}
+.day.none{padding:7px 10px 7px 16px;margin-bottom:6px;background:none;box-shadow:none;border-bottom:1px solid var(--line);border-radius:0}
+.day.none h2{font-size:14.5px;font-weight:600;margin:0;color:var(--ink2)}.day.none.today{background:var(--paper);border:0;border-radius:18px}.day.none.today h2{color:var(--ink)}
+.day .btn.sm{width:32px;height:32px;padding:0;border-radius:50%;font-size:17px;color:var(--ink2);background:var(--soft)}
 .ev .mf-av{margin-right:-2px}
-.ev{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1.5px solid rgba(42,36,64,.15);cursor:pointer}
+.ev{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
 .ev .tm{flex:none;width:46px;font-size:13px;font-weight:600;color:var(--ink2)}
 </style>
 </head>
 <body>
 <main>
-<div class="row" style="margin:0 0 12px"><button class="btn sm" id="prev" aria-label="지난주">←</button><div class="grow" style="text-align:center"><span class="big" id="wk"></span></div><button class="btn sm" id="now">이번 주</button><button class="btn sm" id="next" aria-label="다음 주">→</button></div>
+<div class="row" style="margin:0 0 12px"><button class="btn sm" id="prev" aria-label="지난주">‹</button><div class="grow" style="text-align:center"><span class="big" id="wk"></span></div><button class="btn sm" id="now">이번 주</button><button class="btn sm" id="next" aria-label="다음 주">›</button></div>
 <div id="days"></div>
 <button class="mf-add" id="add">+ 일정 추가</button>
 </main>
@@ -35,7 +35,7 @@ function evs(y){var dow=MF.parse(y).getDay();return D.filter(function(e){return 
 function draw(){var h='',t=MF.ymd(),end=new Date(wk);end.setDate(end.getDate()+6);
   $('wk').textContent=(wk.getMonth()+1)+'. '+wk.getDate()+' ~ '+(end.getMonth()+1)+'. '+end.getDate();
   for(var i=0;i<7;i++){var d=new Date(wk);d.setDate(d.getDate()+i);var y=MF.ymd(d),l=evs(y);
-    h+='<div class="card day'+(y===t?' today':'')+(l.length?'':' none')+'"><div class="row"><h2 class="grow">'+MF.day(y)+(y===t?' <span class="chip" style="--c:#ffd84d">오늘</span>':'')+(l.length?'':' <span class="muted" style="font-family:var(--f-body)">· 일정 없음</span>')+'</h2><button class="btn sm" data-add="'+y+'" aria-label="'+MF.day(y)+' 일정 추가">+</button></div>'+
+    h+='<div class="card day'+(y===t?' today':'')+(l.length?'':' none')+'"><div class="row"><h2 class="grow">'+MF.day(y)+(y===t?' <span class="chip" style="background:var(--accent);color:#fff">오늘</span>':'')+(l.length?'':' <span class="muted" style="font-weight:400">· 일정 없음</span>')+'</h2><button class="btn sm" data-add="'+y+'" aria-label="'+MF.day(y)+' 일정 추가">+</button></div>'+
       (l.length?l.map(function(e){var m=MF.member(e.who);return '<div class="ev" data-id="'+e.id+'"><span class="tm">'+(e.time||'하루')+'</span><span class="chip" style="--c:'+(e.who==='all'?'#fff':m.color)+'">'+MF.esc(e.who==='all'?'가족':m.name)+'</span><span class="grow">'+MF.esc(e.title)+(e.rep==='w'?' <span class="muted">매주</span>':'')+'</span></div>';}).join(''):'')+'</div>';}
   $('days').innerHTML=h;}
 function edit(e,date){MF.form({title:e?'일정 고치기':'일정 추가',value:e||{date:date||MF.ymd(),who:'all',rep:'n'},

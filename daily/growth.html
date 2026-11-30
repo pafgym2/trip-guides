@@ -4,38 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#fbf4e6">
+<meta name="theme-color" content="#f4f5f7">
 <title>키 · 몸무게 기록장 · 몽치치 패밀리</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="../fam/fam.css">
 <style>
-:root{--cm:#ff6b57;--kg:#3d9be0}
-.hero{position:relative;overflow:hidden;border-radius:22px;padding:14px 14px 12px;background:linear-gradient(160deg,var(--c,#ffd84d) 0%,#fffdf8 78%)}
-.hero .art{position:absolute;right:10px;top:6px;width:90px;height:auto;opacity:.95;pointer-events:none}
-.hero .nm{font-family:var(--f-disp);font-size:21px;line-height:1.2}
-.hero .nm{padding-top:22px}.hero .dt{font-size:12.5px;color:var(--ink2);margin-bottom:16px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;position:relative}
-.st{display:block;text-align:left;background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:9px 11px 8px;min-height:92px}
-.st[aria-pressed=true]{box-shadow:0 4px 0 var(--line);transform:translateY(-2px)}
-.st[data-t=cm][aria-pressed=true]{background:#fff0ec}.st[data-t=kg][aria-pressed=true]{background:#eaf5fd}
-.st .lb{display:block;font-size:13px;font-weight:700;color:var(--ink2)}
-.st .v{display:block;font-family:var(--f-disp);font-size:30px;line-height:1.15;white-space:nowrap}.st .v small{font-size:15px;color:var(--ink2);margin-left:2px}
-.st .v.none{font-size:17px;color:var(--ink2);padding:7px 0}
-.st .dl{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:0 7px;margin-top:2px;background:var(--soft);color:var(--ink2)}
-.st[data-t=cm] .dl.up{background:#ffe0d9;color:#c2412e}.st[data-t=kg] .dl.up,.st[data-t=kg] .dl.dn{background:#dcedfb;color:#22689f}
-.hero .msg{font-size:13.5px;margin:10px 2px 0;font-weight:500}
-.now{display:block;width:100%;margin-top:10px;font-family:var(--f-disp);font-size:18px;color:#fffdf8;background:var(--accent);border:3px solid var(--line);border-radius:14px;padding:9px;box-shadow:0 4px 0 var(--line)}
-.now:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.ch h2{display:flex;align-items:center;gap:7px}.ch h2 i{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--line);background:var(--k)}
+:root{--cm:#3b6cf6;--kg:#12b886}
+.hero{padding:16px}
+.hero .art{display:none}
+.hero .nm{font-weight:700;font-size:19px;line-height:1.2}
+.hero .dt{font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st{display:block;text-align:left;background:var(--soft);border:1.5px solid transparent;border-radius:14px;padding:11px 13px 10px;min-height:92px}
+.st[data-t=cm][aria-pressed=true]{background:#eef3ff;border-color:var(--cm)}.st[data-t=kg][aria-pressed=true]{background:#e7f8f1;border-color:var(--kg)}
+.st .lb{display:block;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.st .v{display:block;font-weight:700;font-size:28px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}.st .v small{font-size:14px;font-weight:600;color:var(--ink2);margin-left:2px}
+.st .v.none{font-size:15px;font-weight:500;color:var(--ink2);padding:8px 0}
+.st .dl{display:inline-block;font-size:11.5px;font-weight:600;border-radius:6px;padding:0 6px;margin-top:3px;background:rgba(20,24,40,.06);color:var(--ink2)}
+.st[data-t=cm] .dl.up{background:#dfe8ff;color:#2a55d0}.st[data-t=kg] .dl.up,.st[data-t=kg] .dl.dn{background:#d3f3e6;color:#0b8a61}
+.hero .msg{font-size:13.5px;margin:12px 2px 0;color:var(--ink2)}.hero .msg b{color:var(--ink)}
+.now{display:block;width:100%;margin-top:12px;font-weight:700;font-size:16px;color:#fff;background:var(--accent);border:0;border-radius:14px;padding:13px}
+.now:active{transform:scale(.98)}
+.ch h2{display:flex;align-items:center;gap:7px}.ch h2 i{width:9px;height:9px;border-radius:50%;background:var(--k)}
 .ch svg{width:100%;height:auto;display:block;margin-top:2px}
 .ln{stroke-dasharray:1;stroke-dashoffset:0;animation:dr .9s ease-out}
 @keyframes dr{from{stroke-dashoffset:1}}
 @media (prefers-reduced-motion:reduce){.ln{animation:none}}
 .none-art{text-align:center;padding:8px 0 4px;color:var(--ink2);font-size:13.5px}.none-art svg{width:150px;margin:0 auto 4px}
-.rec{align-items:center}.rec .d{font-family:var(--f-disp);font-size:16px}.rec .vals{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.pill{font-family:var(--f-disp);font-size:16px;border:2.5px solid var(--line);border-radius:999px;padding:1px 10px;background:#fff;white-space:nowrap}
-.pill.cm{background:#fff0ec}.pill.kg{background:#eaf5fd}
+.rec{align-items:center}.rec .d{font-weight:600;font-size:15px}.rec .vals{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-weight:700;font-size:14.5px;border:0;border-radius:8px;padding:2px 9px;background:var(--soft);white-space:nowrap}
+.pill.cm{background:#eef3ff;color:#2a55d0}.pill.kg{background:#e7f8f1;color:#0b8a61}
 </style>
 </head>
 <body>
@@ -50,45 +48,42 @@
 <script>
 (function(){'use strict';var $=function(id){return document.getElementById(id);};
 MF.head('키 · 몸무게 기록장','daily','날짜별로 적으면 얼마나 컸는지 그래프로 보여요.');
-var D=MF.load('growth',[]),who=null,tab='cm',COL={cm:'#ff6b57',kg:'#3d9be0'},NAME={cm:'키',kg:'몸무게'};
+var D=MF.load('growth',[]),who=null,tab='cm',COL={cm:'#3b6cf6',kg:'#12b886'},NAME={cm:'키',kg:'몸무게'};
 function save(){MF.save('growth',D);}
 function mineL(){return D.filter(function(x){return x.who===who;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});}
 function fx(n){return (Math.round(n*10)/10).toString();}
 function ymLab(s){var d=MF.parse(s);return String(d.getFullYear()).slice(2)+'.'+(d.getMonth()+1)+'.'+d.getDate();}
 /* 키 재는 벽 그림 */
-var ART='<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><rect x="86" y="6" width="22" height="108" rx="6" fill="#fffdf8" stroke="#2a2440" stroke-width="3"/>'+[18,30,42,54,66,78,90,102].map(function(y,i){return '<line x1="'+(i%2?98:93)+'" x2="106" y1="'+y+'" y2="'+y+'" stroke="#2a2440" stroke-width="2.5" stroke-linecap="round"/>';}).join('')+
-  '<line x1="38" x2="86" y1="42" y2="42" stroke="#2a2440" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"/><path d="M30 20l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z" fill="#ffd84d" stroke="#2a2440" stroke-width="2.2" stroke-linejoin="round"/>'+
-  '<circle cx="52" cy="58" r="15" fill="#ffe3c9" stroke="#2a2440" stroke-width="3"/><path d="M38 54c2-12 26-13 28 0-6-5-12 2-28 0z" fill="#2a2440"/><circle cx="47" cy="60" r="1.9" fill="#2a2440"/><circle cx="57" cy="60" r="1.9" fill="#2a2440"/><path d="M48 65q4 4 8 0" fill="none" stroke="#2a2440" stroke-width="2.2" stroke-linecap="round"/>'+
-  '<path d="M38 114v-22a14 14 0 0 1 28 0v22z" fill="#ff6b57" stroke="#2a2440" stroke-width="3" stroke-linejoin="round"/><line x1="20" x2="112" y1="114" y2="114" stroke="#2a2440" stroke-width="3" stroke-linecap="round"/></svg>';
+var ART='';
 function chart(l){var c=COL[tab],unit=tab,pts=l.filter(function(x){return x[tab]>0;}),head='<h2 style="--k:'+c+'"><i></i>'+NAME[tab]+' 그래프</h2>';
-  if(!pts.length)return head+'<div class="none-art"><svg viewBox="0 0 150 80" aria-hidden="true"><path d="M10 66h130" stroke="#2a2440" stroke-width="3" stroke-linecap="round"/><path d="M22 58c20-2 30-18 48-20s30-14 58-26" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/><circle cx="128" cy="12" r="6" fill="#fffdf8" stroke="#2a2440" stroke-width="3"/></svg>'+NAME[tab]+'를 적으면 여기에 그래프가 그려져요.</div>';
+  if(!pts.length)return head+'<div class="none-art"><svg viewBox="0 0 150 80" aria-hidden="true"><path d="M10 66h130" stroke="#d5d9e0" stroke-width="2" stroke-linecap="round"/><path d="M22 58c20-2 30-18 48-20s30-14 58-26" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".6"/><circle cx="128" cy="12" r="5" fill="'+c+'"/></svg>'+NAME[tab]+'를 적으면 여기에 그래프가 그려져요.</div>';
   var W=340,H=214,pl=34,pr=20,pt=34,pb=30,xs=pts.map(function(x){return MF.parse(x.d).getTime();}),ys=pts.map(function(x){return +x[tab];}),x0=xs[0],x1=xs[xs.length-1],lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys);
   var pad=Math.max(1,(hi-lo)*.25),y0=Math.floor(lo-pad),y1=Math.ceil(hi+pad);if((y1-y0)%3)y1+=3-(y1-y0)%3;
   var X=function(v){return x1===x0?(pl+W-pr)/2:pl+(v-x0)/(x1-x0)*(W-pl-pr);},Y=function(v){return pt+(1-(v-y0)/(y1-y0))*(H-pt-pb);},g='',i;
-  g+='<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".38"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs>';
-  for(i=0;i<=3;i++){var v=y0+(y1-y0)*i/3,yy=Y(v).toFixed(1);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#2a2440" stroke-opacity="'+(i?'.13':'.5')+'" stroke-width="'+(i?1.2:2)+'"'+(i?' stroke-dasharray="3 5"':'')+'/><text x="'+(pl-6)+'" y="'+(+yy+4)+'" font-size="11" text-anchor="end" fill="#6b6480">'+v.toFixed(0)+'</text>';}
+  g+='<defs><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".22"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs>';
+  for(i=0;i<=3;i++){var v=y0+(y1-y0)*i/3,yy=Y(v).toFixed(1);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yy+'" y2="'+yy+'" stroke="#1b1d23" stroke-opacity="'+(i?'.08':'.18')+'" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(+yy+4)+'" font-size="11" text-anchor="end" fill="#9aa0ab">'+v.toFixed(0)+'</text>';}
   var P=pts.map(function(p,k){return[X(xs[k]),Y(ys[k])];});
   if(P.length>1){var d='M'+P[0][0].toFixed(1)+' '+P[0][1].toFixed(1);for(i=1;i<P.length;i++){var mx=((P[i-1][0]+P[i][0])/2).toFixed(1);d+=' C'+mx+' '+P[i-1][1].toFixed(1)+' '+mx+' '+P[i][1].toFixed(1)+' '+P[i][0].toFixed(1)+' '+P[i][1].toFixed(1);}
-    g+='<path class="pt" d="'+d+' L'+P[P.length-1][0].toFixed(1)+' '+(H-pb)+' L'+P[0][0].toFixed(1)+' '+(H-pb)+' Z" fill="url(#gf)"/><path class="ln" pathLength="1" d="'+d+'" fill="none" stroke="#2a2440" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path class="ln" pathLength="1" d="'+d+'" fill="none" stroke="'+c+'" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>';}
+    g+='<path class="pt" d="'+d+' L'+P[P.length-1][0].toFixed(1)+' '+(H-pb)+' L'+P[0][0].toFixed(1)+' '+(H-pb)+' Z" fill="url(#gf)"/><path class="ln" pathLength="1" d="'+d+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';}
   var few=P.length<=6;P.forEach(function(p,k){var last=k===P.length-1,dl=(.25+k*.5/P.length).toFixed(2);
-    g+='<circle class="pt" style="animation-delay:'+dl+'s" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(last?6.5:4.5)+'" fill="'+(last?c:'#fffdf8')+'" stroke="#2a2440" stroke-width="2.6"/>';
-    if(few&&!last)g+='<text class="pt" style="animation-delay:'+dl+'s" x="'+p[0].toFixed(1)+'" y="'+(p[1]-10).toFixed(1)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#2a2440">'+fx(ys[k])+'</text>';});
+    g+='<circle class="pt" style="animation-delay:'+dl+'s" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(last?6:4)+'" fill="'+(last?c:'#fff')+'" stroke="'+(last?'#fff':c)+'" stroke-width="2.4"/>';
+    if(few&&!last)g+='<text class="pt" style="animation-delay:'+dl+'s" x="'+p[0].toFixed(1)+'" y="'+(p[1]-10).toFixed(1)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#5b616d">'+fx(ys[k])+'</text>';});
   var lp=P[P.length-1],txt=fx(ys[ys.length-1])+unit,bw=txt.length*8.2+16,bx=Math.min(W-4-bw,Math.max(4,lp[0]-bw/2)),by=lp[1]-36;
-  g+='<g class="pt" style="animation-delay:.8s"><path d="M'+(lp[0]-5).toFixed(1)+' '+(by+22)+'h10l-5 6z" fill="#2a2440"/><rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="23" rx="11.5" fill="#2a2440"/><text x="'+(bx+bw/2).toFixed(1)+'" y="'+(by+16).toFixed(1)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#ffd84d">'+txt+'</text></g>';
-  var lx=-99;[0,Math.floor((pts.length-1)/2),pts.length-1].forEach(function(k,j){var px=P[k][0];if(j&&px-lx<62)return;lx=px;g+='<text x="'+px.toFixed(1)+'" y="'+(H-9)+'" font-size="11" text-anchor="'+(P.length===1?'middle':k===0?'start':k===pts.length-1?'end':'middle')+'" fill="#6b6480">'+ymLab(pts[k].d)+'</text>';});
+  g+='<g class="pt" style="animation-delay:.8s"><path d="M'+(lp[0]-5).toFixed(1)+' '+(by+22)+'h10l-5 6z" fill="#1b1d23"/><rect x="'+bx.toFixed(1)+'" y="'+by.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="23" rx="11.5" fill="#1b1d23"/><text x="'+(bx+bw/2).toFixed(1)+'" y="'+(by+16).toFixed(1)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">'+txt+'</text></g>';
+  var lx=-99;[0,Math.floor((pts.length-1)/2),pts.length-1].forEach(function(k,j){var px=P[k][0];if(j&&px-lx<62)return;lx=px;g+='<text x="'+px.toFixed(1)+'" y="'+(H-9)+'" font-size="11" text-anchor="'+(P.length===1?'middle':k===0?'start':k===pts.length-1?'end':'middle')+'" fill="#9aa0ab">'+ymLab(pts[k].d)+'</text>';});
   return head+'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+NAME[tab]+' 그래프">'+g+'</svg>'+(P.length===1?'<div class="muted" style="text-align:center">한 번 더 적으면 선으로 이어져요.</div>':'');}
-function tile(t,arr){var n=arr.length,last=n?arr[n-1][t]:0,h='<button class="st" data-t="'+t+'" aria-pressed="'+(tab===t)+'"><span class="lb">'+(t==='cm'?'📏 키':'⚖️ 몸무게')+'</span>';
+function tile(t,arr){var n=arr.length,last=n?arr[n-1][t]:0,h='<button class="st" data-t="'+t+'" aria-pressed="'+(tab===t)+'"><span class="lb">'+(t==='cm'?'키':'몸무게')+'</span>';
   if(!n)return h+'<span class="v none">아직 없어요</span></button>';
   h+='<span class="v">'+fx(last)+'<small>'+t+'</small></span>';
   if(n>1){var df=Math.round((last-arr[n-2][t])*10)/10;h+='<span class="dl '+(df>0?'up':df<0?'dn':'')+'">'+(df>0?'▲ +'+fx(df):df<0?'▼ '+fx(df):'그대로')+' · 지난번보다</span>';}else h+='<span class="dl">첫 기록</span>';
   return h+'</button>';}
 function draw(){var l=mineL(),m=MF.member(who),last=l[l.length-1];
   var lc=l.filter(function(x){return x.cm>0;}),lk=l.filter(function(x){return x.kg>0;});
-  var msg='';if(lc.length>1){var g=Math.round((lc[lc.length-1].cm-lc[0].cm)*10)/10;if(g>0)msg='🌱 처음 기록('+MF.day(lc[0].d,true)+')보다 키가 <b>'+fx(g)+'cm</b> 컸어요.';}
+  var msg='';if(lc.length>1){var g=Math.round((lc[lc.length-1].cm-lc[0].cm)*10)/10;if(g>0)msg='처음 기록('+MF.day(lc[0].d,true)+')보다 키가 <b>'+fx(g)+'cm</b> 컸어요.';}
   $('sum').style.setProperty('--c',m.color);
-  $('sum').innerHTML=ART+'<div class="nm">'+MF.esc(m.name)+'</div><div class="dt">'+(last?'마지막 기록 · '+MF.day(last.d,true):'아직 기록이 없어요')+'</div><div class="stats">'+tile('cm',lc)+tile('kg',lk)+'</div>'+(msg?'<div class="msg">'+msg+'</div>':'')+'<button class="now" id="now">✏️ '+(last?'오늘 잰 것 적기':'첫 기록 적기')+'</button>';
+  $('sum').innerHTML=ART+'<div class="nm">'+MF.esc(m.name)+'</div><div class="dt">'+(last?'마지막 기록 · '+MF.day(last.d,true):'아직 기록이 없어요')+'</div><div class="stats">'+tile('cm',lc)+tile('kg',lk)+'</div>'+(msg?'<div class="msg">'+msg+'</div>':'')+'<button class="now" id="now">'+(last?'오늘 잰 것 적기':'첫 기록 적기')+'</button>';
   $('chart').innerHTML=chart(l);
-  $('list').innerHTML=l.length?l.map(function(x){return '<div class="card tap row rec" data-id="'+x.id+'"><span class="grow d">'+MF.day(x.d,true)+'</span><span class="vals">'+(x.cm?'<span class="pill cm">'+fx(x.cm)+'cm</span>':'')+(x.kg?'<span class="pill kg">'+fx(x.kg)+'kg</span>':'')+'</span></div>';}).reverse().join(''):'<div class="empty">아직 기록이 없어요. 위의 빨간 버튼을 눌러 적어 보세요.</div>';}
+  $('list').innerHTML=l.length?l.map(function(x){return '<div class="card tap row rec" data-id="'+x.id+'"><span class="grow d">'+MF.day(x.d,true)+'</span><span class="vals">'+(x.cm?'<span class="pill cm">'+fx(x.cm)+'cm</span>':'')+(x.kg?'<span class="pill kg">'+fx(x.kg)+'kg</span>':'')+'</span></div>';}).reverse().join(''):'<div class="empty">아직 기록이 없어요. 위의 버튼을 눌러 적어 보세요.</div>';}
 function edit(e){var m=MF.member(who),l=mineL(),lc=l.filter(function(x){return x.cm>0;}),lk=l.filter(function(x){return x.kg>0;});
   MF.form({title:e?'기록 고치기':m.name+' 기록 적기',value:e?{d:e.d,cm:e.cm||'',kg:e.kg||''}:{d:MF.ymd()},fields:[{k:'d',label:'잰 날',type:'date',req:true},
     {k:'cm',label:'키 — 숫자를 누르거나 아래 − + 버튼으로',type:'step',unit:'cm',base:lc.length?lc[lc.length-1].cm:0,def:m.kid?120:165,ph:'0.0'},
