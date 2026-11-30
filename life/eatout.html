@@ -29,13 +29,13 @@ function save(){MF.save('eatout',D);}
 function map(p){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name+' '+(p.area||''));}
 function draw(){$('tabs').querySelectorAll('button').forEach(function(b){var n=D.filter(function(p){return !!p.went===(b.dataset.t==='went');}).length;b.setAttribute('aria-pressed',b.dataset.t===tab);b.textContent=(b.dataset.t==='went'?'가본 곳 ':'안 가본 곳 ')+n;});
   var l=D.filter(function(p){return !!p.went===(tab==='went');});if(tab==='went')l.sort(function(a,b){return (b.date||'')<(a.date||'')?-1:1;});
-  $('list').innerHTML=l.length?l.map(function(p){return '<div class="card'+(pick===p.id?' pick':'')+'" data-id="'+p.id+'"'+(pick===p.id?' style="background:#fff6cf"':'')+'><div class="row"><h2 class="grow" data-ed="1">'+MF.esc(p.name)+'</h2>'+(p.went&&p.stars?'<span>'+MF.stars(p.stars)+'</span>':'')+'</div>'+
+  $('list').innerHTML=l.length?l.map(function(p){return '<div class="card'+(pick===p.id?' pick':'')+'" data-id="'+p.id+'"'+(pick===p.id?' style="background:#fff6cf"':'')+'><div class="row">'+(p.ph?MF.img(p.ph,'ph-sq',true):'')+'<div class="grow"><div class="row"><h2 class="grow" data-ed="1">'+MF.esc(p.name)+'</h2>'+(p.went&&p.stars?'<span>'+MF.stars(p.stars)+'</span>':'')+'</div>'+
     '<div>'+(p.area?'<span class="chip">'+MF.esc(p.area)+'</span> ':'')+(p.kind?'<span class="chip" style="--c:#8fdcb4">'+MF.esc(p.kind)+'</span> ':'')+(p.went&&p.date?'<span class="muted">'+MF.day(p.date,true)+'</span>':'')+'</div>'+
-    (p.memo?'<div class="muted" style="margin-top:5px">'+MF.esc(p.memo)+'</div>':'')+
+    (p.memo?'<div class="muted" style="margin-top:5px">'+MF.esc(p.memo)+'</div>':'')+'</div></div>'+
     '<div class="row" style="gap:8px;margin-top:9px"><a class="btn sm" href="'+map(p)+'" target="_blank" rel="noopener" style="text-decoration:none">지도 ↗</a>'+(p.went?'<button class="btn sm" data-a="again">다시 가고 싶어요</button>':'<button class="btn sm" data-a="went">다녀왔어요</button>')+'</div></div>';}).join('')
     :'<div class="empty">'+(tab==='went'?'아직 가본 곳이 없어요.':'가 보고 싶은 곳을 추가해 주세요.')+'</div>';}
 var KINDS=[['한식','한식'],['고기','고기'],['면','면'],['일식','일식'],['중식','중식'],['양식','양식'],['카페·빵','카페·빵'],['기타','기타']];
-function edit(p,went){var f=[{k:'name',label:'가게 이름',req:true,max:24},{k:'area',label:'동네',max:14,ph:'예: 과천'},{k:'kind',label:'종류',type:'opts',opts:KINDS},{k:'memo',label:'메모',type:'textarea',max:120,ph:'누가 추천했는지, 뭐가 맛있는지'}];
+function edit(p,went){var f=[{k:'name',label:'가게 이름',req:true,max:24},{k:'area',label:'동네',max:14,ph:'예: 과천'},{k:'kind',label:'종류',type:'opts',opts:KINDS},{k:'memo',label:'메모',type:'textarea',max:120,ph:'누가 추천했는지, 뭐가 맛있는지'},{k:'ph',label:'사진 (없어도 돼요)',type:'photo'}];
   var isWent=went||(p&&p.went)||(!p&&tab==='went');if(isWent)f.splice(3,0,{k:'date',label:'다녀온 날',type:'date'},{k:'stars',label:'별점',type:'stars'});
   MF.form({title:p?(went?'다녀온 기록':'장소 고치기'):'장소 추가',value:p?Object.assign({},p,went?{date:p.date||MF.ymd()}:{}):{kind:'한식'},fields:f,
     onSave:function(v){if(v.stars)v.stars=+v.stars;if(went){v.went=true;tab='went';}if(p)Object.assign(p,v);else{v.id=MF.uid();v.went=tab==='went';D.push(v);}pick=null;save();draw();MF.toast('저장했어요');},
