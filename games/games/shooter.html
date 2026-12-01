@@ -63,7 +63,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   <button class="hb" id="btnSound" aria-label="소리">🔊</button>
   <button class="hb" id="btnPause" aria-label="멈춤">Ⅱ</button>
 </div>
-<button id="btnBomb" hidden aria-label="무지개 폭탄"><b>🌈</b><span id="bombN">x2</span></button>
+<button id="btnBomb" hidden aria-label="무지개 폭탄"><b>🌈</b><span id="bombN">x3</span></button>
 
 <div class="sheet" id="menu">
   <div class="card">
@@ -131,7 +131,7 @@ function zz(n,k){return !!(SAVE.sound&&window.MongFx)&&MongFx.sfx(n,k);}
 function cf(k){if(window.MongFx)MongFx.confetti(k);}
 
 let DPR=1,S=1,FH=640,state='menu',mode='easy',M=MODES.easy,autoPlay=false;
-let T=0,scroll=0,score=0,coins=0,stage=1,phase='waves',waveI=0,waveT=0,waveN=8,queue=[],kills=0,bombs=2,flash=0,shake=0,banner=null,newRec=false,hudKey='',thA=0,thB=0,thK=1;
+let T=0,scroll=0,score=0,coins=0,stage=1,phase='waves',waveI=0,waveT=0,waveN=8,queue=[],kills=0,bombs=3,flash=0,shake=0,banner=null,newRec=false,hudKey='',thA=0,thB=0,thK=1;
 let en=[],pb=[],eb=[],pk=[],fx=[],deco=[],boss=null;
 const P={x:180,y:500,tx:180,ty:500,hp:4,pow:1,wing:0,inv:0,fire:0,drag:null,tilt:0,laser:0,ice:0,iceT:0,shield:0,lzT:0};
 const keys={};
@@ -143,7 +143,7 @@ function ring(x,y,c){fx.push({x,y,ring:1,c,l:.35,t:0,r:8});}
 function txt(x,y,s,c){fx.push({x,y,txt:s,c:c||'#fff',l:.8,t:0,vy:-40,vx:0});}
 
 /* ---------- 놀이 흐름 ---------- */
-function reset(){T=0;scroll=0;score=0;coins=0;stage=1;phase='waves';waveI=0;waveT=1.2;waveN=8;queue=[];kills=0;bombs=2;flash=0;shake=0;banner=null;newRec=false;hudKey='';en=[];pb=[];eb=[];pk=[];fx=[];boss=null;thA=thB=0;thK=1;mkDeco();
+function reset(){T=0;scroll=0;score=0;coins=0;stage=1;phase='waves';waveI=0;waveT=1.2;waveN=8;queue=[];kills=0;bombs=3;flash=0;shake=0;banner=null;newRec=false;hudKey='';en=[];pb=[];eb=[];pk=[];fx=[];boss=null;thA=thB=0;thK=1;mkDeco();
   M=MODES[mode];Object.assign(P,{x:FW/2,y:FH-130,tx:FW/2,ty:FH-130,hp:M.hp,pow:1,wing:0,inv:1.5,fire:0,drag:null,tilt:0,laser:0,ice:0,iceT:0,shield:0,lzT:0});}
 function startGame(){if(window.MongGate&&!autoPlay&&!MongGate.pass){MongGate.play(()=>{MongGate.pass=1;try{startGame();}finally{MongGate.pass=0;}});return;}
   reset();state='play';SAVE.plays++;SAVE.mode=mode;save();show();say('1탄 · '+THEMES[0].name,1.8,true);zz('pop');}
@@ -177,9 +177,9 @@ function aim(e){return Math.atan2(P.y-e.y,P.x-e.x);}
 
 function drop(x,y,k){pk.push({k,x,y,vy:-60,vx:R(-30,30),t:0});}
 function killed(e){kills++;score+=e.pts;burst(e.x,e.y,e.boss?'#ffd84d':'#fff',e.boss?40:10,e.boss?320:170);ring(e.x,e.y,'#fff');txt(e.x,e.y-10,'+'+e.pts,'#fff8c9');
-  if(e.boss){zz('win');cf('pop');shake=.5;for(let i=0;i<10;i++)drop(e.x+R(-40,40),e.y+R(-30,30),'coin');drop(e.x,e.y,'heart');drop(e.x-24,e.y,'pow');drop(e.x+24,e.y,['laser','ice','shield'][stage%3]);boss=null;phase='clear';waveT=0;eb.forEach(b=>drop(b.x,b.y,'coin'));eb=[];say(stage+'탄 성공!',2,true);return;}
+  if(e.boss){zz('win');cf('pop');shake=.5;for(let i=0;i<10;i++)drop(e.x+R(-40,40),e.y+R(-30,30),'coin');drop(e.x,e.y,'heart');drop(e.x-24,e.y,'pow');drop(e.x+24,e.y,['laser','ice','shield'][stage%3]);drop(e.x,e.y-24,'bomb');boss=null;phase='clear';waveT=0;eb.forEach(b=>drop(b.x,b.y,'coin'));eb=[];say(stage+'탄 성공!',2,true);return;}
   zz('pop');if(e.k==='balloon'||Math.random()<.4)drop(e.x,e.y,'coin');
-  if(kills%14===0)drop(e.x,e.y,['laser','ice','shield'][Math.floor(kills/14)%3]);else if(kills%11===0)drop(e.x,e.y,'pow');else if(kills%26===0&&P.wing<2)drop(e.x,e.y,'wing');else if(kills%37===0)drop(e.x,e.y,P.hp<M.hp?'heart':'bomb');}
+  if(kills%14===0)drop(e.x,e.y,['laser','ice','shield'][Math.floor(kills/14)%3]);else if(kills%11===0)drop(e.x,e.y,'pow');else if(kills%26===0&&P.wing<2)drop(e.x,e.y,'wing');else if(kills%20===0)drop(e.x,e.y,'bomb');else if(kills%37===0)drop(e.x,e.y,P.hp<M.hp?'heart':'bomb');}
 function hurt(){if(P.inv>0||state!=='play')return;if(P.shield){P.shield=0;P.inv=1;zz('pop');ring(P.x,P.y,'#bfefff');burst(P.x,P.y,'#dff6ff',16,220);eb=eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>70);say('방울 방패가 막았어요!',1);return;}P.hp--;P.inv=1.8;shake=.3;flash=.25;P.pow=Math.max(1,P.pow-1);burst(P.x,P.y,'#ff8fb1',14);zz('hit');eb=eb.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>90);
   if(P.hp<=0){burst(P.x,P.y,'#ffd84d',30,300);gameOver();}else say('아야! 조심해요',1);}
 function bomb(){if(state!=='play'||bombs<=0)return;bombs--;flash=.5;shake=.4;zz('power');fx.push({x:P.x,y:P.y,ring:2,l:.7,t:0,r:10});
@@ -241,7 +241,7 @@ function update(dt){if(state!=='play')return;const DT=dt;T+=dt;scroll+=70*dt;fla
       else if(p.k==='laser'){P.laser=6;P.lzT=0;say('번쩍 레이저!',1.2,true);zz('power');flash=.2;ring(P.x,P.y,'#7fe9ff');}
       else if(p.k==='ice'){P.ice=9;P.iceT=0;say('꽁꽁 눈송이!',1.2,true);zz('power');ring(P.x,P.y,'#dff6ff');}
       else if(p.k==='shield'){P.shield=1;say('방울 방패!',1.2,true);zz('buy');ring(P.x,P.y,'#bfefff');}
-      else if(p.k==='bomb'){bombs=Math.min(3,bombs+1);say('무지개 폭탄 +1',1);zz('buy');}
+      else if(p.k==='bomb'){bombs=Math.min(6,bombs+1);say('무지개 폭탄 +1',1);zz('buy');}
       continue;}
     if(p.y>FH+30)pk.splice(i,1);}
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.t>=f.l){fx.splice(i,1);continue;}if(!f.ring){f.x+=(f.vx||0)*dt;f.y+=(f.vy||0)*dt;}}
