@@ -42,6 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .seg button small{display:block;font-family:var(--f-body);font-size:11px;font-weight:700;opacity:.7}
 .seg button[aria-pressed=true]{background:#fff;border-color:var(--accent);box-shadow:0 3px 0 rgba(255,127,168,.45)}
 .seg canvas{display:block;width:54px;height:54px;margin:0 auto 2px}
+#segPlane{gap:5px}#segPlane button{font-size:14px;padding:6px 2px;border-radius:14px}
 .big{display:block;width:100%;margin-top:10px;padding:13px;font-family:var(--f-disp);font-size:23px;background:var(--accent);color:#fff;border:0;border-radius:20px;box-shadow:0 5px 0 #e2557f}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #e2557f}
 .big.alt{background:#f3eefc;color:var(--ink);font-size:17px;padding:10px;box-shadow:0 4px 0 #d9cff0}
@@ -77,9 +78,10 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       <div><b>⚡❄🫧</b><span>레이저·눈송이·방울 방패를 주워요</span></div>
     </div>
     <div class="seg" id="segPlane">
-      <button data-p="0"><canvas width="108" height="108"></canvas>병아리호</button>
-      <button data-p="1"><canvas width="108" height="108"></canvas>딸기호</button>
-      <button data-p="2"><canvas width="108" height="108"></canvas>민트호</button>
+      <button data-p="0"><canvas width="108" height="108"></canvas>다윤호</button>
+      <button data-p="1"><canvas width="108" height="108"></canvas>시헌호</button>
+      <button data-p="2"><canvas width="108" height="108"></canvas>몽치치호</button>
+      <button data-p="3"><canvas width="108" height="108"></canvas>베이비호</button>
     </div>
     <div class="seg" id="segMode">
       <button data-m="easy">쉬움<small>하트 6개</small></button>
@@ -122,7 +124,8 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 let g=null;const $=id=>document.getElementById(id),cv=$('game'),gMain=cv.getContext('2d'),wrap=$('wrap'),TAU=Math.PI*2,KEY='mongfam_shoot_v1',FW=360;
 g=gMain;const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const MODES={easy:{hp:6,bs:.85,rate:.8,name:'쉬움'},normal:{hp:4,bs:1.15,rate:1.25,name:'보통'},hard:{hp:3,bs:1.4,rate:1.7,name:'어려움'}};
-const PLANES=[{b:'#ffd84d',w:'#fff1a8',o:'#d99a1c',p:'#b9824c'},{b:'#ff8fb1',w:'#ffd0df',o:'#e2557f',p:'#fff'},{b:'#7fe0c3',w:'#c9f5e8',o:'#3fae8f',p:'#8d6e63'}];
+/* 비행기 4대: 다윤호·시헌호·몽치치호·베이비호 (모양은 같고 색만 달라요) */
+const PLANES=[{b:'#ff8fb1',w:'#ffd0df',o:'#e2557f',p:'#fff'},{b:'#5aa9ff',w:'#cfe6ff',o:'#2f7fd6',p:'#ffd84d'},{b:'#c98a5a',w:'#f3d9b8',o:'#8d5a34',p:'#8d5a34'},{b:'#b9a2ff',w:'#e6dcff',o:'#8468e0',p:'#fff7c2'}],WING={b:'#7fe0c3',w:'#c9f5e8',o:'#3fae8f',p:'#8d6e63'};
 const THEMES=[{name:'반짝 바다',top:'#46aeea',bot:'#86d8f8',deco:'isle'},{name:'솜사탕 하늘',top:'#ff9fc6',bot:'#ffe1c4',deco:'cloud'},{name:'노을 섬',top:'#ff8a66',bot:'#ffd27a',deco:'isle'},{name:'별밤',top:'#1f2563',bot:'#4a4aa0',deco:'star'},{name:'젤리 우주',top:'#34195f',bot:'#8246b5',deco:'planet'}];
 const BOSS=[{k:'bee',name:'왕꿀벌'},{k:'cloud',name:'먹구름 대왕'},{k:'ghost',name:'왕유령'},{k:'ufo',name:'냥이 모선'},{k:'star',name:'별똥 대마왕'}];
 const KIND={dart:{hp:2,r:13,pts:20},bee:{hp:2,r:15,pts:10},balloon:{hp:1,r:15,pts:5},ghost:{hp:3,r:16,pts:15},cloud:{hp:6,r:20,pts:25},ufo:{hp:9,r:22,pts:40}};
@@ -304,7 +307,7 @@ function drawPick(p){const b=Math.sin(p.t*6)*2;g.save();g.translate(p.x,p.y+b);
     else if(p.k==='laser'){g.fillStyle='#35d6f5';rr(-3.5,-10,7,20,3.5);g.fill();g.fillStyle='#fff';rr(-1.5,-8,3,16,1.5);g.fill();}
     else if(p.k==='ice'){flake(0,0,8.5,p.t,'#4fb5ee',2.2);}
     else if(p.k==='shield'){g.fillStyle='rgba(127,184,255,.45)';circ(0,0,8.5);g.strokeStyle='#5aa0f0';g.lineWidth=1.8;g.beginPath();g.arc(0,0,8.5,0,TAU);g.stroke();g.fillStyle='#fff';ell(-3,-3.5,2.4,1.5,-.6);}
-    else if(p.k==='wing'){g.scale(.42,.42);drawPlane(0,0,PLANES[2],1,0,T);}
+    else if(p.k==='wing'){g.scale(.42,.42);drawPlane(0,0,WING,1,0,T);}
     else{g.font='16px sans-serif';g.fillText('🌈',0,1);}}
   g.restore();}
 function drawDeco(d){if(d.kind==='star'){g.fillStyle='rgba(255,255,255,'+(.4+.5*Math.abs(Math.sin(T*2+d.s*9)))+')';circ(d.x,d.y,d.r);return;}
@@ -333,7 +336,7 @@ function render(){g.setTransform(DPR*S,0,0,DPR*S,0,0);const A=THEMES[thA],B=THEM
     g.fillStyle='rgba(120,235,255,.55)';circ(x,y1,22+fl);g.fillStyle='#fff';circ(x,y1,11+fl*.5);}
   pb.forEach(b=>{if(b.ice){g.fillStyle='rgba(190,240,255,.5)';circ(b.x,b.y,9);flake(b.x,b.y,7,b.t*6,'#fff',2.4);return;}const hot=!b.w&&P.pow>=4,w=hot?4:3;g.fillStyle=b.w?'rgba(184,255,233,.35)':hot?'rgba(255,170,90,.4)':'rgba(255,246,168,.35)';rr(b.x-w-3,b.y-11,w*2+6,22,w+3);g.fill();g.fillStyle=b.w?'#b8ffe9':hot?'#ffd27a':'#fff6a8';rr(b.x-w,b.y-9,w*2,17,w);g.fill();g.fillStyle='#fff';rr(b.x-1,b.y-7,2,9,1);g.fill();});
   if(state==='play'&&P.laser<=0&&P.fire>.09){g.fillStyle='rgba(255,255,255,.85)';circ(P.x,P.y-27,7);g.fillStyle='rgba(255,246,168,.5)';circ(P.x,P.y-27,12);}
-  if(state!=='menu'&&(state!=='over'||P.hp>0)){for(let i=0;i<P.wing;i++)drawPlane(P.x+(i?46:-46),P.y+6+Math.sin(T*5+i)*2,PLANES[2],.52,P.tilt,T);
+  if(state!=='menu'&&(state!=='over'||P.hp>0)){for(let i=0;i<P.wing;i++)drawPlane(P.x+(i?46:-46),P.y+6+Math.sin(T*5+i)*2,WING,.52,P.tilt,T);
     if(P.inv<=0||Math.floor(T*14)%2)drawPlane(P.x,P.y,PLANES[SAVE.plane],1,P.tilt,T);
     if(P.shield&&P.hp>0){const r=34+Math.sin(T*5)*1.5,gd=g.createRadialGradient(P.x,P.y,r*.4,P.x,P.y,r);gd.addColorStop(0,'rgba(190,235,255,.05)');gd.addColorStop(1,'rgba(150,215,255,.5)');g.fillStyle=gd;circ(P.x,P.y,r);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=2;g.beginPath();g.arc(P.x,P.y,r,0,TAU);g.stroke();g.lineWidth=3;g.beginPath();g.arc(P.x,P.y,r-6,-2.3,-1.5);g.stroke();}
     [['laser',6,'#35d6f5'],['ice',9,'#8fd3ff']].forEach(([k,mx,c],i)=>{if(P[k]>0){const w=40,x=P.x-w/2,y=P.y+36+i*8;g.fillStyle='rgba(74,63,107,.5)';rr(x-1.5,y-1.5,w+3,7,3.5);g.fill();g.fillStyle=c;rr(x,y,Math.max(4,w*P[k]/mx),4,2);g.fill();}});
