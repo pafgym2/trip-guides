@@ -261,7 +261,7 @@ h2{font-family:var(--f-disp);font-style:italic;font-weight:700;font-size:34px;li
     <p id="trkInfo"></p>
     <button id="btnStart" class="go">출발</button>
     <button id="btnSeason" class="ghost">🏆 시즌 (5라운드)</button>
-    <div class="opts"><button id="btnWx">날씨: 랜덤</button><button id="btnQ">예선: 켜짐</button><button id="btnHard" style="grid-column:1/-1">실제 서킷 상대: 보통</button><button id="btnGh" style="grid-column:1/-1">유령차: 켜짐</button><button id="btnLn" style="grid-column:1/-1">주행 라인(실제 서킷): 켜짐</button><button id="btnLite" style="grid-column:1/-1">화면: 선명하게</button></div>
+    <div class="opts"><button id="btnWx">날씨: 랜덤</button><button id="btnQ">예선: 켜짐</button><button id="btnHard" style="grid-column:1/-1">실제 서킷 상대: 보통</button><button id="btnGh" style="grid-column:1/-1">유령차: 켜짐</button><button id="btnLn" style="grid-column:1/-1">주행 라인(실제 서킷): 켜짐</button><button id="btnFeel" style="grid-column:1/-1">핸들: 예민하게</button><button id="btnLite" style="grid-column:1/-1">화면: 선명하게</button></div>
     <dl class="howto">
       <dt>폰</dt><dd>화면 왼쪽·오른쪽 누르기 = 조향 (자동 가속), 브레이크·PIT·N2O 버튼. <b>같은 쪽을 톡톡 두 번 누르고 그대로 있으면 드리프트</b>, 떼면 부스트</dd>
       <dt>맥</dt><dd>↑ 가속 · ↓ 브레이크 · ←→ 조향 · <b>←← / →→ 두 번 눌러 드리프트</b> · P 피트 · N 니트로 · Esc 일시정지</dd>
@@ -675,8 +675,10 @@ const keys={};const pointers=new Map();let touchMode=false,brakeHeld=false;
 /* 드리프트: 같은 방향을 빠르게 두 번 누르고 두 번째를 누른 채로 있으면 켜짐, 떼면 꺼짐 */
 /* v30 조정 손잡이: SR_HI/SR_LO=핸들이 꺾이는 빠르기(느린 속도/최고 속도) · SR_BACK=놓을 때 돌아오는 빠르기 · SN=살짝 눌렀을 때 꺾이는 비율
    DHOLD=두 번째 누름을 이만큼(ms) 누르고 있어야 드리프트 · PIVOT=벽·잔디에서 멈췄을 때도 돌 수 있는 최소 힘 */
-let SR_HI=9,SR_LO=5.5,SR_BACK=14,SN=.6,DHOLD=160,PIVOT=.45,AI_REACT=.25,GRID_GAP=5,DCV=.12,DCV_N=14,YK=.33,OFF_E=.45,EASY_SPREAD=2.2,EASY_AI=.97;
-let driftDir=0,driftArm=0,driftArmT=0;const lastTap={'-1':-9e9,'1':-9e9};const DTAP=250;
+let SR_HI=9,SR_LO=5.5,SR_BACK=14,SN=.6,DHOLD=0,PIVOT=.45,AI_REACT=.25,GRID_GAP=5,DCV=.05,DCV_N=22,YK=.33,OFF_E=.45,EASY_SPREAD=2.2,EASY_AI=.97;
+let driftDir=0,driftArm=0,driftArmT=0;const lastTap={'-1':-9e9,'1':-9e9};const DTAP=280;
+/* v35 핸들 감: 예민하게(v29와 같음: 항상 같은 빠르기·누른 만큼 그대로) / 부드럽게(v30: 빠를수록 천천히·살짝 누르면 60%) */
+function applyFeel(){if(SAVE.feel==='soft'){SR_HI=9;SR_LO=5.5;SR_BACK=14;SN=.6;}else{SR_HI=9;SR_LO=9;SR_BACK=9;SN=1;}}applyFeel();
 function tapSide(sd){const now=performance.now();if(now-lastTap[sd]<DTAP){driftArm=sd;driftArmT=now;}lastTap[sd]=now;}
 addEventListener('keydown',e=>{
   const c=e.code;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(c))e.preventDefault();
@@ -1676,7 +1678,8 @@ function frame(now){
   render(paused?0:dt);updateHud();updateAudio();
   requestAnimationFrame(frame);
 }
-function optUi(){const w=SAVE.wx||'rand';$('btnWx').textContent='날씨: '+(w==='dry'?'맑음':w==='wet'?'비':'랜덤');$('btnQ').textContent='예선: '+(SAVE.quali!==false?'켜짐':'꺼짐');$('btnHard').textContent='실제 서킷 상대: '+['보통','강함','최강'][hardSel()];$('btnGh').textContent='유령차: '+(SAVE.ghost!==false?'켜짐':'꺼짐');$('btnLn').textContent='주행 라인(실제 서킷): '+(SAVE.line!==false?'켜짐':'꺼짐');$('btnLite').textContent='화면: '+(SAVE.lite?'가볍게 (느린 폰용)':'선명하게');}
+function optUi(){const w=SAVE.wx||'rand';$('btnWx').textContent='날씨: '+(w==='dry'?'맑음':w==='wet'?'비':'랜덤');$('btnQ').textContent='예선: '+(SAVE.quali!==false?'켜짐':'꺼짐');$('btnHard').textContent='실제 서킷 상대: '+['보통','강함','최강'][hardSel()];$('btnGh').textContent='유령차: '+(SAVE.ghost!==false?'켜짐':'꺼짐');$('btnLn').textContent='주행 라인(실제 서킷): '+(SAVE.line!==false?'켜짐':'꺼짐');$('btnFeel').textContent='핸들: '+(SAVE.feel==='soft'?'부드럽게 (천천히 꺾임)':'예민하게 (바로 꺾임)');$('btnLite').textContent='화면: '+(SAVE.lite?'가볍게 (느린 폰용)':'선명하게');}
+$('btnFeel').addEventListener('click',()=>{SAVE.feel=SAVE.feel==='soft'?'sharp':'soft';saveRec(SAVE);applyFeel();optUi();});
 $('btnLite').addEventListener('click',()=>{SAVE.lite=!SAVE.lite;saveRec(SAVE);resize();optUi();});
 $('btnLn').addEventListener('click',()=>{SAVE.line=SAVE.line===false;saveRec(SAVE);optUi();});
 $('btnGh').addEventListener('click',()=>{SAVE.ghost=SAVE.ghost===false;saveRec(SAVE);optUi();});
@@ -1687,7 +1690,7 @@ $('btnQGo').addEventListener('click',beginRace);$('btnQRetry').addEventListener(
 resize();toAttract();requestAnimationFrame(frame);
 
 window.__apex={get state(){return state},get player(){return player},get cars(){return cars},get raceTime(){return raceTime},get track(){return T},tracks:TR,
-  start(i){if(i!=null){trackSel=i;trkPage=Math.floor(i/PER);}startRace();},page(n){trkPage=n;renderTrackList();},auto(on){autoPilot=!!on;},get drift(){return driftDir},get hitsN(){return hits},get pitOn(){return ptOn},get secBest(){return secBest},radio(t){radio(t);},pitSkip(){ptSkip=true;},tune(o){if(o){if(o.SR_HI!=null)SR_HI=o.SR_HI;if(o.SR_LO!=null)SR_LO=o.SR_LO;if(o.SR_BACK!=null)SR_BACK=o.SR_BACK;if(o.SN!=null)SN=o.SN;if(o.DHOLD!=null)DHOLD=o.DHOLD;if(o.PIVOT!=null)PIVOT=o.PIVOT;if(o.AI_REACT!=null)AI_REACT=o.AI_REACT;if(o.GRID_GAP!=null)GRID_GAP=o.GRID_GAP;if(o.DCV!=null)DCV=o.DCV;if(o.DCV_N!=null)DCV_N=o.DCV_N;if(o.YK!=null)YK=o.YK;if(o.OFF_E!=null)OFF_E=o.OFF_E;if(o.EASY_SPREAD!=null)EASY_SPREAD=o.EASY_SPREAD;if(o.EASY_AI!=null)EASY_AI=o.EASY_AI;}return{EASY_SPREAD,EASY_AI,YK,OFF_E,DCV,DCV_N,SR_HI,SR_LO,SR_BACK,SN,DHOLD,PIVOT,AI_REACT,GRID_GAP};},speed(n){speedMul=n;},pit(){togglePit();},nitro(){fireNitro();},
+  start(i){if(i!=null){trackSel=i;trkPage=Math.floor(i/PER);}startRace();},page(n){trkPage=n;renderTrackList();},auto(on){autoPilot=!!on;},get drift(){return driftDir},get hitsN(){return hits},feel(m){SAVE.feel=m;applyFeel();return{SR_HI,SR_LO,SR_BACK,SN};},get pitOn(){return ptOn},get secBest(){return secBest},radio(t){radio(t);},pitSkip(){ptSkip=true;},tune(o){if(o){if(o.SR_HI!=null)SR_HI=o.SR_HI;if(o.SR_LO!=null)SR_LO=o.SR_LO;if(o.SR_BACK!=null)SR_BACK=o.SR_BACK;if(o.SN!=null)SN=o.SN;if(o.DHOLD!=null)DHOLD=o.DHOLD;if(o.PIVOT!=null)PIVOT=o.PIVOT;if(o.AI_REACT!=null)AI_REACT=o.AI_REACT;if(o.GRID_GAP!=null)GRID_GAP=o.GRID_GAP;if(o.DCV!=null)DCV=o.DCV;if(o.DCV_N!=null)DCV_N=o.DCV_N;if(o.YK!=null)YK=o.YK;if(o.OFF_E!=null)OFF_E=o.OFF_E;if(o.EASY_SPREAD!=null)EASY_SPREAD=o.EASY_SPREAD;if(o.EASY_AI!=null)EASY_AI=o.EASY_AI;}return{EASY_SPREAD,EASY_AI,YK,OFF_E,DCV,DCV_N,SR_HI,SR_LO,SR_BACK,SN,DHOLD,PIVOT,AI_REACT,GRID_GAP};},speed(n){speedMul=n;},pit(){togglePit();},nitro(){fireNitro();},
   sim(sec){for(let i=0;i<sec/STEP;i++)step(STEP);},draw(){cineSlow();render(.016);updateHud();},get cine(){return cnOn},get laps(){return LAPS},
   quali(){startQuali();},beginRace(){beginRace();},wx(m){forceWx=m||'';},setWet(v){wet=v;},setHard(n){SAVE.hard=n;optUi();},get hard(){return hard},get rainOn(){return rainOn},get wxEv(){return wxEv},get fl(){return fl},dmgHit(){dmgHit();},sea:{open(){openSeason();},go(){seaGo();},fresh(){seaNew();},get on(){return seasonOn}},get ghost(){return gh},ghPos(){return ghAt();},ghDelta(){return ghDelta();},ghTest(v){ghTest=!!v;},ghClear(){try{localStorage.removeItem(ghKey());}catch(e){}gh=null;},get wet(){return wet},get wxMode(){return wxMode},get qTimes(){return qTimes},get grid(){return gridOverride},
   addPoints(n){SAVE.points+=n;saveRec(SAVE);renderWallet();},get save(){return SAVE}};
