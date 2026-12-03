@@ -473,8 +473,8 @@ const TRACK_DEFS=[
 const DIFF_TXT=['','입문','쉬움','보통','어려움','최고난도','전설'];
 const PTS_MULT=[0,1,1.3,1.7,2.2,3,4];
 const PTS_BASE=[100,70,50,40,30,25,20,15];
-/* v32 중계 화면: 선수 약자(가상 팀 이름에서 딴 것 — 실제 선수 아님) */
-const CODES=['YOU','KOV','BRD','SOL','GRF','VIO','PNK','WHT'];
+/* v33: 2026 시즌 실제 드라이버 약자(formula1.com 순위표, 확인 2026-12-04) */
+const CODES=['YOU','VER','ALO','NOR','ANT','HAM','GAS','LAW'];
 let twT=0,secBest=[1e9,1e9,1e9],radioT=0;
 function gapSec(a,c){return (a.prog-c.prog)*DS/Math.max(150,Math.abs(c.v)||150);}
 function radio(txt){const e=$('hRadio');if(!e||!player)return;e.innerHTML='<b>TEAM RADIO</b>'+txt;e.className='show';radioT=3.4;sfx(1250,.05,'square',.045);setTimeout(()=>sfx(1250,.05,'square',.045),110);}
@@ -498,14 +498,14 @@ function updateTower(){const e=$('hTower'),on=state==='race'||state==='countdown
     h+='<div class="tr'+(c.isPlayer?' me':'')+'"><span class="n">'+(i+1)+'</span><i style="background:'+c.team.c1+'"></i><span'+(fl&&fl.c===c&&st.some(o=>o.laps.length>1)?' style="color:var(--purple)"':'')+'>'+CODES[c.ti]+'</span><span class="g'+pc+'">'+g+'</span><span class="ty'+(c.tyreW?' w':'')+'"></span></div>';});
   e.innerHTML=h;}
 const TEAMS=[
-  {name:'스칼렛 레이싱 (나)',c1:'#e8322a',c2:'#ffffff',helm:'#ffd23f',skill:.96},
-  {name:'코발트 모터스',c1:'#2f6bff',c2:'#ffd400',helm:'#ffffff',skill:.975},
-  {name:'베르데 GP',c1:'#18a558',c2:'#101010',helm:'#e6e6e6',skill:.955},
-  {name:'솔라 웍스',c1:'#ffb000',c2:'#1a1a1a',helm:'#2b2b2b',skill:.935},
-  {name:'그라파이트',c1:'#9aa2ab',c2:'#00d6bd',helm:'#151515',skill:.915},
-  {name:'바이올렛 윙',c1:'#8b4dff',c2:'#f4f0ff',helm:'#ffd23f',skill:.945},
-  {name:'핑크 로켓',c1:'#ff5fa2',c2:'#2a1030',helm:'#ffffff',skill:.925},
-  {name:'화이트 스톰',c1:'#f2f4f7',c2:'#1d3a8a',helm:'#e8322a',skill:.905}
+  {name:'나',c1:'#e8322a',c2:'#ffffff',helm:'#ffd23f',skill:.96},
+  {name:'베르스타펜 · 레드불 레이싱',c1:'#2346c4',c2:'#ffd400',helm:'#ffffff',skill:.955},
+  {name:'알론소 · 애스턴 마틴',c1:'#0f7a5a',c2:'#cfe800',helm:'#e6e6e6',skill:.925},
+  {name:'노리스 · 맥라렌',c1:'#ff8000',c2:'#1a1a1a',helm:'#d8ff3a',skill:.935},
+  {name:'안토넬리 · 메르세데스',c1:'#c3c9d0',c2:'#00d6bd',helm:'#151515',skill:.975},
+  {name:'해밀턴 · 페라리',c1:'#b8001f',c2:'#ffe600',helm:'#ffe600',skill:.945},
+  {name:'가슬리 · 알핀',c1:'#ff7ac0',c2:'#1f5fd0',helm:'#ffffff',skill:.915},
+  {name:'로슨 · 레이싱 불스',c1:'#f2f4f7',c2:'#1d3a8a',helm:'#e8322a',skill:.905}
 ];
 const GRID=[3,7,4,6,2,0,5,1];
 const ITEMS=[
