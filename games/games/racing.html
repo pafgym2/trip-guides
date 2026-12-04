@@ -1217,22 +1217,36 @@ function nBox(tf,x0,x1,y0,y1,z0,z1,col){const P=(a,b,c)=>tf(a,b,c);
 function nPrism(tf,prof,z0,z1,col,capCol){const n=prof.length;for(let i=0;i<n;i++){const a=prof[i],b=prof[(i+1)%n];nFace([tf(a[0],a[1],z0),tf(b[0],b[1],z0),tf(b[0],b[1],z1),tf(a[0],a[1],z1)],col);}
   nFace(prof.map(p=>tf(p[0],p[1],z0)),capCol||col);nFace(prof.map(p=>tf(p[0],p[1],z1)),capCol||col);}
 const WHEEL=[0,1,2,3,4,5,6,7,8,9].map(i=>[Math.cos(i*TAU/10),Math.sin(i*TAU/10)]);
-function cineCar(c,o){const cs=Math.cos(c.h),sn=Math.sin(c.h),tm=c.team,lf=o?o.lift||0:0;
+function cineCar(c,o){const cs=Math.cos(c.h),sn=Math.sin(c.h),tm=c.team,lf=o?o.lift||0:0,CB='#15171c';
   const tf=(lx,ly,lz)=>[c.x+cs*lx-sn*lz,c.y+sn*lx+cs*lz,ly+lf];
-  // 바퀴(앞 2, 뒤 2)
-  for(const [wx,wz,r,w] of[[12,9.6,3.9,5.2],[12,-9.6,3.9,5.2],[-11.5,10,4.5,6.6],[-11.5,-10,4.5,6.6]]){if(o&&o.nw){nBox(tf,wx-.8,wx+.8,r-.5,r+.5,Math.min(wz*.45,wz),Math.max(wz*.45,wz),'#2b2b2b');continue;}
-    nPrism(tf,WHEEL.map(p=>[wx+p[0]*r,r+p[1]*r]),wz-w/2,wz+w/2,'#15171b','#22262c');
-    const zo=wz+(wz>0?w/2+.15:-w/2-.15);nFace(WHEEL.map(p=>tf(wx+p[0]*r*.52,r+p[1]*r*.52,zo)),'#9aa3ad');nBox(tf,wx-.8,wx+.8,r-.5,r+.5,Math.min(wz*.45,wz),Math.max(wz*.45,wz),'#2b2b2b');}
-  // 바닥판, 차체(옆모습을 폭 방향으로 밀어낸 모양), 사이드포드
-  nBox(tf,-17,14,1,1.8,-8.4,8.4,'#141414');
-  nPrism(tf,[[21,1.6],[21,2.8],[9,4.2],[4,6.4],[1,6.6],[-3,9.6],[-8,8.2],[-17,4.6],[-18,1.8]],-2.9,2.9,tm.c1);
-  nPrism(tf,[[5,1.8],[4,5],[-9,5.4],[-15,3.6],[-15,1.8]],3,8.2,tm.c1);nPrism(tf,[[5,1.8],[4,5],[-9,5.4],[-15,3.6],[-15,1.8]],-8.2,-3,tm.c1);
-  nBox(tf,3.6,5.2,2.2,4.8,3.2,8,'#101010');nBox(tf,3.6,5.2,2.2,4.8,-8,-3.2,'#101010');
-  // 앞날개, 뒷날개
-  nBox(tf,17,21.5,1,1.9,-11.4,11.4,tm.c2);nBox(tf,16.5,21.5,1,4,11.4,12.2,tm.c1);nBox(tf,16.5,21.5,1,4,-12.2,-11.4,tm.c1);
-  nBox(tf,-21,-16.5,9.6,10.6,-8.6,8.6,'#1b1b1b');nBox(tf,-21,-16.2,5,11.2,8.6,9.4,tm.c2);nBox(tf,-21,-16.2,5,11.2,-9.4,-8.6,tm.c2);nBox(tf,-19.5,-18,3,9.6,-.5,.5,'#1b1b1b');
+  // 바퀴(앞 2 좁게, 뒤 2 넓게) + 서스펜션 팔
+  for(const [wx,wz,r,w] of[[12.3,10.5,3.9,5.4],[12.3,-10.5,3.9,5.4],[-12.2,10.6,4.6,6.8],[-12.2,-10.6,4.6,6.8]]){const zi=wz>0?2.6:-2.6,z0=Math.min(zi,wz),z1=Math.max(zi,wz);
+    nBox(tf,wx-.45,wx+.45,r+.4,r+1,z0,z1,'#30343c');nBox(tf,wx-2.4,wx-1.6,r-1.2,r-.6,z0,z1,'#30343c');
+    if(o&&o.nw)continue;
+    nPrism(tf,WHEEL.map(p=>[wx+p[0]*r,r+p[1]*r]),wz-w/2,wz+w/2,'#141518','#202329');
+    const zo=wz+(wz>0?w/2+.15:-w/2-.15);nFace(WHEEL.map(p=>tf(wx+p[0]*r*.5,r+p[1]*r*.5,zo)),'#8f98a3');nFace(WHEEL.map(p=>tf(wx+p[0]*r*.86,r+p[1]*r*.86,zo+(wz>0?.05:-.05))).slice(0,3),'#ffd23f');}
+  // 바닥판과 뒤 확산판
+  nBox(tf,-18,8.5,.8,1.6,-9,9,CB);nBox(tf,-21,-17,.8,3,-5.4,5.4,'#0e0f12');
+  // 코 → 조종석 통 → 엔진 덮개(옆모습을 폭 방향으로 밀어낸 모양)
+  nPrism(tf,[[23.4,1.6],[23.4,2.5],[14,3.9],[14,1.8]],-1.3,1.3,tm.c1);
+  nPrism(tf,[[14,1.8],[14,3.9],[7,5.4],[2.4,5.8],[.4,6.3],[-3,9.6],[-7,8.6],[-12,6.2],[-18.5,3.8],[-18.5,1.8]],-3,3,tm.c1);
+  nBox(tf,8,22,3.95,4.1,-.55,.55,tm.c2);nBox(tf,-3.5,-2.7,7.4,9,-1.1,1.1,'#0b0c0f');
+  nPrism(tf,[[-8,8.3],[-17.6,6.6],[-17.6,4.2],[-8,6.4]],-.3,.3,tm.c2);
+  // 사이드포드(앞은 높고 뒤로 낮아짐) + 냉각 구멍 + 거울
+  for(const sd of[-1,1]){const a=sd>0?3:-8.7,b=sd>0?8.7:-3;nPrism(tf,[[5.6,1.6],[5.2,5.3],[-3,5.6],[-10,4.2],[-15,2.7],[-15,1.6]],a,b,tm.c1);
+    nBox(tf,5.3,5.8,2.4,4.9,sd>0?3.6:-8.2,sd>0?8.2:-3.6,'#0b0c0f');nBox(tf,3.4,4.6,6.3,7.3,sd>0?5.2:-6.8,sd>0?6.8:-5.2,tm.c1);nBox(tf,3.8,4.2,5.4,6.4,sd>0?3:-5.4,sd>0?5.4:-3,CB);}
+  // 헤일로(머리 보호 고리)
+  for(const sd of[-1,1])nBox(tf,-3.2,3.6,7.5,8.2,sd>0?2.5:-3.2,sd>0?3.2:-2.5,'#1b1d22');
+  nBox(tf,3,3.8,7.5,8.2,-3.2,3.2,'#1b1d22');nPrism(tf,[[3.2,7.5],[3.9,8.2],[6.8,5.7],[6.1,5.3]],-.38,.38,'#1b1d22');
+  // 앞날개: 주날개 2겹 + 끝판
+  nBox(tf,18.4,22.6,1,1.7,-12.4,12.4,tm.c2);nBox(tf,17,19.6,1.9,2.5,-12.2,12.2,CB);
+  nBox(tf,16.6,22.4,1,4.3,12,12.9,tm.c1);nBox(tf,16.6,22.4,1,4.3,-12.9,-12,tm.c1);
+  // 뒷날개: 끝판 + 주날개 + 위 날개(색 띠) + 아래 보조 날개 + 기둥 + 빨간 뒷불
+  nBox(tf,-23,-17.2,3.2,11.5,9.2,10,tm.c1);nBox(tf,-23,-17.2,3.2,11.5,-10,-9.2,tm.c1);
+  nBox(tf,-22.4,-18.4,9.4,10.3,-9.2,9.2,CB);nBox(tf,-22.8,-21.3,10.4,11.4,-9.2,9.2,tm.c2);
+  nBox(tf,-21,-18.6,5,5.6,-6,6,CB);nBox(tf,-20,-18.9,3.8,9.4,-.5,.5,CB);nBox(tf,-23.3,-22.8,3,4.3,-.6,.6,'#ff3b30');
   // 헬멧
-  const hp=tf(0,8.4,0);cnFaces.push({ball:1,p:hp,r:2.7,c:tm.helm,d:nDepth(hp)+2,isP:c.isPlayer});
+  const hp=tf(-.6,8.1,0);cnFaces.push({ball:1,p:hp,r:2.6,c:tm.helm,d:nDepth(hp)+2,isP:c.isPlayer});
   if(c.boost>0||(!c.finished&&Math.abs(c.v)>300&&Math.random()<.5)){const q=tf(-14,1,rnd2(-6,6));cnSp.push({p:q,v:[-cs*rnd2(40,160)+rnd2(-30,30),-sn*rnd2(40,160)+rnd2(-30,30),rnd2(10,70)],t:rnd2(.15,.4),c:c.boost>0?'#7fe0ff':'#ffd27a'});}
 }
 const rnd2=(a,b)=>a+Math.random()*(b-a);
