@@ -13,12 +13,13 @@ var SUBJ={
 };
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function defPlayer(name,subj,mult){var lv={};Object.keys(SUBJ).forEach(function(k){lv[k]=1;});return{name:name,subj:subj,mult:mult||1,lv:lv,day:'',played:0,earned:0,q:{},prog:0,streak:0,dbl:0,hist:[],notice:''};}
-function defState(){return{v:1,on:true,cur:'a',askedDay:'',pin:'',free:5,max:10,players:{a:defPlayer('다윤',['eng','math2','skate']),b:defPlayer('시헌',['clock','hangul','math1']),c:defPlayer('몽치치',['news'],2)}};}
+function defState(){return{v:1,on:true,cur:'a',askedDay:'',pin:'',free:5,max:10,players:{a:defPlayer('다윤',['eng','math2','skate']),b:defPlayer('시헌',['clock','hangul','math1']),c:defPlayer('몽치치',['news'],4)}};}
 var IDS=['a','b','c'];function M(p){return p.mult||1;}
 var mem=null;
 function load(){var s=null;try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
   if(!s||!s.players)s=mem||defState();var d=defState();
   IDS.forEach(function(k){var p=s.players[k]||d.players[k],q=d.players[k];for(var f in q)if(p[f]===undefined)p[f]=q[f];for(var j in q.lv)if(!p.lv[j])p.lv[j]=1;s.players[k]=p;});
+  if(!s.m4){if(s.players.c&&s.players.c.mult===2)s.players.c.mult=4;s.m4=1;}
   for(var f in d)if(s[f]===undefined)s[f]=d[f];return s;}
 var S=load();
 function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
@@ -247,7 +248,7 @@ function settings(){var h='<h2>부모 설정</h2><div class="mg-set"><label>티�
       Object.keys(SUBJ).map(function(s){return '<button data-p="'+k+'" data-s="'+s+'" aria-pressed="'+(p.subj.indexOf(s)>=0)+'">'+SUBJ[s].name+(SUBJ[s].max>1?' '+p.lv[s]+'단계':'')+'</button>';}).join('')+'</div>'+
       '<div class="chips">'+p.subj.filter(function(s){return SUBJ[s]&&SUBJ[s].max>1;}).map(function(s){return '<button data-p="'+k+'" data-lv="'+s+'" data-d="-1">'+SUBJ[s].name+' ▼</button><button data-p="'+k+'" data-lv="'+s+'" data-d="1">'+SUBJ[s].name+' ▲</button>';}).join('')+'</div>'+
       '<button class="mg-b gh" data-a="reset" data-p="'+k+'" style="font-size:14px;padding:7px">'+esc(p.name)+' 오늘 기록 지우기(티켓 다시 '+S.free*M(p)+'장)</button>'+
-      '<div class="chips"><button data-p="'+k+'" data-m="1" aria-pressed="'+(M(p)===1)+'">티켓 1배</button><button data-p="'+k+'" data-m="2" aria-pressed="'+(M(p)===2)+'">티켓 2배</button></div>';});
+      '<div class="chips"><button data-p="'+k+'" data-m="1" aria-pressed="'+(M(p)===1)+'">티켓 1배</button><button data-p="'+k+'" data-m="2" aria-pressed="'+(M(p)===2)+'">티켓 2배</button><button data-p="'+k+'" data-m="4" aria-pressed="'+(M(p)===4)+'">티켓 4배</button></div>';});
   h+='</div><button class="mg-b go" data-a="save">저장</button>';
   var c=open(h);
   function read(){S.free=Math.max(0,Math.min(30,parseInt(c.querySelector('#mgFree').value,10)||0));S.max=Math.max(S.free,Math.min(50,parseInt(c.querySelector('#mgMax').value,10)||S.free));
