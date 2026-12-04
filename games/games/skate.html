@@ -379,7 +379,7 @@ const LEAGUES=[
 ];
 const EVENTS=[{m:222,laps:2,f:1},{m:333,laps:3,f:1.1},{m:500,laps:4.5,f:1.2},{m:1000,laps:9,f:1.5},{m:1500,laps:13.5,f:1.8},{m:2000,laps:18,f:2}];
 /* 게임 AI가 실제로 낸 리그별 보통 우승 기록(초) — 보정 시뮬레이션 결과 */
-const TYPICAL={"sprout":[40.2,66.3,111.2,197.4,308,412.4],"elem":[28.5,41.3,65.9,130.5,208,281.9],"mid":[23.9,34.5,50.6,104.4,168.1,226.9],"high":[21.1,30.5,44.3,90.5,141.3,194.3],"nat":[19.7,28.1,40.8,83.2,130.1,174.5]};
+const TYPICAL={"sprout":[42,66.5,116,210.4,321.9,432.9],"elem":[28.8,41.6,66.2,141.7,218.5,290.1],"mid":[24.2,34.1,51,110.9,173,236.2],"high":[21.4,30.5,43.5,93.4,148.9,198.6],"nat":[19.3,27.6,40.2,84.4,133,180.4]};
 const WR={500:'세계기록(남) 39.505초',1000:'세계기록(남) 1:20.875',1500:'세계기록(남) 2:07.943'};
 const PTS=[100,60,40,25,15,10];
 
@@ -483,7 +483,7 @@ function newRace(li,ei,withPlayer){
     if(isMe){const p=prof(),s=playerStats(L);o=Object.assign(s,{me:true,name:p.name||'나',suit:(SUITS.find(x=>x.id===p.suit)||SUITS[0]).c,helm:(HELMS.find(x=>x.id===p.helm)||HELMS[0]).c});}
     else{const R0=RIVALS[(i-(withPlayer?1:0))%RIVALS.length],t=R0.t,mid=(L.spread[0]+L.spread[1])/2,k=mid*R0.k*rnd(.995,1.005);
       o={me:false,name:R0.n,suit:R0.suit,helm:R0.helm,vmax:L.vmax*k,acc:L.vmax*.31*k,glat:L.vmax*L.vmax/9.3*rnd(.98,1.04),endur:(t==='stayer'?1.15:t==='sprinter'?.9:1)*rnd(.95,1.05),startB:1,fallMul:1,bumpMul:1,
-        type:t,attack:(t==='sprinter'?1.3:t==='stayer'?3:2)+rnd(-.3,.4),react:rnd(L.react[0],L.react[1]),mistRate:L.mist};}
+        type:t,sty:({'지후':'mix','지호':'out','제윤':'in','지민':'mix'})[R0.n]||'mix',def:clamp([.3,.45,.6,.75,.9][li]+(R0.k-1)*3+rnd(-.1,.1),.1,.97),fT:rnd(11,19),fP:rnd(0,6.28),atkCd:rnd(4,10),attack:(t==='sprinter'?1.3:t==='stayer'?3:2)+rnd(-.3,.4),react:rnd(L.react[0],L.react[1]),mistRate:L.mist};}
     const s=makeSkater(o);s.d=.6+lanes[i]*1.05;
     if(isMe&&prof().drink>0&&!attract){s.E=s.Emax=115;}
     sk.push(s);
@@ -517,7 +517,7 @@ function step(dt){
     s.eff=eff;
     const fat=s.E>25?1:.7+.3*s.E/25;
     if(s.flow>0)s.flow-=dt;
-    const vt=s.vmax*[0,s.cr||.83,1][eff]*fat*(s.draft?1.02:1)*(s.flow>0?1.03:1);
+    const vt=s.vmax*[0,s.cr||.83,1][eff]*fat*(s.draft?1.04:1)*(s.flow>0?1.03:1)*(s.fm||1);
     const startB=(raceT<4&&s.startB)?s.startB:1;
     if(eff>0&&s.v<vt)s.v+=s.acc*startB*(1-s.v/vt)*dt;
     else s.v-=(.0032*s.v*s.v*(s.draft?.7:1)+.08)*dt;
@@ -531,10 +531,10 @@ function step(dt){
     // 코너: 원심력 한계
     s.slide=false;
     if(p.c&&!s.inC){s.inC=true;s.lnIn=s.d>=LN_W-.75&&s.d<=LN_W+.9;s.lnOn=0;s.lnT=0;s.wide=!s.me&&!s.script&&Math.random()<[.25,.15,.08,.03,0][lgIdx];}
-    else if(!p.c&&s.inC){s.inC=false;s.wide=false;if(s.me&&s.lnIn&&s.lnT>0&&s.lnOn/s.lnT>.7){s.flow=1.8;s.st.lines++;if(state==='race'&&!autoPilot){FX.pop('좋은 라인! 출구 가속','green');(zz('coin')||beep(1320,.1,'triangle',.1));}}}
+    else if(!p.c&&s.inC){s.inC=false;s.wide=false;if(s.lnIn&&s.lnT>0&&s.lnOn/s.lnT>.7){s.flow=1.8;s.st.lines++;if(s.me&&state==='race'&&!autoPilot){FX.pop('좋은 라인! 출구 가속','green');(zz('coin')||beep(1320,.1,'triangle',.1));}}}
     let lnB=0;
     if(p.c){s.st.cd+=s.d*dt;s.st.ct+=dt;
-      if(s.me){const on=Math.abs(s.d-lineD(U0+s.P))<.6;s.lnT+=dt;if(on)s.lnOn+=dt;if(on&&s.lnIn)lnB=1.5;}
+      {const on=Math.abs(s.d-lineD(U0+s.P))<.6;s.lnT+=dt;if(on)s.lnOn+=dt;if(on&&s.lnIn)lnB=1.5;}
       if(s.me&&s.d>2.6&&raceT>4&&!hintsShown.wide){hintsShown.wide=1;hint('바깥으로 크게 돌면 거리가 길어져요 → ◀ 안쪽, 블록 가까이!');}const vl=vlimOf(s,s.d+lnB);
       if(s.v>vl){const ex=s.v-vl;s.v-=ex*2.5*dt;s.d+=ex*1.0*dt;s.slide=true;s.st.slide+=dt;
         if(s.v>vl*1.1){s.overT+=dt;if(s.overT>.35)fall(s);}else s.overT=0;}
@@ -595,21 +595,36 @@ function aiControl(s,p,dt){
   // 1500m 이상: 초반엔 무리 지어 천천히(작전), 누가 멀리 도망가면 따라붙음
   s.cr=.83;
   if(EVENTS[evIdx].m>=1500&&rem>(s.attack+3)*LAP){const lead=Math.max(...sk.map(o=>o.P));s.cr=lead-s.P>25?.85:.785;}
+  // 공격: 가끔 앞 선수 뒤에서 치고 나감
+  if(!s.me&&s.sty){s.atkCd-=dt;if(s.atkCd<=0){s.atkCd=rnd(7,15);if(s.ahead&&s.ahead.P-s.P<3.2&&s.E>30)s.atk=rnd(2.5,4);}if(s.atk>0){s.atk-=dt;eff=2;}
+    s.fm=1+.022*Math.sin(raceT*6.283/s.fT+s.fP)+(me&&state==='race'&&!me.fin?(s.P-me.P>6?-.015:s.P-me.P<-6?.015:0):0);}
   // 실수(어린 리그)
   if(s.mistRate&&s.mist<=0&&Math.random()<s.mistRate*dt)s.mist=rnd(.5,1.2);
   if(s.mist>0){s.mist-=dt;eff=0;}
   // 라인
-  let dT=p.c?(s.wide?.9+2.2*Math.min(1,cfrac(U0+s.P)/.6):.45):.9;
+  let dT=p.c?.45:.9;
+  if(!s.me&&s.sty){const u=U0+s.P,f=cfrac(u),pick=()=>s.sty==='mix'?(Math.random()<.5?'in':'out'):(Math.random()<.15?(s.sty==='in'?'out':'in'):s.sty);
+    if(!s.cur)s.cur=pick();
+    if(f<0&&s.wasC){s.cur=pick();s.cover=0;s.defT=0;s.willDef=Math.random()<s.def;}
+    s.wasC=f>=0;
+    dT=s.cur==='out'?lineD(u):(p.c?.45+.5*Math.max(0,f-.6)/.4:.75);
+    if(s.wide&&p.c)dT=.9+2.2*Math.min(1,f/.6);
+    // 막기: 직선에서 뒤 선수가 나온 쪽을 한 번만 막는다(지그재그는 반칙). 한쪽을 막으면 반대쪽이 빈다
+    if(f<0){if(!s.cover&&s.willDef!==false){let c=null,bd=3.6;for(const o of sk){if(o===s||o.fin||o.fallT>0)continue;const g=s.P-o.P;if(g>.2&&g<bd&&o.v>s.v-.4){bd=g;c=o;}}
+        if(c&&Math.abs(c.d-s.d)>.55){s.defT=(s.defT||0)+dt;if(s.defT>.25+(1-s.def)*1.4&&toCorner(u)>5){s.cover=c.d>s.d?1:-1;s.covD=clamp(c.d,.4,3.2);}}else s.defT=0;}
+      if(s.cover)dT=s.covD;}
+    else if(s.cover>0&&f<.35)dT=Math.max(dT,s.covD-(s.covD-.5)*f/.35);
+  }
   const a=s.ahead;
   if(a&&a.P-s.P<4&&!a.fin){
     const passing=eff===2&&a.v<s.v+.4;
-    if(passing)dT=a.d+1.3;
-    else if(!short)dT=a.d; // 드래프팅
+    if(passing)dT=(a.d>1.6||(p.c&&a.d>1.25))?Math.max(.42,a.d-1.15):a.d+1.25; // 앞이 넓으면 안쪽, 아니면 바깥
+    else if(!short&&!s.cover)dT=a.d; // 드래프팅
   }
   if(s.me&&drill)dT=drill.g(U0+s.P);
   // 코너 속도 조절
   const tc=toCorner(U0+s.P);
-  const vl=vlimOf(s,Math.max(dT,s.d));
+  const vl=vlimOf(s,Math.max(dT,s.d)+(!s.me&&s.cur==='out'&&!s.cover&&!s.wide?1.5:0));
   if((p.c&&s.v>vl*.995)||(!p.c&&tc<s.v*.7&&s.v>vl))eff=Math.min(eff,0);
   if(rem<1.3&&!s.kicked&&!s.me&&Math.random()<.85)tryKick(s);
   if(s.me&&rem<2.5&&!s.kicked)tryKick(s);
@@ -1072,6 +1087,7 @@ function updHud(dt){
     if(me.slide&&raceT-slideHintT>9){slideHintT=raceT;hint('코너에서 바깥으로 밀려요 → 코너 전에 살짝 활주로 속도 줄이기');}
     if(me.E<20&&!hintsShown.low){hintsShown.low=1;hint('체력 부족! 활주로 숨 고르거나 앞 선수 뒤에 붙어요',true);}
     if(me.draft&&!hintsShown.draft){hintsShown.draft=1;hint('드래프팅 중: 앞 선수 뒤라 체력이 덜 닳아요');}
+    {const b=sk.find(x=>x!==me&&x.cover&&!x.fin&&x.P>me.P&&x.P-me.P<4.5);if(b&&raceT-(hintsShown.cvT||-9)>6){hintsShown.cvT=raceT;hint(b.cover>0?'앞 선수가 바깥을 막았어요 ◀ 안쪽이 비었어요!':'앞 선수가 안쪽을 막았어요 ▶ 바깥이 비었어요!');}}
     {const o=sk.find(x=>x!==me&&!x.fin&&x.fallT<=0&&x.P>me.P&&x.P-me.P<5&&x.d>1.9&&x.d>me.d+.6);if(o&&cfrac(U0+o.P)>=0&&raceT-(hintsShown.inT||-9)>8){hintsShown.inT=raceT;hint('앞 선수가 바깥으로 밀려요 ◀ 안쪽이 비었어요!');}}
   }
 }
