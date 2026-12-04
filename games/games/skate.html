@@ -483,7 +483,7 @@ function newRace(li,ei,withPlayer){
     if(isMe){const p=prof(),s=playerStats(L);o=Object.assign(s,{me:true,name:p.name||'나',suit:(SUITS.find(x=>x.id===p.suit)||SUITS[0]).c,helm:(HELMS.find(x=>x.id===p.helm)||HELMS[0]).c});}
     else{const R0=RIVALS[(i-(withPlayer?1:0))%RIVALS.length],t=R0.t,mid=(L.spread[0]+L.spread[1])/2,k=mid*R0.k*rnd(.995,1.005);
       o={me:false,name:R0.n,suit:R0.suit,helm:R0.helm,vmax:L.vmax*k,acc:L.vmax*.31*k,glat:L.vmax*L.vmax/9.3*rnd(.98,1.04),endur:(t==='stayer'?1.15:t==='sprinter'?.9:1)*rnd(.95,1.05),startB:1,fallMul:1,bumpMul:1,
-        type:t,agg:[.11,.09,.06,.03,.018][li]*rnd(.5,1.5),sty:({'지후':'mix','지호':'out','제윤':'in','지민':'mix'})[R0.n]||'mix',def:clamp([.3,.45,.6,.75,.9][li]+(R0.k-1)*3+rnd(-.1,.1),.1,.97),fT:rnd(11,19),fP:rnd(0,6.28),atkCd:rnd(4,10),attack:(t==='sprinter'?1.3:t==='stayer'?3:2)+rnd(-.3,.4),react:rnd(L.react[0],L.react[1]),mistRate:L.mist};}
+        type:t,agg:[.05,.04,.028,.016,.009][li]*rnd(.5,1.5),sty:({'지후':'mix','지호':'out','제윤':'in','지민':'mix'})[R0.n]||'mix',def:clamp([.3,.45,.6,.75,.9][li]+(R0.k-1)*3+rnd(-.1,.1),.1,.97),fT:rnd(11,19),fP:rnd(0,6.28),atkCd:rnd(4,10),attack:(t==='sprinter'?1.3:t==='stayer'?3:2)+rnd(-.3,.4),react:rnd(L.react[0],L.react[1]),mistRate:L.mist};}
     const s=makeSkater(o);s.d=.6+lanes[i]*1.05;
     if(isMe&&prof().drink>0&&!attract){s.E=s.Emax=115;}
     sk.push(s);
@@ -512,9 +512,10 @@ function step(dt){
     if(s.fallT>0){s.fallT-=dt;s.v*=Math.exp(-1.6*dt);s.d=clamp(s.d+s.v*.35*dt,0,MAXD);s.P+=s.v*dt*(p.c?RM/(R+s.d):1);if(s.fallT<=0){s.v=1.5;}continue;}
     // 노력 단계
     let eff=1,steer=0;
-    if(s.me&&!autoPilot){eff=keys.push?2:keys.glide?0:1;steer=(keys.out?1:0)-(keys.in?1:0);s.lv=steer*(steer<0&&p.c&&s.d<.5?.9:2.6);s.d+=s.lv*dt;}
+    if(s.me&&!autoPilot){eff=keys.push?2:keys.glide?0:1;steer=(keys.out?1:0)-(keys.in?1:0);s.lv=steer*(steer<0&&p.c&&s.d<.5?.9:2.6);s.d+=s.lv*dt;
+      if(p.c){s.wN=0;s.wDir=0;}else if(steer){if(s.wDir&&steer!==s.wDir&&sk.some(o=>o!==s&&!o.fin&&o.fallT<=0&&s.P-o.P>.3&&s.P-o.P<3&&Math.abs(o.d-s.d)<1.5&&o.v>s.v-.5)){s.wN=(s.wN||0)+1;if(s.wN>=2){s.wN=0;penal(s,null,'weave');}}s.wDir=steer;}}
     else{const a=aiControl(s,p,dt);eff=a.eff;let mv=clamp(a.dT-s.d,-1,1)*2.4;
-      if(mv){const dir=Math.sign(mv);for(const o of sk){if(o===s||o.fin||o.fallT>0)continue;const gd=(o.d-s.d)*dir;if(Math.abs(o.P-s.P)<1.15&&gd>0&&gd<.85){if(!(s.barge>0)){if(Math.random()<(s.agg||0)*dt)s.barge=.7;else mv=0;}break;}}}
+      if(mv){const dir=Math.sign(mv);for(const o of sk){if(o===s||o.fin||o.fallT>0)continue;const gd=(o.d-s.d)*dir;if(Math.abs(o.P-s.P)<1.15&&gd>0&&gd<.85){if(!(s.barge>0)){if(Math.random()<(s.agg||0)*(s.cover?4:1)*dt)s.barge=.7;else mv=0;}break;}}}
       if(s.barge>0)s.barge-=dt;s.lv=mv;s.d+=mv*dt;}
     s.eff=eff;
     const fat=s.E>25?1:.7+.3*s.E/25;
@@ -567,7 +568,7 @@ function step(dt){
   const order=sk.filter(s=>!s.fin&&s.fallT<=0&&s.started).sort((a,b)=>b.P-a.P);
   for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length;j++){const a=order[i],b=order[j];
     const dp=a.P-b.P;if(dp>.95)break;
-    if(Math.abs(a.d-b.d)<.62){if(dp<.45){sideHit(a,b);continue;}const rel=b.v-a.v;b.P=a.P-.95;if(rel>0){b.v=a.v-.1*b.bumpMul;}
+    if(Math.abs(a.d-b.d)<.62){if(dp<.45){sideHit(a,b);continue;}const rel=b.v-a.v;if(rel>.3&&Math.abs(a.lv||0)>.4&&(a.lv)*(b.d-a.d)>0&&Math.abs(b.d-a.d)>.12&&!pos(U0+a.P,a.d).c)penal(a,b,'impede');b.P=a.P-.95;if(rel>0){b.v=a.v-.1*b.bumpMul;}
       b.d=Math.max(Math.min(b.d,.35),b.d+(b.d<a.d?-1:1)*.9*dt);a.d=Math.max(Math.min(a.d,.35),a.d+(a.d<b.d?-1:1)*.5*dt);
       if(rel>1.2){b.st.bumps++;if(b.me&&!hintsShown['bump'+Math.floor(raceT/6)]){hintsShown['bump'+Math.floor(raceT/6)]=1;hint(a.d>1.5?'앞 선수가 바깥으로 밀렸어요 ◀ 안쪽 빈틈으로 인코스 추월!':'안쪽이 막혔어요 ▶ 직선에서 바깥으로 나와 아웃코스 추월!');}}}}
   // 추월
@@ -583,13 +584,17 @@ function sideHit(a,b){const sg=Math.sign(b.d-a.d)||1,ov=.62-Math.abs(a.d-b.d),ta
   if(ta>.4&&ta>=tb){m=a;v=b;}else if(tb>.4){m=b;v=a;}
   if(!m){a.d-=sg*ov/2;b.d+=sg*ov/2;return;}
   const dir=m===a?sg:-sg,lo=pos(U0+v.P,v.d).c?.3:.14,nd=clamp(v.d+dir*ov*.7,lo,MAXD-.1),used=Math.abs(nd-v.d);v.d=nd;m.d-=dir*(ov-used);
-  if(m.hitT>0)return;m.hitT=1.5;v.v*=.95;m.v*=.98;v.st.pushed=(v.st.pushed||0)+1;m.st.fouls=(m.st.fouls||0)+1;
+  penal(m,v,'push');}
+/* 반칙: push=옆에서 밀치기, impede=직선에서 바로 뒤 선수 길로 끼어들기, weave=지그재그로 막기 */
+function penal(m,v,kind){if(m.hitT>0)return;m.hitT=1.5;m.st.fouls=(m.st.fouls||0)+1;
+  if(kind==='push'){v.v*=.95;m.v*=.98;}else m.st.imp=(m.st.imp||0)+1;
+  if(v)v.st.pushed=(v.st.pushed||0)+1;
   if(!me||state!=='race')return;
-  if(m.me||v.me){shakeT=.25;(zz('hit')||beep(180,.2,'sawtooth',.1));}
-  const lim=m.me?(lgIdx===0||drill?99:lgIdx===1?3:2):2;
-  if(m.st.fouls>=lim&&!m.dq){m.dq=true;m.dqWhy='push';if(m.me){banner('밀치기 반칙으로 실격(페널티)','bad',2600);(zz('lose')||beep(300,.5,'square'));}else banner(m.name+' 선수 실격! (밀치기 반칙)','warn',2200);}
-  else if(m.me&&!m.dq)banner(lim>9?'옆 선수를 밀쳤어요! 진짜 시합에선 반칙이에요':'밀치기 반칙 경고! '+(lim-m.st.fouls)+'번 더 하면 실격','warn',2200);
-  else if(v.me)banner(m.name+' 선수가 밀쳤어요! 심판이 경고를 줬어요','tip',2000);}
+  if(m.me||(v&&v.me)){shakeT=.25;(zz('hit')||beep(180,.2,'sawtooth',.1));}
+  const nm=kind==='push'?'밀치기':'진로 방해',lim=m.me?(lgIdx===0||drill?99:lgIdx===1?3:2):2;
+  if(m.st.fouls>=lim&&!m.dq){m.dq=true;m.dqWhy=kind;if(m.me){banner(nm+' 반칙으로 실격(페널티)','bad',2600);(zz('lose')||beep(300,.5,'square'));}else banner(m.name+' 선수 실격! ('+nm+' 반칙)','warn',2200);}
+  else if(m.me&&!m.dq)banner(lim>9?(kind==='push'?'옆 선수를 밀쳤어요! 진짜 시합에선 반칙이에요':kind==='weave'?'지그재그로 막았어요! 진짜 시합에선 반칙이에요':'뒤 선수 길로 갑자기 끼어들었어요! 진짜 시합에선 반칙이에요'):nm+' 반칙 경고! '+(lim-m.st.fouls)+'번 더 하면 실격','warn',2200);
+  else if(v&&v.me)banner(m.name+' 선수가 '+(kind==='push'?'밀쳤어요':'길을 막았어요')+'! 심판이 경고를 줬어요','tip',2000);}
 function fall(s){s.fallT=2.6*(s.fallMul||1);s.overT=0;s.st.falls++;s.v*=.7;if(s.me){shakeT=.4;banner('꽈당! 코너에 너무 빨리 들어갔어요','bad',1800);(zz('hit')||beep(140,.35,'sawtooth',.12));}}
 function knockBlock(p){knocks.push({x:p.x,y:p.y,t:1.5});}
 function tryKick(s){if(s.kicked)return;s.kicked=true;const rem=D-s.P;
@@ -1145,6 +1150,7 @@ function showResults(order,place,earned,isPB,old){
 }
 function coach(){const s=me.st,E=EVENTS[evIdx],out=[];
   if(me.dq&&falseCount>=2)out.push(['부정출발 2번이라 실격이에요. "준비" 다음 총소리가 날 때까지 꾹 참았다가 출발!','warn']);
+  else if(me.dq&&(me.dqWhy==='impede'||me.dqWhy==='weave'))out.push(['진로 방해로 실격이에요. 직선에서는 한 번만 길을 바꿔 막을 수 있어요. 뒤 선수가 바짝 붙었을 때 그 앞으로 끼어들거나 좌우로 흔들면 반칙이에요.','warn']);
   else if(me.dq&&me.dqWhy==='push')out.push(['옆 선수를 밀쳐서 실격이에요. 나란히 있을 때는 그쪽으로 꺾지 않아요. 앞서고 나서(몸 하나만큼) 길을 바꿔요.','warn']);
   else if(me.dq)out.push(['코너에서 블록 안쪽으로 들어가면 실격이에요. 블록은 왼쪽 옆에 두고 바깥으로 돌아요.','warn']);
   if(s.falls)out.push(['넘어졌어요. 코너에 너무 빠르게 들어가면 원심력 때문에 밀려 넘어져요. 코너 전에 살짝 활주하고, 무릎을 더 굽혀 낮게!','warn']);
@@ -1161,8 +1167,9 @@ function coach(){const s=me.st,E=EVENTS[evIdx],out=[];
   if(cd>1.8)out.unshift([`코너를 블록에서 평균 ${cd.toFixed(1)}m 떨어져 돌았어요. 바깥으로 돌면 한 바퀴에 ${(2*Math.PI*(cd-.5)).toFixed(0)}m나 더 달려야 해요. ◀ 안쪽으로 붙어서 블록 가까이 돌아요!`,'warn']);
   if(out.filter(x=>x[1]==='warn').length===0&&!me.dq)out.unshift([standings().indexOf(me)<2?'좋은 레이스였어요! 체력 배분과 코너 라인이 안정적이었어요.':'실수 없이 잘 탔어요. 장비와 훈련으로 힘을 키우면 순위가 올라가요.','good']);
   if(s.pin+s.pout>0)out.unshift([`추월 ${s.pin+s.pout}번 — 인코스 ${s.pin}번 · 아웃코스 ${s.pout}번.`+(s.pout>s.pin?' 바깥 추월은 길이 멀어 힘이 더 들어요. 앞 선수가 코너에서 밀릴 때 안쪽 빈틈도 노려 봐요.':' 안쪽 빈틈을 잘 봤어요!'),'good']);
-  if(s.fouls&&!me.dq)out.unshift([`옆 선수를 ${s.fouls}번 밀쳤어요. 진짜 시합에선 한 번에 실격이에요. 추월은 빈 길로, 완전히 앞선 다음에 들어가요.`,'warn']);
-  if(s.pushed)out.push([`상대가 ${s.pushed}번 밀쳤어요. 밀려도 같이 밀지 않아요 — 심판이 민 선수에게 페널티를 줘요.`,'']);
+  if(s.fouls-(s.imp||0)>0&&!me.dq)out.unshift([`옆 선수를 ${s.fouls-(s.imp||0)}번 밀쳤어요. 진짜 시합에선 한 번에 실격이에요. 추월은 빈 길로, 완전히 앞선 다음에 들어가요.`,'warn']);
+  if(s.imp&&!me.dq)out.unshift([`진로 방해 ${s.imp}번. 막을 때는 뒤 선수가 오기 전에 미리, 한 번만 길을 바꿔요. 바짝 붙은 선수 앞으로 끼어들면 반칙이에요.`,'warn']);
+  if(s.pushed)out.push([`상대가 ${s.pushed}번 밀치거나 길을 막았어요. 밀려도 같이 밀지 않아요 — 심판이 민 선수에게 페널티를 줘요.`,'']);
   if(s.lines>0)out.push([`「좋은 라인」으로 코너를 ${s.lines}번 돌았어요. 넓게 들어가 블록에 붙고 넓게 나오면 속도를 덜 줄여도 돼요.`,'good']);
   return out.slice(0,4);}
 
@@ -1247,7 +1254,7 @@ const LESSONS=[
  ['2. 옆으로 밀기(스트로크)','발을 뒤로 차지 말고 옆으로 길게 밀어요. 민 다음엔 발을 다시 몸 밑으로 모아요.','게임: "밀기"는 힘껏 미는 것 — 빠르지만 체력이 빨리 닳아요.'],
  ['3. 코너 크로스오버','코너에서는 몸을 왼쪽 안으로 기울이고, 오른발을 왼발 앞으로 엇갈려 넘기며 계속 밀어요. 왼손은 빙판을 살짝 짚어도 돼요.','게임: 코너에서 왼손을 짚는 모습이 보여요.'],
  ['4. 원심력과 코너 라인','빠를수록 코너에서 바깥으로 밀려요. 블록 가까이 돌면 거리는 짧지만 속도를 조금 줄여야 해요. 너무 빠르면 넘어져요.','게임: 코너 전에 활주로 속도를 맞추면 블록 가까이 돌 수 있어요. 초록 길(새싹반·초등부)처럼 넓게 들어가 블록에 붙고 넓게 나오면 「좋은 라인」 출구 가속!'],
- ['5. 블록·밀치기 규칙','코너의 검은 블록 안쪽으로 들어가면 실격이에요. 블록을 차서 밀어도 손해예요. 옆 선수를 몸으로 밀쳐도 반칙(페널티)이에요 — 나란히 있을 땐 그쪽으로 꺾지 않고, 완전히 앞선 다음에 길을 바꿔요.','게임: 중등부부터는 블록 안쪽 0.5초 이상 = 실격. 새싹반·초등부는 경고만. 밀치기는 새싹반 경고만, 초등부 3번, 중등부부터 2번이면 실격. 상대 선수도 2번 밀치면 실격돼요.'],
+ ['5. 블록·밀치기 규칙','코너의 검은 블록 안쪽으로 들어가면 실격이에요. 블록을 차서 밀어도 손해예요. 옆 선수를 몸으로 밀쳐도 반칙(페널티)이에요 — 나란히 있을 땐 그쪽으로 꺾지 않고, 완전히 앞선 다음에 길을 바꿔요. 직선에서 바짝 붙은 뒤 선수 앞으로 끼어들거나 좌우로 흔들며 막아도 반칙(진로 방해)이에요. 막을 땐 미리, 한 번만!','게임: 중등부부터는 블록 안쪽 0.5초 이상 = 실격. 새싹반·초등부는 경고만. 밀치기·진로 방해는 새싹반 경고만, 초등부 3번, 중등부부터 2번이면 실격. 상대 선수도 2번 밀치면 실격돼요.'],
  ['6. 드래프팅','앞 선수 바로 뒤에 붙으면 바람을 덜 받아 힘이 덜 들어요. 긴 종목은 이렇게 아끼다가 마지막에 추월해요.','게임: 바로 뒤에 붙으면 체력 35% 절약.'],
  ['7. 체력 배분','500m 이하는 처음부터 전력. 1000m 이상은 초반엔 유지 속도로 따라가다가 마지막 2~3바퀴에 쏟아요.','게임: 체력 25% 밑으로 떨어지면 다리가 무거워져 느려져요.'],
  ['8. 스타트','"준비" 자세에서 총소리가 날 때까지 꾹 참아요. 출발하면 처음 몇 걸음은 짧고 빠르게, 달리듯이!','게임: 총소리 전에 밀면 부정출발(2번이면 실격).'],
