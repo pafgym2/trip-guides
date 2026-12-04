@@ -216,6 +216,7 @@ h2{font-family:var(--f-disp);font-style:italic;font-weight:700;font-size:34px;li
 .hmis div.ok::before{content:"✓ ";color:#36d98a}
 .hmis{max-width:170px}
 #menu .card>button:first-child+div .kicker{max-width:calc(100% - 110px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 20261204 버튼 */#menu .card>button:first-child::after{content:"";position:absolute;inset:-9px -8px}
 </style>
 
 <canvas id="game" aria-label="레이싱 화면"></canvas>
@@ -252,7 +253,7 @@ h2{font-family:var(--f-disp);font-style:italic;font-weight:700;font-size:34px;li
   <div class="card">
     <button type="button" onclick="if(history.length>1)history.back();else location.href='../index.html'" style="align-self:flex-start;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;border-radius:9px;padding:7px 12px;font:600 13px inherit;cursor:pointer">← 게임 목록</button>
     <div>
-      <div class="kicker">54 Circuits · 8 Cars · Top-down</div>
+      <div class="kicker">54 Circuits · 8 Cars</div>
       <h1>APEX<br><em>SPRINT</em></h1>
       <div class="curb"></div>
     </div>
