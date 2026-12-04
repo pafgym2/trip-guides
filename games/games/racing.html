@@ -1120,25 +1120,47 @@ let DARK=false,skids=[],dust=[],sparksW=[];
 function hitSparks(x,y){for(let i=0;i<16;i++){const a=Math.random()*TAU,v=120+Math.random()*260;sparksW.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.25+Math.random()*.3});}}
 function rr2(o,x,y,w,h,r){o.beginPath();o.moveTo(x+r,y);o.arcTo(x+w,y,x+w,y+h,r);o.arcTo(x+w,y+h,x,y+h,r);o.arcTo(x,y+h,x,y,r);o.arcTo(x,y,x+w,y,r);o.closePath();}
 function drawCarShape(o,tm){
-  const tyres=[[-16,-12.5,10,6.5],[-16,6,10,6.5],[8,-11.5,8,5.5],[8,6,8,5.5]];
-  o.strokeStyle='#2b2b2b';o.lineWidth=1.1;o.beginPath();o.moveTo(-11,-8);o.lineTo(-8,-4.5);o.moveTo(-11,8);o.lineTo(-8,4.5);o.moveTo(12,-7.5);o.lineTo(9,-2.6);o.moveTo(12,7.5);o.lineTo(9,2.6);o.stroke();
-  o.fillStyle='#0f0f0f';for(const t of tyres){rr2(o,t[0],t[1],t[2],t[3],1.7);o.fill();}
-  o.fillStyle='rgba(255,255,255,.17)';for(const t of tyres)o.fillRect(t[0]+1.2,t[1]+.9,t[2]-2.4,1.1);
-  o.fillStyle='#1a1a1a';o.beginPath();o.moveTo(-13,-7.6);o.lineTo(3,-8.4);o.lineTo(8,-4);o.lineTo(8,4);o.lineTo(3,8.4);o.lineTo(-13,7.6);o.closePath();o.fill();
-  o.fillStyle=tm.c1;o.beginPath();o.moveTo(-14,-5);o.lineTo(4,-5.5);o.lineTo(10,-2.6);o.lineTo(20,-1.6);o.lineTo(20,1.6);o.lineTo(10,2.6);o.lineTo(4,5.5);o.lineTo(-14,5);o.closePath();o.fill();
-  rr2(o,-6,-8,10,16,2.2);o.fill();
-  {const gg=o.createLinearGradient(0,-8,0,8);gg.addColorStop(0,'rgba(255,255,255,.3)');gg.addColorStop(.42,'rgba(255,255,255,0)');gg.addColorStop(1,'rgba(0,0,0,.28)');o.save();o.fillStyle=gg;o.beginPath();o.moveTo(-14,-5);o.lineTo(4,-5.5);o.lineTo(10,-2.6);o.lineTo(20,-1.6);o.lineTo(20,1.6);o.lineTo(10,2.6);o.lineTo(4,5.5);o.lineTo(-14,5);o.closePath();o.fill();rr2(o,-6,-8,10,16,2.2);o.fill();o.restore();o.fillStyle=tm.c1;}
-  if(tm.c1==='#eef2f5'||tm.c1==='#161616'){o.strokeStyle='rgba(128,128,128,.6)';o.lineWidth=.8;o.stroke();}
-  o.fillStyle='rgba(0,0,0,.34)';o.fillRect(2.2,-7.6,1.6,3.6);o.fillRect(2.2,4,1.6,3.6);
-  o.fillStyle='rgba(255,255,255,.22)';o.beginPath();o.moveTo(-13,-4.2);o.lineTo(4,-4.7);o.lineTo(9,-2.2);o.lineTo(4,-3.2);o.lineTo(-13,-2.9);o.closePath();o.fill();
-  o.fillStyle='rgba(0,0,0,.20)';o.beginPath();o.moveTo(-13,4.4);o.lineTo(4,4.9);o.lineTo(9,2.3);o.lineTo(4,3.4);o.lineTo(-13,3.1);o.closePath();o.fill();
-  o.fillStyle=tm.c2;o.fillRect(17,-11,3.5,22);o.fillRect(-4,-1,14,2);
-  o.fillStyle=tm.c1;o.fillRect(16,-12.2,5.2,2);o.fillRect(16,10.2,5.2,2);
-  o.fillStyle='#1b1b1b';o.fillRect(-20,-9,4,18);o.fillStyle=tm.c2;o.fillRect(-20,-9,4,3);o.fillRect(-20,6,4,3);o.fillStyle='rgba(255,255,255,.18)';o.fillRect(-19.4,-5.6,.9,11.2);
-  o.strokeStyle='#161616';o.lineWidth=1.25;o.beginPath();o.arc(-1,0,4.7,0,TAU);o.moveTo(3.7,0);o.lineTo(6.8,0);o.stroke();
-  o.fillStyle=tm.helm;o.beginPath();o.arc(-1,0,3.2,0,TAU);o.fill();
-  o.fillStyle='rgba(14,20,30,.85)';o.beginPath();o.moveTo(-1,0);o.arc(-1,0,3.2,-.85,.85);o.closePath();o.fill();
-  o.fillStyle='rgba(255,255,255,.5)';o.beginPath();o.arc(-2.1,-1.2,.9,0,TAU);o.fill();
+  /* v36: 바닥판 → 서스펜션 → 타이어 → 앞날개 → 사이드포드·엔진 덮개 → 코 → 조종석(헤일로·헬멧) → 뒷날개 순서로 겹쳐 그림. 앞이 +x */
+  const P=(pts,f)=>{o.beginPath();for(let i=0;i<pts.length;i+=2)o[i?'lineTo':'moveTo'](pts[i],pts[i+1]);o.closePath();if(f){o.fillStyle=f;o.fill();}},CB='#15171c',edge=()=>{o.strokeStyle='rgba(0,0,0,.38)';o.lineWidth=.6;o.stroke();};
+  o.lineJoin='round';o.lineCap='round';
+  // 바닥판(탄소 섬유색)과 뒤 확산판
+  P([-18,-7.4,-6,-9.2,5,-9,9,-4.6,9,4.6,5,9,-6,9.2,-18,7.4],CB);o.fillStyle='rgba(255,255,255,.07)';o.fillRect(-16,-7,20,.8);o.fillRect(-16,6.2,20,.8);
+  P([-21,-5.2,-17,-6,-17,6,-21,5.2],'#0e0f12');
+  // 서스펜션 팔
+  o.strokeStyle='#30343c';o.lineWidth=1;o.beginPath();for(const sd of[-1,1]){o.moveTo(13.6,sd*1.9);o.lineTo(12.2,sd*10);o.moveTo(8.6,sd*2.8);o.lineTo(11.6,sd*10);o.moveTo(11,sd*2.2);o.lineTo(12,sd*10);o.moveTo(-9.5,sd*3.2);o.lineTo(-12,sd*10.4);o.moveTo(-15,sd*2.6);o.lineTo(-12.6,sd*10.4);}o.stroke();
+  // 타이어: 앞은 좁고 뒤는 넓게, 옆면 빛과 접지면 줄
+  for(const t of[[8,-13.2,8.6,5.4],[8,7.8,8.6,5.4],[-17.4,-14,10.4,6.8],[-17.4,7.2,10.4,6.8]]){rr2(o,t[0],t[1],t[2],t[3],2);o.fillStyle='#101012';o.fill();
+    o.fillStyle='rgba(255,255,255,.09)';for(let i=1;i<4;i++)o.fillRect(t[0]+t[2]*i/4-.3,t[1]+.7,.6,t[3]-1.4);
+    o.fillStyle='rgba(255,255,255,.2)';o.fillRect(t[0]+1.3,t[1]+(t[1]<0?.7:t[3]-1.6),t[2]-2.6,.9);
+    o.fillStyle='#ffd23f';o.fillRect(t[0]+1.6,t[1]+(t[1]<0?t[3]-1.1:.4),t[2]-3.2,.7);}
+  // 앞날개: 뒤로 젖힌 주날개 2겹 + 끝판
+  P([18.4,-12.4,21.4,-12.4,22.6,-2.2,22.6,2.2,21.4,12.4,18.4,12.4,19.6,2.6,19.6,-2.6],tm.c2);edge();
+  P([17,-12.2,18.6,-12.2,19.8,-3,19.8,3,18.6,12.2,17,12.2,18.2,3,18.2,-3],CB);
+  o.fillStyle=tm.c1;o.fillRect(16.6,-13.3,5.6,1.5);o.fillRect(16.6,11.8,5.6,1.5);
+  // 사이드포드(앞은 넓고 뒤로 잘록) + 냉각 구멍
+  for(const sd of[-1,1]){P([5.4,sd*3.6,6,sd*8.4,-3,sd*9,-9.5,sd*6.4,-15,sd*3.2,-15,sd*2],tm.c1);edge();
+    P([4.2,sd*4.4,5.4,sd*8,3.4,sd*8.2,2.6,sd*4.6],'#0b0c0f');
+    o.strokeStyle='rgba(0,0,0,.3)';o.lineWidth=.6;o.beginPath();for(let i=0;i<3;i++){o.moveTo(-5-i*2,sd*7.4);o.lineTo(-6.4-i*2,sd*5);}o.stroke();
+    P([4.6,sd*3.8,6.2,sd*3.8,6.6,sd*6.4,5.4,sd*6.4],tm.c1);}
+  // 엔진 덮개(가운데 등줄기)와 코
+  P([7,-3.3,-2,-4.3,-10,-3,-18.5,-1.3,-18.5,1.3,-10,3,-2,4.3,7,3.3],tm.c1);edge();
+  P([23.4,-1.05,23.4,1.05,14,2,7,3.3,7,-3.3,14,-2],tm.c1);edge();
+  // 빛과 그늘(왼쪽 위에서 비추는 빛)
+  {const gg=o.createLinearGradient(0,-9,0,9);gg.addColorStop(0,'rgba(255,255,255,.34)');gg.addColorStop(.45,'rgba(255,255,255,0)');gg.addColorStop(1,'rgba(0,0,0,.32)');o.fillStyle=gg;
+    P([23.4,-1.05,23.4,1.05,14,2,7,3.3,-2,4.3,-10,3,-18.5,1.3,-18.5,-1.3,-10,-3,-2,-4.3,7,-3.3,14,-2]);o.fill();for(const sd of[-1,1]){P([5.4,sd*3.6,6,sd*8.4,-3,sd*9,-9.5,sd*6.4,-15,sd*3.2,-15,sd*2]);o.fill();}}
+  // 무늬: 코·등줄기 띠, 공기 흡입구, 등지느러미
+  P([22,-.5,22,.5,8,1.1,8,-1.1],tm.c2);P([-7.4,-1.5,-17.6,-.6,-17.6,.6,-7.4,1.5],tm.c2);
+  o.fillStyle='#0b0c0f';o.beginPath();o.ellipse(-5.2,0,1.5,1.9,0,0,TAU);o.fill();o.fillStyle=CB;o.fillRect(-18.5,-.35,8,.7);
+  // 조종석: 검은 구멍 → 헬멧 → 헤일로
+  o.fillStyle='#0b0c0f';rr2(o,-4,-3,8.2,6,2.6);o.fill();
+  o.fillStyle=tm.helm;o.beginPath();o.arc(-.6,0,2.75,0,TAU);o.fill();o.fillStyle='rgba(12,18,30,.9)';o.beginPath();o.moveTo(-.6,0);o.arc(-.6,0,2.75,-.8,.8);o.closePath();o.fill();o.fillStyle='rgba(255,255,255,.55)';o.beginPath();o.arc(-1.6,-1,.75,0,TAU);o.fill();
+  o.strokeStyle='#1b1d22';o.lineWidth=1.25;o.beginPath();o.arc(-.4,0,3.9,-2.25,2.25);o.moveTo(3.5,0);o.lineTo(6.6,0);o.stroke();o.strokeStyle='rgba(255,255,255,.22)';o.lineWidth=.5;o.beginPath();o.arc(-.4,0,3.9,-2.1,-.6);o.stroke();
+  // 거울
+  o.fillStyle=tm.c1;o.fillRect(3.4,-6.3,1.7,1.5);o.fillRect(3.4,4.8,1.7,1.5);o.fillStyle='rgba(190,225,255,.8)';o.fillRect(3.4,-6.3,.6,1.5);o.fillRect(3.4,4.8,.6,1.5);
+  // 뒷날개: 끝판 + 주날개 + 위 날개(색 띠)
+  o.fillStyle=CB;o.fillRect(-22.4,-9.6,4.4,19.2);o.fillStyle=tm.c2;o.fillRect(-22.4,-9.6,1.4,19.2);o.fillStyle='rgba(255,255,255,.18)';o.fillRect(-20.4,-8.6,.6,17.2);
+  o.fillStyle=tm.c1;o.fillRect(-23,-10.6,6,1.5);o.fillRect(-23,9.1,6,1.5);o.fillStyle='rgba(0,0,0,.25)';o.fillRect(-23,-10.6,6,.5);
+  o.fillStyle='#ff3b30';o.fillRect(-23.3,-.8,1,1.6);
 }
 function drawCar(c){
   if(c.isPlayer){c.dvis=(c.dvis||0)+(((c.drift>0?driftDir:0)*.3)-(c.dvis||0))*.18;}
@@ -1149,7 +1171,7 @@ function drawCar(c){
     ctx.fillStyle='rgba(255,45,45,.55)';ctx.fillRect(-23.5,-8,3,16);}
   {const hh=c.h+(c.dvis||0),lx=5*Math.cos(hh)+7*Math.sin(hh),ly=-5*Math.sin(hh)+7*Math.cos(hh);ctx.fillStyle='rgba(0,0,0,.13)';rr2(ctx,-22+lx,-13.5+ly,47,30,9);ctx.fill();ctx.fillStyle='rgba(0,0,0,.26)';rr2(ctx,-19+lx*.8,-11+ly*.8,41,25,7);ctx.fill();}
   drawCarShape(ctx,c.team);
-  if(c.braking&&Math.abs(c.v)>30){ctx.fillStyle='rgba(255,45,45,.95)';ctx.fillRect(-21.5,-7.5,2.6,15);ctx.fillStyle='rgba(255,45,45,.26)';ctx.beginPath();ctx.ellipse(-27,0,10,12,0,0,TAU);ctx.fill();}
+  if(c.braking&&Math.abs(c.v)>30){ctx.fillStyle='rgba(255,45,45,.95)';ctx.fillRect(-24,-3.2,1.6,6.4);ctx.fillStyle='rgba(255,45,45,.26)';ctx.beginPath();ctx.ellipse(-27,0,10,12,0,0,TAU);ctx.fill();}
   if(c.isPlayer){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,24,-.5,.5);ctx.stroke();}
   ctx.restore();
 }
