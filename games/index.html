@@ -60,6 +60,15 @@ h1 b{font-weight:400;color:var(--tomato)}
 .badge.b3{left:auto;right:10px;background:var(--violet);transform:rotate(5deg);font-size:18px}
 .tag{position:absolute;top:7px;left:7px;font-family:var(--f-body);font-weight:700;font-size:10.5px;background:var(--paper);border:2px solid var(--ink);border-radius:8px;padding:1px 6px;z-index:1}
 footer{grid-area:foot;text-align:center;margin:0}
+.tag.today{background:var(--ground);left:5px;top:5px;padding:1px 5px}
+.tile.pick{animation:pickbob 1.6s ease-in-out infinite}
+@keyframes pickbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-1.2deg)}}
+.stamp{position:absolute;top:5px;right:5px;z-index:2;width:24px;height:24px;border-radius:50%;background:var(--tomato);color:var(--paper);border:2px solid var(--ink);font:700 14px/20px var(--f-body);text-align:center;transform:rotate(12deg)}
+.hero .stamp{top:10px;right:68px;width:30px;height:30px;line-height:26px;font-size:17px}
+#stampToast{position:fixed;left:50%;top:38%;z-index:50;transform:translate(-50%,-50%);background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:16px 22px;text-align:center;font-family:var(--f-disp);font-size:22px;white-space:nowrap;animation:toastin .35s cubic-bezier(.2,1.6,.4,1)}
+#stampToast small{display:block;font-family:var(--f-body);font-weight:600;font-size:13px;margin-top:4px;opacity:.75}
+@keyframes toastin{from{transform:translate(-50%,-50%) scale(.5);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tile.pick{animation:none}#stampToast{animation:none}}
 #btnGate{font-family:var(--f-disp);font-size:16px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:7px 18px;box-shadow:0 4px 0 var(--ink);cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #btnGate:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 @media (min-width:860px) and (min-aspect-ratio:11/10){
@@ -106,6 +115,37 @@ footer{grid-area:foot;text-align:center;margin:0}
   <footer><button type="button" id="btnGate">🎟 티켓 · 📋 성적표</button></footer>
 </main>
 <script src="games/ticket.js"></script>
+<script>
+/* 오늘의 게임 + 오늘 도장 (첫 화면에서만 기록, 기기마다 따로 저장) */
+(function(){
+  var KEY='mongfam_hub_v1',GOAL=3;
+  function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function load(){var o=null;try{o=JSON.parse(localStorage.getItem(KEY));}catch(e){}if(!o||o.day!==today())o={day:today(),played:[],done:false};return o;}
+  function save(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+  function id(a){var m=/games\/([a-z0-9]+)\.html/.exec(a.getAttribute('href')||'');return m?m[1]:null;}
+  var tiles=[].slice.call(document.querySelectorAll('a.tile')).filter(id);
+  var small=tiles.filter(function(a){return !a.classList.contains('hero');});
+  var counter=[].slice.call(document.querySelectorAll('span.count')).pop();
+  function paint(){
+    var o=load(),n=Math.floor(Date.now()/864e5-new Date().getTimezoneOffset()/1440);
+    var pick=small.length?small[n%small.length]:null;
+    tiles.forEach(function(a){
+      var st=a.querySelector('.stamp'),on=o.played.indexOf(id(a))>=0;
+      if(on&&!st){st=document.createElement('span');st.className='stamp';st.textContent='✓';a.appendChild(st);}
+      if(!on&&st)st.remove();
+      var isPick=a===pick,tg=a.querySelector('.tag.today');
+      a.classList.toggle('pick',isPick&&!on);
+      if(isPick&&!tg){var old=a.querySelector('.tag');if(old)old.remove();tg=document.createElement('span');tg.className='tag today';tg.textContent='⭐오늘';a.insertBefore(tg,a.firstChild);}
+    });
+    if(counter)counter.textContent='도장 '+Math.min(o.played.length,GOAL)+'/'+GOAL;
+    if(o.played.length>=GOAL&&!o.done){o.done=true;save(o);toast();}
+  }
+  function toast(){var t=document.createElement('div');t.id='stampToast';t.innerHTML='🎉 오늘 도장 '+GOAL+'개 완성!<small>서로 다른 게임을 '+GOAL+'개 했어요</small>';document.body.appendChild(t);
+    var off=function(){t.remove();};t.onclick=off;setTimeout(off,3500);}
+  tiles.forEach(function(a){a.addEventListener('click',function(){var o=load(),k=id(a);if(o.played.indexOf(k)<0){o.played.push(k);save(o);}});});
+  paint();addEventListener('pageshow',paint);document.addEventListener('visibilitychange',function(){if(!document.hidden)paint();});
+})();
+</script>
 <script>
 (function(){var b=document.getElementById('btnGate');if(!b)return;
   function label(){try{var i=MongGate.info();b.textContent=i.on?('🎟 '+i.name+' '+i.left+'장 · 📋 성적표'):'📋 성적표 · 퀴즈';}catch(e){}}
