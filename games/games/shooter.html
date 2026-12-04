@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .seg button small{display:block;font-family:var(--f-body);font-size:11px;font-weight:700;opacity:.7}
 .seg button[aria-pressed=true]{background:#fff;border-color:var(--accent);box-shadow:0 3px 0 rgba(255,127,168,.45)}
 .seg canvas{display:block;width:54px;height:54px;margin:0 auto 2px}
-#segPlane{gap:4px}#segPlane button{font-size:12.5px;padding:6px 0;border-radius:13px;white-space:nowrap}#segPlane canvas{width:50px;height:50px}
+#segPlane{gap:5px}#segPlane button{font-size:14px;padding:6px 2px;border-radius:14px}
 .big{display:block;width:100%;margin-top:10px;padding:13px;font-family:var(--f-disp);font-size:23px;background:var(--accent);color:#fff;border:0;border-radius:20px;box-shadow:0 5px 0 #e2557f}
 .big:active{transform:translateY(3px);box-shadow:0 2px 0 #e2557f}
 .big.alt{background:#f3eefc;color:var(--ink);font-size:17px;padding:10px;box-shadow:0 4px 0 #d9cff0}
@@ -83,7 +83,6 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
       <button data-p="1"><canvas width="108" height="108"></canvas>시헌호</button>
       <button data-p="2"><canvas width="108" height="108"></canvas>몽치치호</button>
       <button data-p="3"><canvas width="108" height="108"></canvas>베이비호</button>
-      <button data-p="4"><canvas width="108" height="108"></canvas>아빠호</button>
     </div>
     <div class="seg" id="segMode">
       <button data-m="easy">쉬움<small>하트 6개</small></button>
@@ -126,12 +125,12 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 let g=null;const $=id=>document.getElementById(id),cv=$('game'),gMain=cv.getContext('2d'),wrap=$('wrap'),TAU=Math.PI*2,KEY='mongfam_shoot_v1',FW=360;
 g=gMain;const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const MODES={easy:{hp:6,bs:.85,rate:.8,name:'쉬움'},normal:{hp:4,bs:1.15,rate:1.25,name:'보통'},hard:{hp:3,bs:1.4,rate:1.7,name:'어려움'}};
-/* 비행기 4대: 다윤호(하트 프로펠러기)·시헌호(번개 제트기)·몽치치호(두 겹 날개)·베이비호(통통 별 비행기) — v7부터 모양도 달라요(v8: 날렵한 전투기 느낌, v9: 시헌호=진짜 전투기 모습·아빠호=검은 정찰기 추가). k=모양 번호 */
-const PLANES=[{k:0,b:'#ff8fb1',w:'#ffd0df',o:'#e2557f',p:'#fff',a:'#ff4f86'},{k:1,b:'#6f8cb4',w:'#a3b8d2',o:'#1d2c48',p:'#ffd84d',a:'#ffd84d'},{k:2,b:'#c98a5a',w:'#f3d9b8',o:'#8d5a34',p:'#8d5a34',a:'#ff7043'},{k:3,b:'#b9a2ff',w:'#e6dcff',o:'#8468e0',p:'#fff7c2',a:'#ffe066'},{k:5,b:'#262a40',w:'#343950',o:'#59628c',p:'#fff',a:'#ff4d4d'}],WING={k:4,b:'#7fe0c3',w:'#c9f5e8',o:'#3fae8f',p:'#8d6e63',a:'#ffffff'};
+/* 비행기 4대: 다윤호(하트 프로펠러기)·시헌호(번개 제트기)·몽치치호(두 겹 날개)·베이비호(통통 별 비행기) — v7부터 모양도 달라요(v8: 날렵한 전투기 느낌, v9: 시헌호=진짜 전투기 모습, v10: 몽치치호=검은 정찰기 블랙버드 모습). k=모양 번호 */
+const PLANES=[{k:0,b:'#ff8fb1',w:'#ffd0df',o:'#e2557f',p:'#fff',a:'#ff4f86'},{k:1,b:'#6f8cb4',w:'#a3b8d2',o:'#1d2c48',p:'#ffd84d',a:'#ffd84d'},{k:5,b:'#262a40',w:'#343950',o:'#59628c',p:'#fff',a:'#ff4d4d'},{k:3,b:'#b9a2ff',w:'#e6dcff',o:'#8468e0',p:'#fff7c2',a:'#ffe066'}],WING={k:4,b:'#7fe0c3',w:'#c9f5e8',o:'#3fae8f',p:'#8d6e63',a:'#ffffff'};
 const THEMES=[{name:'반짝 바다',top:'#46aeea',bot:'#86d8f8',deco:'isle'},{name:'솜사탕 하늘',top:'#ff9fc6',bot:'#ffe1c4',deco:'cloud'},{name:'노을 섬',top:'#ff8a66',bot:'#ffd27a',deco:'isle'},{name:'별밤',top:'#1f2563',bot:'#4a4aa0',deco:'star'},{name:'젤리 우주',top:'#34195f',bot:'#8246b5',deco:'planet'}];
 const BOSS=[{k:'bee',name:'왕꿀벌'},{k:'cloud',name:'먹구름 대왕'},{k:'ghost',name:'왕유령'},{k:'ufo',name:'냥이 모선'},{k:'star',name:'별똥 대마왕'}];
 const KIND={dart:{hp:2,r:13,pts:20},bee:{hp:2,r:15,pts:10},balloon:{hp:1,r:15,pts:5},ghost:{hp:3,r:16,pts:15},cloud:{hp:6,r:20,pts:25},ufo:{hp:9,r:22,pts:40}};
-function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}s=Object.assign({best:{},coins:0,sound:true,mode:'easy',plane:0,plays:0},s||{});s.best=Object.assign({easy:0,normal:0,hard:0},s.best);return s;}
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}s=Object.assign({best:{},coins:0,sound:true,mode:'easy',plane:0,plays:0},s||{});s.best=Object.assign({easy:0,normal:0,hard:0},s.best);if(!(s.plane>=0&&s.plane<=3))s.plane=2;return s;}
 let SAVE=load();function save(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}}
 function zz(n,k){return !!(SAVE.sound&&window.MongFx)&&MongFx.sfx(n,k);}
 function cf(k){if(window.MongFx)MongFx.confetti(k);}
