@@ -845,7 +845,8 @@ function drawSkater(s){
   // 속도선
   if(moving&&s.v>9.5){const l=.2+(s.v-9.5)*.07;ctx.strokeStyle='rgba(70,130,210,.3)';ctx.lineWidth=.04;for(const oy of[-.3,0,.3]){ctx.beginPath();ctx.moveTo(-.62,oy);ctx.lineTo(-.62-l*(oy?1:1.4),oy);ctx.stroke();}}
   // 다리 · 부츠 · 날
-  for(const [oy,pw,side] of [[.14,lp,1],[-.14,rp,-1]]){const fx=-.2-.25*pw, fy=oy+side*.32*pw;
+  const sc=s.fallT>0?0:setPose(s);
+  for(const [oy,pw,side] of [[.14,lp,1],[-.14,rp,-1]]){const fx=-.2-.25*pw+sc*(side>0?.34:-.2), fy=oy+side*.32*pw+sc*side*.05;
     ctx.strokeStyle=DK;ctx.lineWidth=.17;ctx.beginPath();ctx.moveTo(-.06,oy*.8);ctx.lineTo(fx,fy);ctx.stroke();
     ctx.strokeStyle='#f2f6fa';ctx.lineWidth=.05;ctx.beginPath();ctx.moveTo(fx-.25,fy);ctx.lineTo(fx+.29,fy);ctx.stroke();
     ctx.strokeStyle='#10161f';ctx.lineWidth=.13;ctx.beginPath();ctx.moveTo(fx-.09,fy);ctx.lineTo(fx+.1,fy);ctx.stroke();}
@@ -853,6 +854,7 @@ function drawSkater(s){
   // 팔(뒤) · 장갑
   const arm=(x0,y0,x1,y1)=>{ctx.strokeStyle=DK;ctx.lineWidth=.13;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.strokeStyle=s.suit;ctx.lineWidth=.09;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.fillStyle='#10161f';ctx.beginPath();ctx.arc(x1,y1,.065,0,7);ctx.fill();};
   if(s.eff===2&&moving){const sw=ph*.35;arm(.12,-.24,.12+sw,-.46);arm(.07,.24,-.25,.33);}
+  else if(sc>.02){arm(.12,-.23,-.26+.66*sc,-.07-.2*sc);arm(.12,.23,-.26-.1*sc,.07+.24*sc);}
   else{arm(.12,-.23,-.26,-.07);arm(.12,.23,-.26,.07);}
   if(p.c&&moving){ctx.fillStyle='#10161f';ctx.beginPath();ctx.arc(.05,.5,.075,0,7);ctx.fill();}
   // 몸통: 위쪽 조명을 받는 입체감
@@ -893,6 +895,7 @@ function cPoly(pts,fill){ // 카메라 앞쪽만 남기고 채우기
 function cLimb(a,b,w,col,shade){const p=cP(a),q=cP(b);if(p.z<.2||q.z<.2)return;ctx.lineCap='round';ctx.lineWidth=Math.max(1.5,w*(p.s+q.s)/2);
   ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
   if(shade){ctx.strokeStyle='rgba(8,14,26,'+shade+')';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}
+function setPose(s){if(state==='paused')return s.setK||0;const t=((state==='set'&&readySaid)||(state==='race'&&!s.started&&!s.fin&&raceT<1.5))?1:0;const now=performance.now(),dt=Math.min(.1,(now-(s.setT0||now))/1000);s.setT0=now;const k=s.setK||0;return s.setK=clamp(k+(t>k?dt/.28:-dt/.22),0,1);}
 function cutSkater(s){
   const k=s.k3=(s.k3||0)+(((s.kick>0)?1:0)-(s.k3||0))*.22;
   const G=s.g3,bx=G?G.x:s.P-D-.26,bz=G?G.z:s.d,FX=G?G.fx:1,FZ=G?G.fz:0,LN=G?G.lean:0,J=(lx,ly,lz)=>{const z2=lz-ly*LN;return[bx+lx*FX-z2*FZ,ly*(1-LN*LN*.3),bz+lx*FZ+z2*FX];},A=(p,lx,ly,lz)=>[p[0]+lx*FX-lz*FZ,p[1]+ly,p[2]+lx*FZ+lz*FX], M=(a,b)=>a+(b-a)*k;
@@ -910,6 +913,10 @@ function cutSkater(s){
   const rf=J(M(.02-.3*rp,-.50),M(.05,.07),M(.12+.5*rp,.14)), rk=J(M(.2-.1*rp,-.10),M(.33,.21),M(.13+.2*rp,.14));
   const lh=J(M(.44+.36*sw+(-.4-.36*sw)*gl,.80),M(.46+.26*gl,.30),M(-.22+.14*gl,-.20)), le=J(M(.44+.16*sw+(-.2-.16*sw)*gl,.62),M(.58+.12*gl,.43),M(-.25+.05*gl,-.23));
   const rh=J(M(.44-.36*sw+(-.4+.36*sw)*gl,-.12),M(.46+.26*gl,.72),M(.22-.14*gl,.20)), re=J(M(.44-.16*sw+(-.2+.16*sw)*gl,.14),M(.58+.12*gl,.70),M(.25-.05*gl,.23));
+  {const c0=setPose(s),c=c0*c0*(3-2*c0);if(c>0&&!(s.kick>0)){const X=(p,lx,ly,lz)=>{const q=J(lx,ly,lz);p[0]+=(q[0]-p[0])*c;p[1]+=(q[1]-p[1])*c;p[2]+=(q[2]-p[2])*c;};
+    X(hip,-.06,.44,0);X(sh,.40,.58,0);X(hd,.60,.66,0);
+    X(lf,.30,.05,-.15);X(lk,.36,.30,-.15);X(rf,-.36,.05,.17);X(rk,-.02,.22,.17);
+    X(rh,.66,.26,.20);X(re,.56,.46,.23);X(lh,.02,.56,-.26);X(le,.20,.62,-.27);}}
   const Lp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
   const blade=(f)=>{cLimb(A(f,-.09,.03,0),A(f,.13,.03,0),.13,'#1c2430');const a=cP(A(f,-.2,-.035,0)),b=cP(A(f,.24,-.035,0));
     ctx.strokeStyle='#e9f1f8';ctx.lineWidth=Math.max(1.5,.03*a.s);ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();};
