@@ -672,13 +672,25 @@ function startRace(li,ei){
   showOnly(null);$('hud').hidden=false;$('bKick').hidden=true;
   beginSet();
 }
-let readyAt=0,readySaid=false;
+let readyAt=0,readySaid=false,muteTip=false;
 function callB(en,ko,cls,ms){const b=$('banner');b.innerHTML=en+(ko?'<small>'+ko+'</small>':'');b.className='show call '+(cls||'');clearTimeout(bannerT);bannerT=setTimeout(()=>b.className='',ms||1200);}
 /* 영어 구령 음성(기기에 영어 목소리가 있을 때만). 소리 끔이면 말하지 않음 */
-function say(t){try{if(!SAVE.sound||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;u.pitch=.9;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
+function say(t,fast){try{if(!SAVE.sound||!window.speechSynthesis)return;const S=speechSynthesis,u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=fast?1.15:.95;u.pitch=fast?1.05:.9;u.volume=1;u.onend=u.onerror=()=>{if(sayCur===u)sayCur=null;};const go=()=>{try{if(S.paused)S.resume();sayCur=u;S.speak(u);}catch(e){}};if(sayCur){S.cancel();sayCur=null;setTimeout(go,40);}else go();}catch(e){}}
+let sayCur=null;
+/* 폰은 화면을 누른 직후에만 소리를 허락함 → 누를 때마다 소리 장치를 깨워 두고, 음성은 처음 한 번 소리 없는 말로 풀어 둠 */
+let sndUnl=false;function sndUnlock(){try{const a=audio();if(a){const b=a.createBuffer(1,1,22050),q=a.createBufferSource();q.buffer=b;q.connect(a.destination);q.start(0);}
+  if(window.MongFx&&MongFx.sfx&&SAVE.sound)try{MongFx.unlock&&MongFx.unlock();}catch(e){}
+  if(!sndUnl&&SAVE.sound&&window.speechSynthesis){sndUnl=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u);}}catch(e){}}
+for(const ev of['pointerdown','touchend','keydown'])addEventListener(ev,sndUnlock,true);
+/* 출발 신호: 낮게 쿵 + 큰 총소리 + 높은 신호음 + 음성 "Go!" */
+function goSnd(){const a=audio();if(a){try{const t=a.currentTime,n=Math.floor(a.sampleRate*.35),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.2);
+    const q=a.createBufferSource(),g=a.createGain();g.gain.value=.9;q.buffer=b;q.connect(g).connect(a.destination);q.start(t);
+    const o=a.createOscillator(),g2=a.createGain();o.type='sine';o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(48,t+.22);g2.gain.setValueAtTime(.8,t);g2.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g2).connect(a.destination);o.start(t);o.stop(t+.3);
+    for(const [f,dl] of[[880,.05],[1320,.16]]){const o2=a.createOscillator(),g3=a.createGain();o2.type='triangle';o2.frequency.value=f;g3.gain.setValueAtTime(.0001,t+dl);g3.gain.exponentialRampToValueAtTime(.3,t+dl+.02);g3.gain.exponentialRampToValueAtTime(.001,t+dl+.3);o2.connect(g3).connect(a.destination);o2.start(t+dl);o2.stop(t+dl+.32);}}catch(e){}}
+  say('Go!',1);}
 function beginSet(){state='set';setT=0;readyAt=falseCount>0?1.4:2.2;readySaid=false;gunAt=readyAt+1.2+rnd(.5,1.5);sk.forEach(s=>{s.P=0;s.v=0;s.started=false;});if(drill&&drill.rv)drill.rv.P=drill.gap;sk.forEach(s=>{s.sP=s.P;s.P=s.sP-1.8;});raceT=0;
-  callB('Go to the start','출발선으로','',readyAt*1000);audio();say('Go to the start');beep(520,.1,'sine',.1);}
-function gunFire(){state='race';raceT=0;for(const q of sk)q.P=q.sP||0;gun();callB('GO!','','gogo',800);me.react=autoPilot?.25:99;setTimeout(()=>{if(state==='race'&&me&&!me.started){me.react=raceT;}},900);}
+  callB('Go to the start',(touchMode&&SAVE.sound&&!muteTip)?'출발선으로 · 🔇 무음 모드면 소리가 안 나요':'출발선으로','',readyAt*1000);muteTip=true;audio();say('Go to the start');beep(520,.1,'sine',.1);}
+function gunFire(){state='race';raceT=0;for(const q of sk)q.P=q.sP||0;gun();goSnd();callB('GO!','','gogo',800);me.react=autoPilot?.25:99;setTimeout(()=>{if(state==='race'&&me&&!me.started){me.react=raceT;}},900);}
 function playerGo(){if(state==='race'&&me&&!me.started&&me.react>=99){me.react=raceT;}}
 function falseStart(){falseCount++;beep(220,.4,'square');
   if(falseCount>=2){me.dq=true;banner('부정출발 2번 → 실격. 연습 삼아 끝까지 타 봐요','bad',2600);}
