@@ -696,6 +696,13 @@ function stTap(){if(!player||paused||!stHold)return;if(state==='countdown'){if(l
 addEventListener('keydown',e=>{if(!e.repeat&&(e.code==='ArrowUp'||e.code==='KeyW'))stTap();});
 cv.addEventListener('pointerdown',()=>{if(ptOn&&!paused)ptSkip=true;stTap();});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;pointers.clear();brakeHeld=false;driftDir=0;driftArm=0;});
+/* v38: 입력 초기화. 멈춤·다시 시작·다른 앱 다녀옴·전화/알림 때 '뗌' 신호가 안 와도 조향이 눌린 채 남지 않게 */
+function inputReset(){pointers.clear();brakeHeld=false;const b=$('btnBrake');if(b)b.classList.remove('held');driftDir=0;driftArm=0;for(const k in keys)keys[k]=false;}
+/* v38: 손가락이 닿거나 떨어질 때마다 실제 손가락 수와 비교. 화면에 손가락이 하나도 없으면 전부 놓은 것으로, 더 적으면 오래된 것부터 지움 */
+for(const n of['touchstart','touchend','touchcancel'])addEventListener(n,e=>{const k=e.touches?e.touches.length:0;
+  if(k===0){pointers.clear();brakeHeld=false;const b=$('btnBrake');if(b)b.classList.remove('held');driftDir=0;driftArm=0;}
+  else while(pointers.size>k)pointers.delete(pointers.keys().next().value);},{capture:true,passive:true});
+addEventListener('pagehide',inputReset);
 function setTouch(){if(!touchMode){touchMode=true;document.body.classList.add('touch');}}
 if((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||navigator.maxTouchPoints>0)setTouch();
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')setTouch();},true);
@@ -999,8 +1006,8 @@ function openSeason(){renderSeason();$('hud').hidden=true;showOnly('season');$('
 function seaGo(){const S=SAVE.season;if(!seaOk()||S.done){seaNew();renderSeason();return;}const i=seaIdx(S.tr[S.r]);trackSel=i;trkPage=Math.floor(i/PER);seasonOn=true;seaShow=false;startRace();}
 let shopBack='menu';
 function openShop(from){shopBack=from;renderShop();showOnly('shop');$('shop').scrollTop=0;}
-function pause(){paused=true;$('pause').hidden=false;}
-function resume(){paused=false;$('pause').hidden=true;last=performance.now();}
+function pause(){paused=true;$('pause').hidden=false;inputReset();}
+function resume(){paused=false;$('pause').hidden=true;last=performance.now();inputReset();}
 $('btnPause').addEventListener('click',pause);
 $('btnResume').addEventListener('click',resume);
 $('btnRestart').addEventListener('click',startRace);
@@ -1013,7 +1020,7 @@ $('btnStart').addEventListener('click',startRace);
 $('btnShop').addEventListener('click',()=>openShop('menu'));
 $('btnResShop').addEventListener('click',()=>openShop('result'));
 $('btnShopBack').addEventListener('click',()=>{if(shopBack==='result'){$('rPts').textContent=nf(SAVE.points);showOnly('result');}else{renderWallet();showOnly('menu');}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='race'||state==='countdown'||state==='quali'){if(!paused)pause();}if(ac)try{ac.suspend();}catch(e){}}else if(ac&&soundOn)try{ac.resume();}catch(e){}});
+document.addEventListener('visibilitychange',()=>{inputReset();if(document.hidden){if(state==='race'||state==='countdown'||state==='quali'){if(!paused)pause();}if(ac)try{ac.suspend();}catch(e){}}else if(ac&&soundOn)try{ac.resume();}catch(e){}});
 
 let bannerT=0,toastT=0;
 function banner(txt,dur,cls=''){const b=$('banner');b.textContent=txt;b.className='show '+cls;bannerT=dur;}
@@ -1727,7 +1734,7 @@ $('btnQGo').addEventListener('click',beginRace);$('btnQRetry').addEventListener(
 resize();toAttract();requestAnimationFrame(frame);
 
 window.__apex={get state(){return state},get player(){return player},get cars(){return cars},get raceTime(){return raceTime},get track(){return T},tracks:TR,
-  start(i){if(i!=null){trackSel=i;trkPage=Math.floor(i/PER);}startRace();},page(n){trkPage=n;renderTrackList();},auto(on){autoPilot=!!on;},get drift(){return driftDir},get hitsN(){return hits},feel(m){SAVE.feel=m;applyFeel();return{SR_HI,SR_LO,SR_BACK,SN};},get pitOn(){return ptOn},get secBest(){return secBest},radio(t){radio(t);},pitSkip(){ptSkip=true;},tune(o){if(o){if(o.SR_HI!=null)SR_HI=o.SR_HI;if(o.SR_LO!=null)SR_LO=o.SR_LO;if(o.SR_BACK!=null)SR_BACK=o.SR_BACK;if(o.SN!=null)SN=o.SN;if(o.DHOLD!=null)DHOLD=o.DHOLD;if(o.PIVOT!=null)PIVOT=o.PIVOT;if(o.AI_REACT!=null)AI_REACT=o.AI_REACT;if(o.GRID_GAP!=null)GRID_GAP=o.GRID_GAP;if(o.DCV!=null)DCV=o.DCV;if(o.DCV_N!=null)DCV_N=o.DCV_N;if(o.YK!=null)YK=o.YK;if(o.OFF_E!=null)OFF_E=o.OFF_E;if(o.EASY_SPREAD!=null)EASY_SPREAD=o.EASY_SPREAD;if(o.EASY_AI!=null)EASY_AI=o.EASY_AI;}return{EASY_SPREAD,EASY_AI,YK,OFF_E,DCV,DCV_N,SR_HI,SR_LO,SR_BACK,SN,DHOLD,PIVOT,AI_REACT,GRID_GAP};},speed(n){speedMul=n;},pit(){togglePit();},nitro(){fireNitro();},
+  start(i){if(i!=null){trackSel=i;trkPage=Math.floor(i/PER);}startRace();},page(n){trkPage=n;renderTrackList();},auto(on){autoPilot=!!on;},get drift(){return driftDir},get hitsN(){return hits},feel(m){SAVE.feel=m;applyFeel();return{SR_HI,SR_LO,SR_BACK,SN};},get pitOn(){return ptOn},get held(){return pointers.size},get secBest(){return secBest},radio(t){radio(t);},pitSkip(){ptSkip=true;},tune(o){if(o){if(o.SR_HI!=null)SR_HI=o.SR_HI;if(o.SR_LO!=null)SR_LO=o.SR_LO;if(o.SR_BACK!=null)SR_BACK=o.SR_BACK;if(o.SN!=null)SN=o.SN;if(o.DHOLD!=null)DHOLD=o.DHOLD;if(o.PIVOT!=null)PIVOT=o.PIVOT;if(o.AI_REACT!=null)AI_REACT=o.AI_REACT;if(o.GRID_GAP!=null)GRID_GAP=o.GRID_GAP;if(o.DCV!=null)DCV=o.DCV;if(o.DCV_N!=null)DCV_N=o.DCV_N;if(o.YK!=null)YK=o.YK;if(o.OFF_E!=null)OFF_E=o.OFF_E;if(o.EASY_SPREAD!=null)EASY_SPREAD=o.EASY_SPREAD;if(o.EASY_AI!=null)EASY_AI=o.EASY_AI;}return{EASY_SPREAD,EASY_AI,YK,OFF_E,DCV,DCV_N,SR_HI,SR_LO,SR_BACK,SN,DHOLD,PIVOT,AI_REACT,GRID_GAP};},speed(n){speedMul=n;},pit(){togglePit();},nitro(){fireNitro();},
   sim(sec){for(let i=0;i<sec/STEP;i++)step(STEP);},draw(){cineSlow();render(.016);updateHud();},get cine(){return cnOn},get laps(){return LAPS},
   quali(){startQuali();},beginRace(){beginRace();},wx(m){forceWx=m||'';},setWet(v){wet=v;},setHard(n){SAVE.hard=n;optUi();},get hard(){return hard},get rainOn(){return rainOn},get wxEv(){return wxEv},get fl(){return fl},dmgHit(){dmgHit();},sea:{open(){openSeason();},go(){seaGo();},fresh(){seaNew();},get on(){return seasonOn}},get ghost(){return gh},ghPos(){return ghAt();},ghDelta(){return ghDelta();},ghTest(v){ghTest=!!v;},ghClear(){try{localStorage.removeItem(ghKey());}catch(e){}gh=null;},get wet(){return wet},get wxMode(){return wxMode},get qTimes(){return qTimes},get grid(){return gridOverride},
   addPoints(n){SAVE.points+=n;saveRec(SAVE);renderWallet();},get save(){return SAVE}};
