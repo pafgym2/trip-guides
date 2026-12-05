@@ -64,6 +64,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #banner{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:9px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-family:var(--f-body);font-weight:700;font-size:16px;text-align:center;opacity:0;transition:opacity .2s;max-width:calc(100vw - 40px)}
 #banner.show{opacity:1}
 #banner.go{font-family:var(--f-disp);font-size:40px;font-style:italic;color:var(--green)}
+#banner.call{top:33%;background:rgba(10,16,30,.92);font-family:var(--f-disp);font-size:clamp(26px,8vw,44px);font-style:italic;line-height:1.05;padding:12px 20px;white-space:nowrap}
+#banner.call small{display:block;font-family:var(--f-body);font-style:normal;font-size:14px;font-weight:600;opacity:.8;margin-top:5px}
+#banner.call.rdy{color:#ffe08a;border-color:var(--amber)}
+#banner.call.gogo{color:var(--green);border-color:var(--green);font-size:clamp(44px,14vw,72px)}
 #banner.warn{border-color:var(--amber);color:#ffe0a6}
 #banner.bad{border-color:var(--red);color:#ffc2c5}
 #banner.tip{border-color:var(--ice);color:#c9eeff;font-size:14px;font-weight:600}
@@ -497,7 +501,10 @@ function newRace(li,ei,withPlayer){
 const STEP=1/120;
 function vlimOf(s,d){return Math.sqrt(s.glat*(R+Math.max(d,0)));}
 function step(dt){
-  if(state==='set'){setT+=dt;if(setT>=gunAt&&gunAt>0){gunFire();}return;}
+  if(state==='set'){setT+=dt;
+    if(setT<readyAt){const k=1-setT/readyAt;for(const q of sk)q.P=(q.sP||0)-1.8*k*k;}
+    else if(!readySaid){readySaid=true;for(const q of sk)q.P=q.sP||0;callB('Ready','준비 · 움직이면 안 돼요','rdy',Math.max(900,(gunAt-readyAt)*1000));say('Ready');beep(660,.12,'sine',.12);}
+    if(setT>=gunAt&&gunAt>0){gunFire();}return;}
   if(state!=='race'&&state!=='attract')return;
   raceT+=dt;
   // 드래프팅 판정
@@ -665,13 +672,17 @@ function startRace(li,ei){
   showOnly(null);$('hud').hidden=false;$('bKick').hidden=true;
   beginSet();
 }
-function beginSet(){state='set';setT=0;gunAt=1.6+rnd(.9,1.8);sk.forEach(s=>{s.P=0;s.v=0;s.started=false;});if(drill&&drill.rv)drill.rv.P=drill.gap;raceT=0;
-  banner('준비…','',1400);audio();}
-function gunFire(){state='race';raceT=0;gun();banner('출발!','go',700);me.react=autoPilot?.25:99;setTimeout(()=>{if(state==='race'&&me&&!me.started){me.react=raceT;}},900);}
+let readyAt=0,readySaid=false;
+function callB(en,ko,cls,ms){const b=$('banner');b.innerHTML=en+(ko?'<small>'+ko+'</small>':'');b.className='show call '+(cls||'');clearTimeout(bannerT);bannerT=setTimeout(()=>b.className='',ms||1200);}
+/* 영어 구령 음성(기기에 영어 목소리가 있을 때만). 소리 끔이면 말하지 않음 */
+function say(t){try{if(!SAVE.sound||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.95;u.pitch=.9;u.volume=1;speechSynthesis.speak(u);}catch(e){}}
+function beginSet(){state='set';setT=0;readyAt=falseCount>0?1.4:2.2;readySaid=false;gunAt=readyAt+1.2+rnd(.5,1.5);sk.forEach(s=>{s.P=0;s.v=0;s.started=false;});if(drill&&drill.rv)drill.rv.P=drill.gap;sk.forEach(s=>{s.sP=s.P;s.P=s.sP-1.8;});raceT=0;
+  callB('Go to the start','출발선으로','',readyAt*1000);audio();say('Go to the start');beep(520,.1,'sine',.1);}
+function gunFire(){state='race';raceT=0;for(const q of sk)q.P=q.sP||0;gun();callB('GO!','','gogo',800);me.react=autoPilot?.25:99;setTimeout(()=>{if(state==='race'&&me&&!me.started){me.react=raceT;}},900);}
 function playerGo(){if(state==='race'&&me&&!me.started&&me.react>=99){me.react=raceT;}}
 function falseStart(){falseCount++;beep(220,.4,'square');
   if(falseCount>=2){me.dq=true;banner('부정출발 2번 → 실격. 연습 삼아 끝까지 타 봐요','bad',2600);}
-  else banner('부정출발! 총소리 듣고 출발 (한 번 더 하면 실격)','warn',2200);
+  else banner('부정출발! Ready 다음 총소리 듣고 출발 (한 번 더 하면 실격)','warn',2200);
   state='hold';setTimeout(beginSet,2200);}
 function onPlayerFinish(){(zz('shoot')||beep(880,.25));}
 let lastBonus={pass:0,mis:0,res:[]};
@@ -709,7 +720,7 @@ function setTouch(){if(!touchMode){touchMode=true;document.body.classList.add('t
 if((window.matchMedia&&matchMedia('(pointer:coarse)').matches)||navigator.maxTouchPoints>0)setTouch();
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch')setTouch();},true);
 function press(k,on){
-  if(on&&state==='set'&&(k==='push')){falseStart();return;}
+  if(on&&state==='set'&&(k==='push')){if(setT>=readyAt)falseStart();return;}
   keys[k]=on;if(on)playerGo();
 }
 const KM={ArrowUp:'push',KeyW:'push',Space:'push',ArrowDown:'glide',KeyS:'glide',ArrowLeft:'in',KeyA:'in',ArrowRight:'out',KeyD:'out'};
@@ -1150,7 +1161,7 @@ function showResults(order,place,earned,isPB,old){
   $('rCoach').innerHTML=coach().map(([t,k])=>`<li class="${k||''}">${t}</li>`).join('');
 }
 function coach(){const s=me.st,E=EVENTS[evIdx],out=[];
-  if(me.dq&&falseCount>=2)out.push(['부정출발 2번이라 실격이에요. "준비" 다음 총소리가 날 때까지 꾹 참았다가 출발!','warn']);
+  if(me.dq&&falseCount>=2)out.push(['부정출발 2번이라 실격이에요. "Ready" 다음 총소리가 날 때까지 꾹 참았다가 출발!','warn']);
   else if(me.dq&&(me.dqWhy==='impede'||me.dqWhy==='weave'))out.push(['진로 방해로 실격이에요. 직선에서는 한 번만 길을 바꿔 막을 수 있어요. 뒤 선수가 바짝 붙었을 때 그 앞으로 끼어들거나 좌우로 흔들면 반칙이에요.','warn']);
   else if(me.dq&&me.dqWhy==='push')out.push(['옆 선수를 밀쳐서 실격이에요. 나란히 있을 때는 그쪽으로 꺾지 않아요. 앞서고 나서(몸 하나만큼) 길을 바꿔요.','warn']);
   else if(me.dq)out.push(['코너에서 블록 안쪽으로 들어가면 실격이에요. 블록은 왼쪽 옆에 두고 바깥으로 돌아요.','warn']);
@@ -1258,7 +1269,7 @@ const LESSONS=[
  ['5. 블록·밀치기 규칙','코너의 검은 블록 안쪽으로 들어가면 실격이에요. 블록을 차서 밀어도 손해예요. 옆 선수를 몸으로 밀쳐도 반칙(페널티)이에요 — 나란히 있을 땐 그쪽으로 꺾지 않고, 완전히 앞선 다음에 길을 바꿔요. 직선에서 바짝 붙은 뒤 선수 앞으로 끼어들거나 좌우로 흔들며 막아도 반칙(진로 방해)이에요. 막을 땐 미리, 한 번만!','게임: 중등부부터는 블록 안쪽 0.5초 이상 = 실격. 새싹반·초등부는 경고만. 밀치기·진로 방해는 새싹반 경고만, 초등부 3번, 중등부부터 2번이면 실격. 상대 선수도 반칙 3번이면 실격돼요.'],
  ['6. 드래프팅','앞 선수 바로 뒤에 붙으면 바람을 덜 받아 힘이 덜 들어요. 긴 종목은 이렇게 아끼다가 마지막에 추월해요.','게임: 바로 뒤에 붙으면 체력 35% 절약.'],
  ['7. 체력 배분','500m 이하는 처음부터 전력. 1000m 이상은 초반엔 유지 속도로 따라가다가 마지막 2~3바퀴에 쏟아요.','게임: 체력 25% 밑으로 떨어지면 다리가 무거워져 느려져요.'],
- ['8. 스타트','"준비" 자세에서 총소리가 날 때까지 꾹 참아요. 출발하면 처음 몇 걸음은 짧고 빠르게, 달리듯이!','게임: 총소리 전에 밀면 부정출발(2번이면 실격).'],
+ ['8. 스타트','"Ready" 구령 뒤 총소리가 날 때까지 꾹 참아요. 출발하면 처음 몇 걸음은 짧고 빠르게, 달리듯이!','게임: 총소리 전에 밀면 부정출발(2번이면 실격).'],
  ['9. 결승선 날 내밀기','결승선 바로 앞에서 한쪽 발을 앞으로 쭉 내밀어요. 순위는 날 끝이 먼저 들어온 순서예요.','게임: 결승선 3m 안에서 K / "날 내밀기" 버튼.'],
  ['10. 안전 장비','헬멧, 장갑, 무릎·정강이 보호대, 목 보호대, 베이지 않는 옷은 꼭! 날은 아주 날카로워요.','게임: 보호대를 사면 넘어져도 빨리 일어나요.'],
 ];
