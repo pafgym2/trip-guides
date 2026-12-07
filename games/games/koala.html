@@ -211,7 +211,7 @@ function tap(side){if(state!=='play'||stun>0||K.nap>0)return;const from=sx(K.sid
   if(p!==thA&&thK===0&&(THEMES[p].deco==='star'))setTimeout(()=>{if(state==='play')say('밤이에요! 코알라가 쌩쌩해져요',1.8,true);},2100);
   for(let i=step+1;i<step+14;i++)seg(i);for(const k in segs)if(+k<step-8)delete segs[k];}
 function update(dt){T+=dt;if(shake>0)shake-=dt;if(flash>0)flash-=dt;if(stun>0)stun-=dt;if(K.nap>0)K.nap-=dt;if(fever>0)fever-=dt;if(thK<1)thK=Math.min(1,thK+dt/1.2);
-  cam+=(step-cam)*Math.min(1,dt*12);K.hop=Math.min(1,K.hop+dt*9);K.blink-=dt;if(K.blink<-.15)K.blink=R(1.5,4);
+  cam+=(step-cam)*Math.min(1,dt*12);K.hop=Math.min(1,K.hop+dt*4);K.blink-=dt;if(K.blink<-.15)K.blink=R(1.5,4);
   for(const f of fx){f.t+=dt;if(!f.ring&&!f.txt&&!f.glow&&!f.puff)f.vy+=300*dt;if(!f.ring){f.x+=(f.vx||0)*dt;f.y+=f.vy*dt;}}fx=fx.filter(f=>f.t<f.l);
   for(const l of leaves){l.y+=l.v*dt+(state==='play'?0:0);l.x+=Math.sin(T*1.3+l.ph)*14*dt;if(l.y>FH+10){l.y=-10;l.x=R(0,FW);}}
   if(state!=='play')return;
