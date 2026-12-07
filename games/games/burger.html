@@ -46,7 +46,33 @@ html,body{margin:0;height:100%;overflow:hidden;color:var(--ink);font-family:var(
 #pay{z-index:3;background:var(--sun);box-shadow:0 4px 0 var(--ink);font-size:clamp(15px,4.6vw,19px);animation:glow .45s infinite alternate}
 #pay:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 #pads.wait{opacity:.45;pointer-events:none}
-#demo{display:flex;flex-direction:column-reverse;align-items:center;margin:8px 0 2px}
+#scene.sc,.sc.pv{--w1:#a9e2d6;--w2:#8fd3c6;--a1:#ff5a4d;--a2:#fff8ec;--c1:#c98a54;--c2:#a8683a;position:relative;border:3px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);overflow:hidden;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,transparent 2px 26px),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 2px,transparent 2px 26px),linear-gradient(var(--w1),var(--w2))}
+#scene.sc:before,.sc.pv:before{content:"";position:absolute;left:0;right:0;top:0;height:12px;border-bottom:3px solid var(--ink);background:repeating-linear-gradient(90deg,var(--a1) 0 22px,var(--a2) 22px 44px)}
+#scene.sc:after,.sc.pv:after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;z-index:2;border-top:3px solid var(--ink);background:linear-gradient(var(--c1),var(--c2))}
+#scene.lv2,.pv.lv2{--w1:#ffe795;--w2:#ffd45e;--a1:#34c27a}
+#scene.lv3,.pv.lv3{--w1:#ffd3de;--w2:#ffb1c4;--a1:#ff7fa8}
+#scene.lv4,.pv.lv4{--w1:#c4d2ff;--w2:#9db1ff;--a1:#2757b8;--c1:#8a5a3a;--c2:#6b4028}
+#scene.lv5,.pv.lv5{--w1:#dcc8ff;--w2:#bb9df2;--a1:#7b4cd6;--a2:#ffd23f;--c1:#8a5a3a;--c2:#6b4028}
+#scene.lv6,.pv.lv6{--w1:#3d3560;--w2:#262040;--a1:#ffd23f;--a2:#fff8ec;--c1:#fbf8f1;--c2:#d6cfbf}
+.d{position:absolute;line-height:1;font-style:normal}
+.d.plant{left:2%;bottom:15px;font-size:26px}.d.plant2{left:13%;bottom:15px;font-size:20px;z-index:3}
+.d.lights{left:0;right:0;top:15px;height:9px;background:radial-gradient(circle,#ffd23f 3px,transparent 3.6px) 0 0/22px 9px,radial-gradient(circle,#ff5a4d 3px,transparent 3.6px) 11px 0/22px 9px}
+.d.frame{left:50%;top:32px;font-size:24px}
+.d.neon{right:5%;top:30px;font-family:var(--f-disp);font-size:17px;color:#fff;background:#ff3d7f;border:2px solid var(--ink);border-radius:8px;padding:3px 8px;box-shadow:0 0 10px #ff8fb3,0 0 3px #fff inset}
+.d.chand{left:68%;top:24px;font-size:20px}
+.d.stars{left:3%;top:27px;font-size:9px;letter-spacing:1px;z-index:1}
+#scene .frame,#scene .neon,#scene .chand{display:none}
+.pv{height:104px;margin:8px 0 6px}
+#pvp{position:absolute;left:30%;bottom:8px;width:84px;height:84px;margin-left:-42px}#pvp svg{display:block;width:100%;height:100%;overflow:visible}
+#shopT{font-size:14px;font-weight:500;line-height:1.45}#shopT b{font-family:var(--f-disp);font-weight:400;font-size:19px}
+#btnUp{font-size:18px;margin-top:8px;background:var(--leaf)}#btnUp.off{background:#e9e2d4;color:#8a7a6c;box-shadow:0 3px 0 #8a7a6c;border-color:#8a7a6c}
+body[data-lv="2"]{background:conic-gradient(#fff0b8 25%,#ffe08a 0 50%,#fff0b8 0 75%,#ffe08a 0) 0 0/56px 56px}
+body[data-lv="3"]{background:conic-gradient(#ffe6ee 25%,#ffcfdc 0 50%,#ffe6ee 0 75%,#ffcfdc 0) 0 0/56px 56px}
+body[data-lv="4"]{background:conic-gradient(#e3eaff 25%,#c9d6ff 0 50%,#e3eaff 0 75%,#c9d6ff 0) 0 0/56px 56px}
+body[data-lv="5"]{background:conic-gradient(#eee4ff 25%,#d9c7ff 0 50%,#eee4ff 0 75%,#d9c7ff 0) 0 0/56px 56px}
+body[data-lv="6"]{background:conic-gradient(#453d66 25%,#2f2850 0 50%,#453d66 0 75%,#2f2850 0) 0 0/56px 56px}
+#demo{display:none;flex-direction:column-reverse;align-items:center;margin:8px 0 2px}
 #btnHub{float:none!important;display:block;margin:0 0 8px}
 h1{font-size:clamp(25px,7.4vw,40px)!important;white-space:nowrap}
 #cust.in{animation:cin .4s ease-out}#cust.bye{transform:translateX(-220%);opacity:0}#cust.hop{animation:hop .5s 2}
@@ -103,7 +129,7 @@ h1 span{color:var(--tomato)}
   <div class="top"><button id="btnQuit">✕</button><div class="card ttl">🍔 몽치치 햄버거 식당</div><div class="card" id="score">🍔 0</div></div>
   <div id="tbar"><div id="tin"></div><div id="ttx"></div></div>
   <div id="stage">
-    <div id="scene"><div id="cust"></div><div id="bn" class="tagc">1번째 손님</div><div id="money" class="tagc">💰 0원</div><div id="say"></div><button id="pay" hidden></button></div>
+    <div id="scene" class="sc"><div class="deco"></div><div id="cust"></div><div id="bn" class="tagc">1번째 손님</div><div id="money" class="tagc">💰 0원</div><div id="say"></div><button id="pay" hidden></button></div>
     <div class="col"><div class="bubble"><div class="cap">📋 주문서</div><div class="stack" id="orderS"></div></div></div>
     <div class="col"><div class="mine"><div class="cap">내 햄버거</div><div class="stack" id="mineS"></div><div class="plate"></div></div></div>
   </div>
@@ -124,10 +150,13 @@ h1 span{color:var(--tomato)}
 <div class="ov" id="menu">
   <div class="box">
     <button class="sm" id="btnHub" hidden style="float:left">← 게임 목록</button>
-    <p class="kicker">MONGCHICHI BURGER</p>
+    
     <h1>몽치치 <span>햄버거</span> 식당</h1>
     <div id="demo"></div>
-    <p class="sub">손님이 말하는 주문을 듣고 <b>아래부터 차례로</b> 눌러요.<br>다 만들면 손님이 계산하고 가요!</p>
+    <div class="sc pv" id="pv"><div class="deco"></div><div id="pvp"></div></div>
+    <div id="shopT"></div>
+    <button class="big" id="btnUp"></button>
+    <p class="sub">손님이 말하는 주문을 듣고 <b>아래부터 차례로</b> 눌러요.<br>번 돈을 모아 <b>가게를 업그레이드</b>해요!</p>
     <div id="lvs"></div>
     <div class="row"><button class="sm" id="btnSound">🔊 소리 켬</button></div>
   </div>
@@ -138,8 +167,9 @@ h1 span{color:var(--tomato)}
     <h1 style="font-size:30px">오늘 장사 끝!</h1>
     <div id="rNum"></div>
     <p id="rBest" style="font-weight:700;margin:6px 0 0"></p>
+    <p id="rWallet" style="font-weight:700;margin:6px 0 0"></p>
     <button class="big" id="btnAgain">한 번 더!</button>
-    <button class="big alt" id="btnMenu">단계 고르기</button>
+    <button class="big alt" id="btnMenu">🏪 가게로 가기</button>
   </div>
 </div>
 
@@ -148,7 +178,7 @@ h1 span{color:var(--tomato)}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-/* v3 */const KEY='mong_burger_v1';let SAVE={sound:true,best:{}};
+/* v4 */const KEY='mong_burger_v1';let SAVE={sound:true,best:{},money:0,shop:1};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)SAVE=Object.assign(SAVE,s);}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}}
 
@@ -202,7 +232,19 @@ function fx(n){if(SAVE.sound&&window.MongFx)try{MongFx.sfx(n);}catch(e){}}
 let S=null,mode='menu',auto=false,last=0,toastT=0;
 function rnd(n){return Math.floor(Math.random()*n);}
 function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),ms||800);}
-function start(d){const L=LV[d];S={d:d,L:L,served:0,lives:L.lives,order:[],mine:[],t:L.T,st:'wait',w:0,cust:null,no:0,money:0,pads:['bunB'].concat(L.kinds,['bunT']),miss:0};
+const SHOP=[null,{nm:'꼬마 가게',cost:0},{nm:'동네 가게',to:'동네 가게로',cost:15000,perk:'손님이 팁 500원을 줘요'},{nm:'예쁜 식당',to:'예쁜 식당으로',cost:40000,perk:'만드는 시간 +2초'},{nm:'인기 맛집',to:'인기 맛집으로',cost:80000,perk:'❤️ 하나 더'},{nm:'유명 레스토랑',to:'유명 레스토랑으로',cost:150000,perk:'햄버거 값 1.5배'},{nm:'별 다섯 개 레스토랑',to:'별 다섯 개 레스토랑으로',cost:300000,perk:'팁이 1,500원으로'}];
+function lv(){return Math.max(1,Math.min(6,SAVE.shop|0||1));}
+function perks(){const n=lv();return{tip:n>=6?1500:n>=2?500:0,t:n>=3?2:0,life:n>=4?1:0,mult:n>=5?1.5:1};}
+function deco(n){return (n>=2?'<span class="d plant">🪴</span>':'')+(n>=3?'<i class="d lights"></i><span class="d frame">🖼️</span>':'')+(n>=4?'<span class="d neon">OPEN</span>':'')+(n>=5?'<span class="d chand">✨</span><span class="d plant2">🌷</span>':'')+(n>=6?'<span class="d stars">⭐⭐⭐⭐⭐</span>':'');}
+function applyShop(){const n=lv();document.body.dataset.lv=n;['scene','pv'].forEach(id=>{const e=$(id);e.className=(id==='pv'?'sc pv':'sc')+' lv'+n;e.querySelector('.deco').innerHTML=deco(n);});}
+function renderShop(){applyShop();const n=lv(),nx=SHOP[n+1],P=perks(),m=SAVE.money||0,good=[];for(let i=2;i<=n;i++)if(i!==2||n<6)good.push(SHOP[i].perk);
+ if(!renderShop.p)renderShop.p=newPerson();$('pvp').innerHTML=person(renderShop.p,'happy');
+ $('shopT').innerHTML='🏪 <b>'+SHOP[n].nm+'</b> ('+n+'단계) · 💰 저금통 <b>'+won(m)+'</b>'+(good.length?'<br>좋은 점: '+good.join(' · '):'');
+ const b=$('btnUp');if(!nx){b.className='big off';b.textContent='🏆 최고 단계예요!';b.disabled=true;}
+ else if(m>=nx.cost){b.className='big';b.disabled=false;b.textContent='⬆️ '+nx.to+' 키우기 · '+won(nx.cost);}
+ else{b.className='big off';b.disabled=true;b.innerHTML='다음: '+nx.nm+' · '+won(nx.cost-m)+' 더 모으면<br><span style="font-size:13px">'+nx.perk+'</span>';}}
+function upgrade(){const n=lv(),nx=SHOP[n+1];if(!nx||(SAVE.money||0)<nx.cost)return;SAVE.money-=nx.cost;SAVE.shop=n+1;save();renderMenu();toast(nx.to+' 커졌어요! 🎉',1600);fx('win');if(window.MongFx&&SAVE.sound)try{MongFx.confetti('win');}catch(e){}}
+function start(d){const P=perks(),L=Object.assign({},LV[d]);L.T+=P.t;L.lives+=P.life;applyShop();S={d:d,L:L,served:0,lives:L.lives,order:[],mine:[],t:L.T,st:'wait',w:0,cust:null,no:0,money:0,pads:['bunB'].concat(L.kinds,['bunT']),miss:0};
  mode='play';speak(' ');$('menu').hidden=true;$('over').hidden=true;$('app').hidden=false;buildPads();newOrder();hud();}
 function count(){const L=S.L;return Math.min(L.max,L.start+Math.floor(S.served/L.grow));}
 function won(n){return n.toLocaleString('ko-KR')+'원';}
@@ -233,11 +275,11 @@ function tap(k,b){if(mode!=='play'||!S||S.st!=='play')return;const n=S.mine.leng
   if(S.mine.length===S.order.length)serve();}
  else{S.miss++;if(S.L.pen){S.t=Math.max(0,S.t-S.L.pen);toast('앗! -'+S.L.pen+'초',600);}tone(150,.18,'sawtooth',.07);const m=$('mineS');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');
   if(b){b.classList.add('no');setTimeout(()=>b.classList.remove('no'),260);}}}
-function serve(){S.st='pay';S.pw=0;S.paid=0;S.payShown=0;S.served++;S.price=2000+500*(S.order.length-2);render();say('와, 맛있겠다! 얼마예요?');speak('얼마예요?');
+function serve(){S.st='pay';S.pw=0;S.paid=0;S.payShown=0;S.served++;S.tip=perks().tip;S.price=Math.round((2000+500*(S.order.length-2))*perks().mult/100)*100+S.tip;render();say('와, 맛있겠다! 얼마예요?');speak('얼마예요?');
  tone(659,.12,'triangle',.11);tone(784,.12,'triangle',.11,.11);tone(1046,.22,'triangle',.11,.22);
  setTimeout(()=>{if(S&&S.st==='pay'){$('mineS').classList.add('fly');$('cust').innerHTML=person(S.cust,'happy');$('cust').className='hop';}},180);
  const nw=count(),was=Math.min(S.L.max,S.L.start+Math.floor((S.served-1)/S.L.grow));if(nw>was)S.up=1;hud();}
-function pay(){if(!S||mode!=='play'||S.st!=='pay'||S.paid||!S.payShown)return;S.paid=1;S.w=1.3;S.money+=S.price;$('pay').hidden=true;toast('+'+won(S.price)+' 💰',900);fx('coin');
+function pay(){if(!S||mode!=='play'||S.st!=='pay'||S.paid||!S.payShown)return;S.paid=1;S.w=1.3;S.money+=S.price;SAVE.money=(SAVE.money||0)+S.price;save();$('pay').hidden=true;toast('+'+won(S.price)+' 💰'+(S.tip?' (팁 포함)':''),900);fx('coin');
  tone(1319,.09,'square',.06);tone(1760,.25,'square',.06,.09);say('잘 먹겠습니다! 안녕히 계세요 👋');speak('잘 먹겠습니다');
  if(S.served%5===0&&window.MongFx&&SAVE.sound)try{MongFx.confetti('win');}catch(e){}
  setTimeout(()=>{if(S&&S.st==='pay'&&S.paid)$('cust').className='bye';},700);hud();}
@@ -253,21 +295,22 @@ function step(dt){if(!S||mode!=='play')return;let label;
 function hud(){$('score').textContent='🍔 '+S.served+' · ❤️ '+Math.max(0,S.lives);$('money').textContent='💰 '+won(S.money);}
 function finish(){mode='over';const d=S.d,b=SAVE.best[d]||0,nb=S.served>b;if(nb){SAVE.best[d]=S.served;save();}
  $('rNum').innerHTML=S.L.ic+' '+S.L.nm+'<br>햄버거 '+S.served+'개 · '+won(S.money)+' 벌었어요';$('rBest').textContent=nb&&S.served>0?'🎉 새 기록이에요!':'내 최고 기록 '+Math.max(b,S.served)+'개';$('rBig').textContent=S.served>=15?'🏆':S.served>=8?'🥇':'🍔';
+ {const nx=SHOP[lv()+1];$('rWallet').innerHTML='💰 저금통 '+won(SAVE.money||0)+(nx&&SAVE.money>=nx.cost?'<br>⬆️ 가게를 업그레이드할 수 있어요!':nx?'<br>'+nx.nm+'까지 '+won(nx.cost-SAVE.money)+' 남았어요':'');}
  $('app').hidden=true;$('over').hidden=false;fx('win');}
 function toMenu(){try{speechSynthesis.cancel();}catch(e){}mode='menu';S=null;$('app').hidden=true;$('over').hidden=true;$('menu').hidden=false;renderMenu();}
 function renderMenu(){const box=$('lvs');box.innerHTML='';Object.keys(LV).forEach(d=>{const L=LV[d],b=SAVE.best[d],el=document.createElement('button');el.className='lv';el.style.setProperty('--c',L.c);
-  el.innerHTML='<b>'+L.ic+'</b><span><span class="nm">'+L.nm+'</span><span class="ds">'+L.ds+'</span>'+(b?'<span class="bs">최고 🍔 '+b+'개</span>':'')+'</span>';el.onclick=()=>startGame(d);box.appendChild(el);});
- $('demo').innerHTML=stackHTML(['bunB','patty','cheese','lettuce','tomato','bunT'],1,{full:1});
+  el.innerHTML='<b>'+L.ic+'</b><span><span class="nm">'+L.nm+'</span><span class="ds">'+L.ds.replace(/(\d+)초/,(m,a)=>(+a+perks().t)+'초')+'</span>'+(b?'<span class="bs">최고 🍔 '+b+'개</span>':'')+'</span>';el.onclick=()=>startGame(d);box.appendChild(el);});
+ renderShop();
  $('btnSound').textContent=SAVE.sound?'🔊 소리 켬':'🔇 소리 끔';}
 function startGame(d){if(window.MongGate&&!auto&&!MongGate.pass){MongGate.play(function(){MongGate.pass=1;try{startGame(d);}finally{MongGate.pass=0;}});return;}start(d);}
 $('btnSound').onclick=function(){SAVE.sound=!SAVE.sound;save();renderMenu();if(SAVE.sound)tone(880,.15,'triangle',.1);};
 $('pay').addEventListener('pointerdown',function(e){e.preventDefault();ac();pay();});$('scene').addEventListener('pointerdown',skipOrder);
-$('btnAgain').onclick=function(){startGame(S?S.d:'easy');};$('btnMenu').onclick=toMenu;$('btnQuit').onclick=toMenu;
+$('btnAgain').onclick=function(){startGame(S?S.d:'easy');};$('btnMenu').onclick=toMenu;$('btnUp').onclick=upgrade;$('btnQuit').onclick=toMenu;
 if(/\/games\//.test(location.pathname)){$('btnHub').hidden=false;$('btnHub').onclick=function(){if(history.length>1)history.back();else location.href='../index.html';};}
 addEventListener('resize',()=>{if(S&&mode==='play')render();});
 function frame(ts){requestAnimationFrame(frame);const dt=Math.min(.1,(ts-last)/1000||0);last=ts;if(document.hidden)return;step(dt);}
 renderMenu();requestAnimationFrame(frame);
-window.__burger={start:function(d){auto=true;start(d||'easy');},tap:function(k){tap(k,null);},next:function(){return S?S.order[S.mine.length]:null;},step:step,get S(){return S;},get mode(){return mode;},LV:LV,pay:function(){pay();},person:person,newPerson:newPerson};
+window.__burger={start:function(d){auto=true;start(d||'easy');},tap:function(k){tap(k,null);},next:function(){return S?S.order[S.mine.length]:null;},step:step,get S(){return S;},get mode(){return mode;},LV:LV,SHOP:SHOP,get SAVE(){return SAVE;},upgrade:upgrade,menu:toMenu,pay:function(){pay();},person:person,newPerson:newPerson};
 </script>
 </body>
 </html>
