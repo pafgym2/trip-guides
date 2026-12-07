@@ -228,7 +228,12 @@ function C_(x,y,r){g.beginPath();g.arc(x,y,r,0,TAU);g.fill();}
 function bug(x,y,r){g.fillStyle='#2f3340';C_(x,y-r*.75,r*.5);g.fillStyle='#ff5d5d';C_(x,y,r);g.fillStyle='rgba(255,255,255,.45)';E_(x-r*.35,y-r*.4,r*.3,r*.2,-.5);g.strokeStyle='#2f3340';g.lineWidth=Math.max(1,r*.14);g.beginPath();g.moveTo(x,y-r);g.lineTo(x,y+r);g.stroke();g.fillStyle='#2f3340';C_(x-r*.45,y-r*.1,r*.2);C_(x+r*.45,y-r*.1,r*.2);C_(x-r*.35,y+r*.5,r*.16);C_(x+r*.35,y+r*.5,r*.16);}
 function E_(x,y,a,b,rot){g.beginPath();g.ellipse(x,y,a,b,rot||0,0,TAU);g.fill();}
 function leafShape(x,y,r,rot,c){g.save();g.translate(x,y);g.rotate(rot);g.fillStyle=c;g.beginPath();g.moveTo(0,-r);g.quadraticCurveTo(r*.7,0,0,r);g.quadraticCurveTo(-r*.7,0,0,-r);g.fill();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=1;g.beginPath();g.moveTo(0,-r*.7);g.lineTo(0,r*.7);g.stroke();g.restore();}
-function drawKoala(x,y,dir,sleepy,gold,gold2){g.save();g.translate(x,y);g.scale(dir*1.22,1.22);const fur=gold?'#ffd66b':'#9ea7b6',fur2=gold?'#fff0b8':'#c9cfda',dk=gold?'#d99a1c':'#7b8494';
+var SPR=null;
+function drawKoala(x,y,dir,sleepy,gold,gold2){if(SPR===null&&window.__mkSpr)window.__mkSpr();if(!SPR)return drawKoala2D(x,y,dir,sleepy,gold,gold2);
+  const closed=(sleepy||K.blink<0)?1:0,fr=SPR[closed*2+(step&1)][gold?1:0],D=SPR.D;g.save();g.translate(x,y);g.scale(dir,1);
+  if(K.baby&&!gold2){const bd=D*.46;g.drawImage(SPR[0][0],-50-bd/2,-30-bd/2,bd,bd);}
+  g.drawImage(fr,-D/2+SPR.ox,-D/2+SPR.oy,D,D);g.restore();}
+function drawKoala2D(x,y,dir,sleepy,gold,gold2){g.save();g.translate(x,y);g.scale(dir*1.22,1.22);const fur=gold?'#ffd66b':'#9ea7b6',fur2=gold?'#fff0b8':'#c9cfda',dk=gold?'#d99a1c':'#7b8494';
   if(K.baby&&!gold2){g.save();g.translate(-17,-2);g.scale(.5,.5);g.fillStyle='#b4bcc9';C_(-15,-24,10);C_(13,-25,10);g.fillStyle='#ffc9d6';C_(-15,-24,5);C_(13,-25,5);g.fillStyle='#b4bcc9';E_(0,-12,17,15);E_(4,10,15,16);g.fillStyle='#2f3340';E_(-1,-10,4.5,6);C_(-8,-15,2.2);C_(7,-15,2.2);g.restore();}
   /* 팔다리: 나무 쪽(오른쪽)으로 뻗어 붙잡아요 */
   g.fillStyle='rgba(40,30,20,.18)';E_(5,12,22,25);
@@ -389,6 +394,11 @@ function pose(type,t){const c=C3,k=c.k,L=c.arms[0],Rm=c.arms[1];k.position.set(0
   else if(type==='cheer'){k.position.y=Math.abs(Math.sin(t*5.5))*.75;L.rotation.z=-2.5-Math.sin(t*11)*.3;Rm.rotation.z=2.5+Math.sin(t*11)*.3;k.rotation.y=Math.sin(t*4)*.6;k.rotation.z=Math.sin(t*5.5)*.12;c.mouth.scale.y=1.4;c.eyes.forEach(e=>e.scale.set(1.15,.35,1));}
   else{c.br.visible=true;k.position.y=-.22;c.eyes.forEach(e=>e.scale.set(1.2,.1,1));c.head.rotation.z=.32;c.head.rotation.x=.22;k.scale.y=1+Math.sin(t*2)*.03;L.rotation.x=Rm.rotation.x=-.8;k.rotation.z=Math.sin(t*1)*.03;}}
 function cut(type,text,after){const c=init3();if(!c){if(after)after();return;}CUT={type,t:0,after,dur:type==='start'?2.6:3.2};state='cut';const el=$('cut');el.hidden=false;el.dataset.k=type;$('cutT').textContent=text;const cvs=$('c3'),w=cvs.clientWidth||300,h=cvs.clientHeight||300;c.rn.setSize(w,h,false);c.cam.aspect=w/h;c.cam.updateProjectionMatrix();zz(type==='sleep'?'lose':type==='eat'?'coin':'win');if(type==='cheer')cf(1);cutStep(0);}
+/* 본 화면용: 3D 코알라를 동작별로 미리 찍어 둬요 (눈 뜸/감음 × 팔 번갈아 × 보통/황금) */
+window.__mkSpr=function(){if(SPR!==null||!window.THREE||CUT)return;SPR=false;try{const c=init3();if(!c)return;const N=384,rn=c.rn,pr=rn.getPixelRatio();rn.setPixelRatio(1);rn.setSize(N,N,false);c.cam.aspect=1;c.cam.updateProjectionMatrix();const out=[];
+  for(const closed of[0,1])for(const f of[0,1]){pose('start',0);c.gnd.visible=c.br.visible=c.leaf.visible=false;c.k.position.set(0,0,0);c.k.rotation.set(0,.8,0);c.head.rotation.set(.05,-.62,.06);c.arms[0].rotation.set(f?-1.2:-1.95,0,.1);c.arms[1].rotation.set(f?-1.95:-1.2,0,-.1);c.mouth.scale.set(1.2,.6,.5);c.eyes.forEach(e=>e.scale.set(closed?1.2:1,closed?.1:1,1));rn.render(c.sc,c.cam);
+    const cv=document.createElement('canvas');cv.width=cv.height=N;cv.getContext('2d').drawImage(rn.domElement,0,0);const gd=document.createElement('canvas');gd.width=gd.height=N;const x=gd.getContext('2d');x.drawImage(cv,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,196,40,.5)';x.fillRect(0,0,N,N);out.push([cv,gd]);}
+  rn.setPixelRatio(pr);out.D=168;out.ox=-10;out.oy=-10;SPR=out;}catch(e){SPR=false;}};
 function endCut(){if(!CUT)return;const a=CUT.after;CUT=null;$('cut').hidden=true;state='play';if(a)a();}
 function cutStep(dt){if(!CUT)return;CUT.t+=dt;pose(CUT.type,CUT.t);C3.gnd.visible=!C3.br.visible;C3.rn.render(C3.sc,C3.cam);if(CUT.t>CUT.dur)endCut();}
 window.__koala={cut,cutStep,endCut,type(t,l){gtype=t;if(l)lvl=l;},get gtype(){return gtype;},get timeLeft(){return timeLeft;},get goal(){return goal;},get lvl(){return lvl;},bot(gap,err){botGap=gap;botErr=err||0;},start(m){autoPlay=true;if(m)mode=m;startGame();},auto(on){autoPlay=!!on;},sim(sec){for(let i=0;i<sec*60&&state==='play';i++)update(1/60);},draw(){render();},tap,seg,
