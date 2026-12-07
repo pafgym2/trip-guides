@@ -234,10 +234,10 @@ var PR=null;
 function goldTint(fr){const gd=document.createElement('canvas');gd.width=gd.height=fr.width;const x=gd.getContext('2d');x.drawImage(fr,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,196,40,.5)';x.fillRect(0,0,gd.width,gd.height);return gd;}
 function drawKoala(x,y,dir,sleepy,gold,gold2){if(SPR===null&&window.__mkSpr)window.__mkSpr();if(!SPR)return drawKoala2D(x,y,dir,sleepy,gold,gold2);
   const D=SPR.D,ph=(((step-1+Math.min(1,K.hop))/2)%1+1)%1,fi=Math.round(ph*SPR.NF)%SPR.NF;
-  let fr=(stun>0||K.ouch>0)?SPR.ouch:K.yum>0?(Math.floor(T*9)%2?SPR.yum:SPR.yum2):SPR.rows[gold?2:(sleepy||K.blink<0)?1:0][fi];
+  const Q=dir>0?SPR.L:SPR.R;let fr=(stun>0||K.ouch>0)?Q.ouch:K.yum>0?(Math.floor(T*9)%2?Q.yum:Q.yum2):Q.rows[gold?2:(sleepy||K.blink<0)?1:0][fi];
   if(gold)fr=fr._g||(fr._g=goldTint(fr));
   g.save();g.translate(x,y);g.scale(dir,1);
-  if(K.baby&&!gold2){const bd=D*.46;g.drawImage(SPR.rows[0][0],-50-bd/2,-30-bd/2,bd,bd);}
+  if(K.baby&&!gold2){const bd=D*.46;g.drawImage(Q.rows[0][0],-50-bd/2,-30-bd/2,bd,bd);}
   if(K.hop>=1&&stun<=0){const b=1+Math.sin(T*2.6)*.016;g.translate(0,D*.28);g.scale(1,b);g.translate(0,-D*.28);}
   g.drawImage(fr,-D/2+SPR.ox,-D/2+SPR.oy,D,D);g.restore();}
 /* 입체 그림(미리 찍어 둔 것) 놓기 */
@@ -418,7 +418,7 @@ function init3(){if(C3)return C3;if(!window.THREE)return null;const TH=THREE;let
   const br=new TH.Group();sc.add(br);const bm=new TH.Mesh(new TH.CylinderGeometry(.25,.31,12,18),new TH.MeshLambertMaterial({map:bark}));bm.rotation.z=Math.PI/2;bm.position.set(0,-1.5,0);bm.receiveShadow=true;br.add(bm);
   [[-3.5,.5],[-3.0,-.7],[-2.5,-.3],[-1.9,.7],[2,-.5],[2.5,.4],[3.0,.8],[3.6,-.3]].forEach((p,i)=>mkLeaf(br,p[0],-1.35,i%2?.25:-.2,p[1],i,1.1,i%2?leafM2:leafM));
   const leaf=new TH.Group();arms[1].add(leaf);leaf.position.set(0,-1.02,.1);const st=new TH.Mesh(new TH.CylinderGeometry(.03,.03,.7,6),mat(0x6e7f4a));st.position.y=.3;leaf.add(st);mkLeaf(leaf,0,.45,0,.1,0,.8);mkLeaf(leaf,0,.3,0,.9,0,.7,leafM2);mkLeaf(leaf,0,.25,0,-.8,0,.7);leaf.rotation.x=Math.PI;
-  return C3={rn,sc,cam,k,head,eyes,arms,leaf,br,mouth,gnd,legs};}
+  return C3={rn,sc,cam,k,head,eyes,arms,leaf,br,mouth,gnd,legs,dl,rim};}
 function pose(type,t){const c=C3,k=c.k,L=c.arms[0],Rm=c.arms[1];k.position.set(0,0,0);k.rotation.set(0,0,0);k.scale.set(1,1,1);c.head.rotation.set(0,0,0);L.rotation.set(0,0,-.3);Rm.rotation.set(0,0,.3);c.eyes.forEach(e=>e.scale.set(1,(t%2.6)>2.48?.12:1,1));c.leaf.visible=false;c.br.visible=false;c.mouth.scale.set(1.2,.6,.5);c.leaf.scale.set(1,1,1);
   if(type==='start'){k.position.y=Math.abs(Math.sin(t*6))*.2;k.rotation.y=Math.sin(t*2)*.28;Rm.rotation.z=2.45+Math.sin(t*11)*.38;L.rotation.z=-.5-Math.sin(t*6)*.1;c.head.rotation.z=Math.sin(t*3)*.1;c.mouth.scale.y=1.2;}
   else if(type==='eat'){c.br.visible=c.leaf.visible=true;k.position.y=-.22;const m=(Math.sin(t*3.2)+1)/2;Rm.rotation.x=-1.25-m*.75;Rm.rotation.z=-.42;L.rotation.x=-.5;c.head.rotation.x=.12*m;c.head.rotation.z=Math.sin(t*1.6)*.06;c.mouth.scale.y=.5+Math.abs(Math.sin(t*13))*.9;k.rotation.y=-.22+Math.sin(t*.8)*.1;c.leaf.scale.setScalar(Math.max(.5,1-t*.14));}
@@ -431,13 +431,14 @@ window.__mkSpr=function(){if(SPR!==null||!window.THREE||CUT)return;SPR=false;try
   const shot=()=>{rn.render(c.sc,c.cam);const cv=document.createElement('canvas');cv.width=cv.height=N;cv.getContext('2d').drawImage(rn.domElement,0,0);return cv;};
   /* 표정 3줄: 보통 / 눈 감음(졸림·깜빡) / 신남(무적) */
   const FACE=[()=>{},()=>c.eyes.forEach(e=>e.scale.set(1.2,.1,1)),()=>{c.eyes.forEach(e=>e.scale.set(1.15,.35,1));c.mouth.scale.set(1.5,1.3,.5);}];
-  const rows=FACE.map(face=>{const row=[];for(let f=0;f<NF;f++){const a=f/NF*TAU;base(Math.cos(a),Math.sin(a));face();row.push(shot());}return row;});
+  const mkSet=()=>{const rows=FACE.map(face=>{const row=[];for(let f=0;f<NF;f++){const a=f/NF*TAU;base(Math.cos(a),Math.sin(a));face();row.push(shot());}return row;});
   /* 아야! */
   base(1,0);c.k.rotation.set(0,.45,-.2);c.k.position.set(-.25,.05,0);c.head.rotation.set(-.2,-.4,-.18);c.arms[0].rotation.set(0,0,-2.1);c.arms[1].rotation.set(-.6,0,1.9);c.eyes.forEach((e,i)=>{e.scale.set(1.5,.14,1);e.rotation.z=i?.5:-.5;});c.mouth.scale.set(1.7,1.9,.5);const ouch=shot();
   /* 냠냠 */
-  base(1,0);c.head.rotation.set(.1,-.62,.14);c.eyes.forEach(e=>e.scale.set(1.15,.35,1));c.mouth.scale.set(1.4,1.6,.5);const yum=shot();c.mouth.scale.set(1.3,.45,.5);const yum2=shot();
+  base(1,0);c.head.rotation.set(.1,-.62,.14);c.eyes.forEach(e=>e.scale.set(1.15,.35,1));c.mouth.scale.set(1.4,1.6,.5);const yum=shot();c.mouth.scale.set(1.3,.45,.5);const yum2=shot();return {rows,ouch,yum,yum2};};
+  const R_=mkSet();c.dl.position.x=-3.5;c.rim.position.x=4;const L_=mkSet();c.dl.position.x=3.5;c.rim.position.x=-4;
   c.eyes.forEach(e=>{e.scale.set(1,1,1);e.rotation.z=0;});c.legs.forEach(l=>{l.position.y=-.98;l.rotation.x=0;});
-  SPR={rows,ouch,yum,yum2,NF,D:168,ox:-10,oy:-10};
+  SPR={L:L_,R:R_,rows:L_.rows,ouch:L_.ouch,yum:L_.yum,yum2:L_.yum2,NF,D:168,ox:-10,oy:-10};
   try{PR=mkProps(rn);}catch(e){PR=false;window.__prErr=String(e);}
   rn.setPixelRatio(pr);}catch(e){SPR=false;window.__sprErr=String(e);}};
 /* 가지·벌집·아이템을 3D로 만들어 찍기 (1칸 = 30px, 3배 크기로 찍음) */
