@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Apex Sprint</title>
+<title>시헌이가 만든 레이싱게임</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
@@ -254,8 +254,8 @@ h2{font-family:var(--f-disp);font-style:italic;font-weight:700;font-size:34px;li
   <div class="card">
     <button type="button" onclick="if(history.length>1)history.back();else location.href='../index.html'" style="align-self:flex-start;border:1px solid rgba(255,255,255,.2);background:transparent;color:inherit;border-radius:9px;padding:7px 12px;font:600 13px inherit;cursor:pointer">← 게임 목록</button>
     <div>
-      <div class="kicker">54 Circuits · 8 Cars</div>
-      <h1>APEX<br><em>SPRINT</em></h1>
+      <div class="kicker">54 Circuits · 22 Cars</div>
+      <h1 style="font-size:clamp(26px,8.4vw,40px);line-height:1.15;letter-spacing:0;word-break:keep-all">시헌이가 만든<br><em>레이싱게임</em></h1>
       <div class="curb"></div>
     </div>
     <div class="wallet"><div class="pts"><span id="mPts">0</span>P<small id="mWins">우승 0회</small></div><button id="btnShop" class="btn-shop">상점</button></div>
@@ -683,7 +683,7 @@ setTrack(T);
 
 /* v42 관객석: 본 관중석(st0) 말고도 곧고 빈 자리에 최대 4곳(st2). 길과 호수에 안 닿는 곳만 고른다 */
 function mkStands(t){const N=t.N,X=t.X,Y=t.Y,NX=t.NX,NY=t.NY,A=t.A,hw=t.def.w/2,r=rng(t.def.seed+91),LEN=40,lk=t.def.lake;
-  const cols=['#f4f4f4','#e8322a','#ffd23f','#2f6bff','#ff8a3d','#9be7ff','#d6d6d6','#36d98a','#ff7ac0'],BAN=['달려라! GO GO','몽치치 응원단','FORZA! 힘내라','APEX SPRINT 팬클럽'];
+  const cols=['#f4f4f4','#e8322a','#ffd23f','#2f6bff','#ff8a3d','#9be7ff','#d6d6d6','#36d98a','#ff7ac0'],BAN=['달려라! GO GO','몽치치 응원단','FORZA! 힘내라','시헌 레이싱 팬클럽'];
   const inLake=(x,y,m)=>lk&&(((x-lk[0])/(lk[2]+m))**2+((y-lk[1])/(lk[3]+m))**2<1);
   const P=(i,o)=>{const k=((i%N)+N)%N;return [X[k]+NX[k]*o,Y[k]+NY[k]*o];};
   const band=(k0,o0,o1)=>{const p=new Path2D();for(let i=k0;i<=k0+LEN;i++){const q=P(i,o0);p[i===k0?'moveTo':'lineTo'](q[0],q[1]);}for(let i=k0+LEN;i>=k0;i--){const q=P(i,o1);p.lineTo(q[0],q[1]);}p.closePath();return p;};
