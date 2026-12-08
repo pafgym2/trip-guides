@@ -1050,7 +1050,7 @@ function showResults(){
   if(seasonOn&&seaOk()&&!SAVE.season.done){const S=SAVE.season;seaAward(st,pos);seasonOn=false;seaShow=true;$('rTrack').textContent+=' · 시즌 R'+S.r+'/'+S.tr.length+' +'+((SEA_PTS[pos-1]||0)+(S.res[S.r-1].f?1:0))+'점';}
   $('btnAgain').textContent=seaShow?'시즌 순위':'다시 하기';
   $('hud').hidden=true;showOnly('result');
-  if(pos<=3)setTimeout(()=>{if(FX.flyby(pos===1?5:3))jetSnd();cheer();},150);
+  setTimeout(()=>{if(FX.flyby(pos===1?5:pos<=3?3:1))jetSnd();if(pos<=3)cheer();},150);
 }
 /* ---------- 시즌(챔피언십) ---------- */
 const SEA_PTS=[25,18,15,12,10,8,6,4,2,1],SEA_BONUS=[1000,500,250,0,0];let seasonOn=false,seaShow=false,seaNewArm=0;
@@ -1069,7 +1069,7 @@ function renderSeason(){if(!seaOk())seaNew();const S=SAVE.season,n=S.tr.length,p
   $('seaRounds').innerHTML=S.tr.map((id,i)=>{const d=TR[seaIdx(id)].def,r=S.res[i],cur=!S.done&&i===S.r;return '<li'+(cur?' class="me"':'')+'><span class="p">R'+(i+1)+'</span><span class="sw" style="background:'+(r?'#36d98a':cur?'#e8322a':'#4a515c')+'"></span><span>'+d.name+' '+'★'.repeat(d.diff)+'</span><span class="t">'+(r?'P'+r.p+(r.f?' 🟣':''):cur?'다음':'')+'</span></li>';}).join('');
   $('seaTable').innerHTML=seaRank().map((e,i)=>'<li'+(e.ti===0?' class="me"':'')+'><span class="p">'+(i+1)+'</span><span class="sw" style="background:'+(e.ti===0?paint.c1:TEAMS[e.ti].c1)+'"></span><span>'+TEAMS[e.ti].name+'</span><span class="t">'+e.p+'점</span></li>').join('');
   $('btnSeaGo').textContent=S.done?'새 시즌 시작':'R'+(S.r+1)+' 출발';}
-function openSeason(){renderSeason();$('hud').hidden=true;showOnly('season');$('season').scrollTop=0;const S=SAVE.season;if(S.done&&S.fresh){S.fresh=false;saveRec(SAVE);if(S.rank<=3)setTimeout(()=>{if(FX.flyby(S.rank===1?5:3))jetSnd();cheer();},200);}}
+function openSeason(){renderSeason();$('hud').hidden=true;showOnly('season');$('season').scrollTop=0;const S=SAVE.season;if(S.done&&S.fresh){S.fresh=false;saveRec(SAVE);setTimeout(()=>{if(FX.flyby(S.rank===1?5:S.rank<=3?3:1))jetSnd();if(S.rank<=3)cheer();},200);}}
 function seaGo(){const S=SAVE.season;if(!seaOk()||S.done){seaNew();renderSeason();return;}const i=seaIdx(S.tr[S.r]);trackSel=i;trkPage=Math.floor(i/PER);seasonOn=true;seaShow=false;startRace();}
 let shopBack='menu';
 function openShop(from){shopBack=from;renderShop();showOnly('shop');$('shop').scrollTop=0;}
@@ -1525,7 +1525,7 @@ function drawCine(dt){
   // 불꽃, 통과 순간 번쩍임과 색종이
   const sdt=paused?0:(dt||.016)*(player.finished?.5:.34);cnSp=cnSp.filter(q=>(q.t-=sdt)>0);if(cnSp.length>240)cnSp.splice(0,cnSp.length-240);
   for(const q of cnSp){q.v[2]-=220*sdt;for(let i=0;i<3;i++)q.p[i]+=q.v[i]*sdt;if(q.p[2]<0){q.p[2]=0;q.v[2]*=-.4;}const a=nP(q.p);if(a.z<6)continue;ctx.globalAlpha=Math.min(1,q.t*5);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(a.x,a.y,Math.max(1.2,.8*a.s),0,TAU);ctx.fill();}ctx.globalAlpha=1;
-  if(player.finished&&!cnWas){cnWas=true;cnFlash=1;if(player.finalPos<=3&&FX.flyby(player.finalPos===1?5:3))jetSnd();
+  if(player.finished&&!cnWas){cnWas=true;cnFlash=1;if(FX.flyby(player.finalPos===1?5:player.finalPos<=3?3:1))jetSnd();
     for(let i=0;i<70;i++)cnSp.push({p:WT(rnd2(-10,30),rnd2(40,70),rnd2(-HW,HW)),v:[rnd2(-60,60),rnd2(-60,60),rnd2(-20,90)],t:rnd2(.5,1.3),c:CN_CROWD[i%CN_CROWD.length]});}
   // 속도선, 영화 화면 띠, 가장자리 어둡게
   if(!player.finished&&!paused){ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=2;for(let i=0;i<14;i++){const y=Math.random()*ch,x=Math.random()*cw,l=60+Math.random()*160;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+l,y);ctx.stroke();}}
