@@ -132,6 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./shop.js"></script>
 <script src="./three.min.js" async></script>
 <script>
 (()=>{
@@ -172,7 +173,7 @@ function seg(i){if(segs[i])return segs[i];const s={ob:null,k:null,it:null};
 function reset(){T=0;step=0;cam=0;M=Object.assign({},MODES[mode]);if(gtype==='level'){M.ob*=1+(lvl-1)*.06;M.dr*=1+(lvl-1)*.05;goal=30+lvl*15;}else goal=0;timeLeft=60;shield=0;hp=M.hp;energy=100;stars=0;fever=0;stun=0;shake=0;flash=0;banner=null;newRec=false;hudKey='';thI=0;thA=0;thK=1;why='';combo=0;segs={};fx=[];Object.assign(K,{side:'L',px:sx('L'),hop:1,blink:0,nap:0,baby:0,yum:0,ouch:0});
   leaves=[];for(let i=0;i<10;i++)leaves.push({x:R(0,FW),y:R(0,FH),v:R(18,40),ph:R(0,6),r:R(4,7)});}
 function startGame(){if(window.MongGate&&!autoPlay&&!MongGate.pass){MongGate.play(()=>{MongGate.pass=1;try{startGame();}finally{MongGate.pass=0;}});return;}
-  reset();state='play';SAVE.plays++;SAVE.mode=mode;SAVE.gtype=gtype;save();show();const go=()=>{say(gtype==='time'?'60초 동안 빨리빨리!':gtype==='level'?lvl+'단계 · '+goal+'m까지!':'왼쪽·오른쪽을 눌러요!',2.2,true);zz('pop');};
+  reset();USE=(window.MongShop&&(!autoPlay||window.__useTest))?MongShop.take():{};if(USE.bug)shield=1;if(USE.hp){if(gtype==='time')timeLeft+=5;else hp++;}if(USE.food)M.dr*=.7;state='play';SAVE.plays++;SAVE.mode=mode;SAVE.gtype=gtype;save();show();const go=()=>{say(gtype==='time'?'60초 동안 빨리빨리!':gtype==='level'?lvl+'단계 · '+goal+'m까지!':'왼쪽·오른쪽을 눌러요!',2.2,true);zz('pop');};
   if(autoPlay)go();else cut('start',['화이팅! 잘해 보자! 💪','영차영차, 같이 올라가자! 🌿','오늘도 힘내자! 화이팅! ✨'][SAVE.plays%3],go);}
 function place(){let n=0;for(let i=0;i<THEMES.length;i++)if(step>=THEMES[i].from)n=i;return n;}
 function bestText(){return gtype==='time'?'60초 최고('+MODES[mode].name+') '+(SAVE.bestT[mode]||0)+'m':gtype==='level'?'단계 도전('+MODES[mode].name+') '+(SAVE.lv[mode]?SAVE.lv[mode]+'단계까지 성공':'아직 첫 도전 전'):'가장 높이('+MODES[mode].name+') '+(SAVE.best[mode]||0)+'m';}
@@ -348,13 +349,15 @@ function render(){g.setTransform(DPR*S,0,0,DPR*S,0,0);const A=THEMES[thA],B=THEM
 }
 
 /* ---------- 화면 전환·버튼 ---------- */
-function show(){$('menu').hidden=state!=='menu';$('pause').hidden=state!=='pause';$('over').hidden=state!=='over';$('hud').hidden=state==='menu';
+function show(){if(window.MongShop)MongShop.refresh();$('menu').hidden=state!=='menu';$('pause').hidden=state!=='pause';$('over').hidden=state!=='over';$('hud').hidden=state==='menu';
   $('btnSound').textContent=SAVE.sound?'🔊':'🔇';document.querySelectorAll('#segMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
   if(state==='menu'){const mx=(SAVE.lv[mode]||0)+1;lvl=clamp(lvl,1,mx);document.querySelectorAll('#segType button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===gtype));
     $('lvPick').hidden=gtype!=='level';$('lvTxt').textContent=lvl+'단계 · 목표 '+(30+lvl*15)+'m'+(lvl<mx?' ✅':'');$('lvPrev').disabled=lvl<=1;$('lvNext').disabled=lvl>=mx;
     $('typeDesc').textContent=gtype==='time'?'⏱ 졸리지 않아요! 60초 동안 얼마나 높이 가나 겨뤄요. 잎 +1초, 쿵 하면 -2초.':gtype==='level'?'🎯 목표 높이에 도착하면 성공! 단계가 오를수록 가지가 많아져요.':'🌳 잎을 먹으며 잠들기 전까지 끝없이! 50m마다 새로운 곳이 나와요.';
     $('bestLine').textContent=bestText()+' · 가진 별 ⭐ '+SAVE.coins;}}
 function toMenu(){reset();state='menu';show();}
+var USE={};if(window.MongShop){MongShop.setup({id:'koala',unit:'⭐',get:()=>SAVE.coins,set:v=>{SAVE.coins=v;save();},onChange:()=>{if(state==='menu')show();},items:[
+  {id:'bug',em:'🐞',nm:'무당벌레 방패',ds:'한 번 막아 주는 방패를 달고 출발',pr:8,kind:'use'},{id:'hp',em:'💗',nm:'하트 하나 더',ds:'하트 +1 (60초 도전은 +5초)',pr:12,kind:'use'},{id:'food',em:'🍱',nm:'든든 도시락',ds:'힘이 천천히 줄어요',pr:12,kind:'use'}]});MongShop.mount($('btnStart').parentNode,$('btnStart'));}
 $('btnStart').onclick=startGame;$('btnAgain').onclick=startGame;$('btnMenu').onclick=toMenu;$('btnQuit').onclick=toMenu;
 $('btnResume').onclick=()=>{state='play';show();};$('btnPause').onclick=()=>{if(state==='play'){state='pause';show();}};
 $('btnSound').onclick=()=>{SAVE.sound=!SAVE.sound;save();show();zz('tick');};

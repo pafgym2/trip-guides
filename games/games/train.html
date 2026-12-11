@@ -131,6 +131,7 @@ h1 span{color:var(--tomato)}
 <script src="./three.min.js"></script>
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./shop.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -534,6 +535,7 @@ let S=null,auto=false,TT=0,demo=0;
 const IN={thr:0,brk:0,horn:false},STOPM=46;
 function start(i){buildWorld(i);const LN=WD.LN,L=WD.L;IN.thr=0;IN.brk=0;IN.horn=false;
  S={i:i,LN:LN,L:L,pos:L.st[0].x,v:0,t:0,si:1,stars:0,stamps:0,st:'run',bT:0,estop:null,hornT:0,hornUsed:true,shake:0,hint:false,hornHint:false,thrHint:false,still:0,riders:0,endT:0,cut:auto?null:{k:'in',t:0},step:0,tip:0,click:0,chuff:0,idle:0,bell:0,acc:0,endMiss:0};
+ USE=(window.MongShop&&(!auto||window.__useTest))?MongShop.take():{};if(USE.stamp)S.stamps+=2;
  mode='play';$('menu').hidden=true;$('over').hidden=true;$('hud').hidden=false;$('panel').hidden=false;$('frame').hidden=false;$('msgs').innerHTML='';fit();engStart();
  if(S.cut)say('기차에 타러 가요! 🚶',2.4);else say('왼쪽 속도 레버를 위로 올려요!',3);tone(784,.2,'triangle',.1);tone(1046,.3,'triangle',.1,0,.18);}
 function cutStep(dt){const c=S.cut;c.t+=dt;const walk=c.k==='in'?c.t<2.7:(c.t>1&&c.t<2.7);if(walk){S.step-=dt;if(S.step<=0){S.step=.36;nz(.05,.09,320);}}
@@ -575,7 +577,7 @@ function update(dt){const LN=S.LN,L=S.L,q=LN.vmax;S.t+=dt;
  /* 역 */
  const st=L.st[S.si],last=S.si===L.st.length-1;
  if(S.st==='run'&&st){const d=front-st.x;
-  if(S.v===0&&d>=-45&&d<=25&&!st.served&&!es){st.served=true;const e=Math.abs(d);st.stars=e<=4?3:e<=10?2:1;S.stars+=st.stars;S.st='board';S.bT=0;
+  if(S.v===0&&d>=-45&&d<=25&&!st.served&&!es){st.served=true;const e=Math.abs(d)/(USE.wide?2:1);st.stars=e<=4?3:e<=10?2:1;S.stars+=st.stars;S.st='board';S.bT=0;
    if(st.stars===3){S.stamps++;st.bonus=1;say('⭐⭐⭐ 딱 맞았어요! 보너스 💮',2.2,'#fff3b0');for(let j=0;j<10;j++){P(st.x+10+Math.random()*14,2+Math.random()*6,2+Math.random()*3,_p);puff(TEX.star,_p.x,_p.y,_p.z,{l:1.3,vy:3+Math.random()*3,s0:.6,s1:1.8});}}
    else say(st.stars===2?'⭐⭐ 잘 세웠어요!':'⭐ 도착!',2,'#fff3b0');
    fx(st.stars===3?'win':'coin');tone(784,.25,'sine',.1);tone(659,.4,'sine',.1,0,.26);}
@@ -616,11 +618,11 @@ function pilot(){const LN=S.LN,L=S.L,q=LN.vmax,f=S.pos,v=S.v;let thr=1,brk=0;con
  IN.brk=brk;IN.thr=thr;IN.horn=h&&Math.floor(S.t*3)%2===0;}
 
 function finish(){mode='over';const L=S.L,LN=S.LN,sc=(S.stars+S.stamps)/(L.maxStars+L.maxStamps),md=sc>=.8?'🥇':sc>=.55?'🥈':'🥉';
- const b=SAVE.best[LN.id],pt=S.stars+S.stamps,nb=!b||pt>b.pt;if(nb)SAVE.best[LN.id]={pt:pt,stars:S.stars,stamps:S.stamps,md:md};save();
+ const b=SAVE.best[LN.id],pt=S.stars+S.stamps,nb=!b||pt>b.pt;if(nb)SAVE.best[LN.id]={pt:pt,stars:S.stars,stamps:S.stamps,md:md};if(!auto)SAVE.pts=(SAVE.pts|0)+pt;save();
  $('rMedal').textContent=md;$('rTitle').textContent=LN.st[LN.st.length-1]+' 도착!';
  $('rStars').textContent='⭐ '+S.stars+'/'+L.maxStars+'  💮 '+S.stamps+'/'+L.maxStamps+'  👫 '+S.riders+'명';
  $('rList').innerHTML=L.st.slice(1).map(s=>'<li><span>'+s.name+'</span><span>'+(s.stars>0?'⭐'.repeat(s.stars)+(s.bonus?' 💮':''):'지나침')+'</span></li>').join('');
- $('oBest').textContent=nb?(b?'🎉 새 기록이에요!':'첫 운행 성공!'):'내 최고 기록 '+b.md+' '+b.pt+'점';
+ $('oBest').textContent=(nb?(b?'🎉 새 기록이에요!':'첫 운행 성공!'):'내 최고 기록 '+b.md+' '+b.pt+'점')+(auto?'':' · 🎫 +'+pt);
  $('hud').hidden=true;$('panel').hidden=true;$('frame').hidden=true;$('msgs').innerHTML='';$('over').hidden=false;engSet(0);IN.thr=0;IN.brk=0;IN.horn=false;fit();
  fx('win');if(window.MongFx&&md==='🥇')try{MongFx.confetti('win');}catch(e){}}
 function toMenu(){mode='menu';S=null;$('over').hidden=true;$('hud').hidden=true;$('panel').hidden=true;$('frame').hidden=true;$('msgs').innerHTML='';$('menu').hidden=false;engSet(0);demo=WD.L.st[0].x;fit();renderMenu();}
@@ -693,10 +695,12 @@ function thumb(c,i){const x=c.getContext('2d'),w=c.width=224,h=c.height=132,LN=L
  const col=['#2f9a63','#18b39b','#ffffff'][i];x.fillStyle=col;x.beginPath();x.moveTo(w*.5-30,h);x.lineTo(w*.5-(i===2?8:16),96);x.lineTo(w*.5+(i===2?8:16),96);x.lineTo(w*.5+30,h);x.fill();
  if(i===0){x.fillStyle='#2a2740';x.fillRect(w*.5-5,84,10,14);x.fillStyle='#fff';[[w*.5+6,74,7],[w*.5+16,62,9],[w*.5+30,50,11]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],p[2],0,7);x.fill();});x.fillStyle='#ffd23f';x.fillRect(w*.5-20,112,40,4);}
  if(i===2){x.fillStyle='#2f7fe0';x.fillRect(w*.5-24,120,48,5);}if(i===1){x.fillStyle='#fff';x.fillRect(w*.5-22,116,44,4);}}
-function renderMenu(){const box=$('lines');box.innerHTML='';LINES.forEach(function(LN,i){const lock=i>0&&!SAVE.best[LINES[i-1].id],b=SAVE.best[LN.id],el=document.createElement('button');el.className='line'+(lock?' lock':'');el.style.setProperty('--c',LN.c);
+function renderMenu(){if(window.MongShop)MongShop.refresh();const box=$('lines');box.innerHTML='';LINES.forEach(function(LN,i){const lock=i>0&&!SAVE.best[LINES[i-1].id],b=SAVE.best[LN.id],el=document.createElement('button');el.className='line'+(lock?' lock':'');el.style.setProperty('--c',LN.c);
   el.innerHTML='<canvas></canvas><span><span class="nm">'+(lock?'🔒 ':'')+LN.name+'</span><span class="ds">'+(lock?LINES[i-1].name+'를 끝내면 열려요':LN.ds)+'</span>'+(b?'<span class="bs">'+b.md+' ⭐ '+b.stars+' · 💮 '+b.stamps+'</span>':'')+'</span>';
   thumb(el.querySelector('canvas'),i);el.onclick=function(){if(lock){fx('deny');return;}startGame(i);};box.appendChild(el);});
  $('btnSound').textContent=SAVE.sound?'🔊 소리 켬':'🔇 소리 끔';$('btnHelp').textContent=SAVE.help?'💡 도움 켬':'💡 도움 끔';}
+var USE={};if(window.MongShop){MongShop.setup({id:'train',unit:'🎫',get:function(){return SAVE.pts|0;},set:function(v){SAVE.pts=v;save();},items:[
+  {id:'wide',em:'🎯',nm:'정차 도우미',ds:'조금 어긋나게 서도 별 3개',pr:10,kind:'use'},{id:'stamp',em:'💮',nm:'출발 선물 도장',ds:'도장 2개를 받고 출발해요',pr:8,kind:'use'}]});MongShop.mount($('lines').parentNode,$('lines'));}
 function startGame(i){if(window.MongGate&&!auto&&!MongGate.pass){MongGate.play(function(){MongGate.pass=1;try{startGame(i);}finally{MongGate.pass=0;}});return;}start(i);}
 $('btnSound').onclick=function(){SAVE.sound=!SAVE.sound;save();renderMenu();if(SAVE.sound)tone(880,.15,'triangle',.1);};
 $('btnHelp').onclick=function(){SAVE.help=!SAVE.help;save();renderMenu();};

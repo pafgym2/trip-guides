@@ -120,6 +120,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./shop.js"></script>
 <script>
 (()=>{
 let g=null;const $=id=>document.getElementById(id),cv=$('game'),gMain=cv.getContext('2d'),wrap=$('wrap'),TAU=Math.PI*2,KEY='mongfam_shoot_v1',FW=360;
@@ -151,11 +152,11 @@ function txt(x,y,s,c){fx.push({x,y,txt:s,c:c||'#fff',l:.8,t:0,vy:-40,vx:0});}
 function reset(){combo=0;comboT=0;bombT0=-9;T=0;scroll=0;score=0;coins=0;stage=1;phase='waves';waveI=0;waveT=1.2;waveN=8;queue=[];kills=0;bombs=3;flash=0;shake=0;banner=null;newRec=false;hudKey='';en=[];pb=[];eb=[];pk=[];fx=[];boss=null;thA=thB=0;thK=1;mkDeco();
   M=MODES[mode];Object.assign(P,{x:FW/2,y:FH-130,tx:FW/2,ty:FH-130,hp:M.hp,pow:1,pc:0,msT:0,wing:0,inv:1.5,fire:0,drag:null,tilt:0,laser:0,ice:0,iceT:0,shield:0,lzT:0});}
 function startGame(){if(window.MongGate&&!autoPlay&&!MongGate.pass){MongGate.play(()=>{MongGate.pass=1;try{startGame();}finally{MongGate.pass=0;}});return;}
-  reset();state='play';SAVE.plays++;SAVE.mode=mode;save();show();say('1탄 · '+THEMES[0].name,1.8,true);zz('pop');}
+  reset();USE=(window.MongShop&&(!autoPlay||window.__useTest))?MongShop.take():{};if(USE.pow)P.pow=3;if(USE.shield)P.shield=1;if(USE.bomb)bombs+=2;if(USE.wing)P.wing=1;state='play';SAVE.plays++;SAVE.mode=mode;save();show();say('1탄 · '+THEMES[0].name,1.8,true);zz('pop');}
 function gameOver(){state='over';const best=SAVE.best[mode]||0;newRec=score>best;if(newRec)SAVE.best[mode]=score;SAVE.coins+=coins;save();
   $('recTag').hidden=!newRec;$('overTitle').textContent=stage>5?'하늘의 영웅!':stage>2?'멋진 비행이었어요!':'수고했어요!';$('oScore').textContent=score.toLocaleString();$('oStage').textContent=stage+'탄';$('oCoin').textContent=coins;
   $('oBest').textContent=M.name+' 최고 점수 '+SAVE.best[mode].toLocaleString()+'점';show();if(newRec&&score>0){zz('win');cf('win');}else zz('lose');}
-function show(){$('menu').hidden=state!=='menu';$('pause').hidden=state!=='pause';$('over').hidden=state!=='over';$('hud').hidden=state==='menu';$('btnBomb').hidden=state!=='play'&&state!=='pause';
+function show(){if(window.MongShop)MongShop.refresh();$('menu').hidden=state!=='menu';$('pause').hidden=state!=='pause';$('over').hidden=state!=='over';$('hud').hidden=state==='menu';$('btnBomb').hidden=state!=='play'&&state!=='pause';
   if(state==='menu'){$('bestLine').textContent=(SAVE.best[mode]?MODES[mode].name+' 최고 점수 '+SAVE.best[mode].toLocaleString()+'점 · ':'')+'모은 별 '+SAVE.coins+'개';
     document.querySelectorAll('#segMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));document.querySelectorAll('#segPlane button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===SAVE.plane));}
   $('btnSound').textContent=SAVE.sound?'🔊':'🔇';}
@@ -460,6 +461,8 @@ addEventListener('keydown',e=>{keys[e.code]=true;if(e.repeat)return;if(e.code===
   else if(e.code.indexOf('Arrow')===0)e.preventDefault();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
 $('btnBomb').onclick=bomb;
+var USE={};if(window.MongShop){MongShop.setup({id:'shooter',unit:'⭐',get:()=>SAVE.coins,set:v=>{SAVE.coins=v;save();},onChange:()=>{if(state==='menu')show();},items:[
+  {id:'pow',em:'🔥',nm:'파워 3 출발',ds:'총알 3줄로 시작해요',pr:20,kind:'use'},{id:'shield',em:'🫧',nm:'방울 방패',ds:'한 번 막아 주는 방패를 쓰고 출발',pr:15,kind:'use'},{id:'bomb',em:'🌈',nm:'무지개 폭탄 +2',ds:'폭탄 5개로 시작해요',pr:20,kind:'use'},{id:'wing',em:'🐥',nm:'꼬마 친구',ds:'같이 쏴 주는 친구 1명과 출발',pr:25,kind:'use'}]});MongShop.mount($('btnStart').parentNode,$('btnStart'));}
 $('btnStart').onclick=startGame;$('btnAgain').onclick=startGame;
 $('btnMenu').onclick=$('btnQuit').onclick=()=>{state='menu';en=[];eb=[];pb=[];pk=[];boss=null;banner=null;show();};
 $('btnPause').onclick=()=>{if(state==='play'){state='pause';show();}};
