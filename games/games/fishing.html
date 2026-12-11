@@ -166,6 +166,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;borde
 
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./shop.js"></script>
 <script>
 /* rr-poly: 오래된 폰용 roundRect */
 if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.max(0,Math.min(+r||0,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();};}
@@ -256,11 +257,11 @@ function rodTip(){const b=tipBase(),a=-1.12+clamp(tw+(F?F.ten*.95:0),0,1.25)*.72
 const gearLv=id=>SAVE.gear[id]|0;
 
 /* ---------- 낚시 흐름 ---------- */
-function show(){for(const id of['menu','map','catch','trip','dex','pause'])$(id).hidden=state!==id;$('hud').hidden=!(state==='play'||state==='catch'||state==='pause');
+function show(){if(window.MongShop)MongShop.refresh();for(const id of['menu','map','catch','trip','dex','pause'])$(id).hidden=state!==id;$('hud').hidden=!(state==='play'||state==='catch'||state==='pause');
   $('bestLine').textContent='도감 '+dexCount()+'/'+Object.keys(SP).length+' · 동전 '+SAVE.coins;}
 function dexCount(){return Object.keys(SAVE.dex).filter(k=>SP[k]).length;}
 function startTrip(){if(window.MongGate&&!autoPlay&&!MongGate.pass){MongGate.play(()=>{MongGate.pass=1;try{startTrip();}finally{MongGate.pass=0;}});return;}
-  audio();baits=BAITS;tripLog=[];tripCoins=0;SAVE.trips++;SAVE.spot=spot.id;save();parts=[];ink=0;F=null;fish=null;mkAmb();state='play';toAim();show();say(spot.name,2,'꾹 눌렀다 떼면 던져요');}
+  audio();baits=BAITS;USE=(window.MongShop&&(!autoPlay||window.__useTest))?MongShop.take():{};if(USE.bait)baits+=5;tripLog=[];tripCoins=0;SAVE.trips++;SAVE.spot=spot.id;save();parts=[];ink=0;F=null;fish=null;mkAmb();state='play';toAim();show();say(spot.name,2,'꾹 눌렀다 떼면 던져요');}
 function mkAmb(){amb=[];for(let i=0;i<7;i++){const sp=SP[pick(spot.sp)];amb.push({sp,x:rnd(0,W),d:clamp(sp.zone/2+rnd(-.2,.2),.05,.95),v:rnd(8,22)*(Math.random()<.5?-1:1),s:rnd(.5,1),ph:rnd(0,9)});}}
 function toAim(){sub='aim';power=0;pDir=1;held=false;tw=0;F=null;fish=null;target=null;nib=null;lure.d=0;if(baits<=0){endTrip();}}
 let sub='aim';
@@ -272,7 +273,7 @@ function newTarget(){const ws=weights(),tot=ws.reduce((a,b)=>a+b.w,0);let sp=nul
 function action(){if(acts<5){waitT-=.45;acts++;}hop=.3;beep(520,.05,'sine',.04);}
 function spook(msg){say(msg||'너무 빨랐어요! 도망갔어요',1.5);beep(200,.2,'sawtooth',.06,90);tw=0;nib=null;acts=0;newTarget();sub='wait';waitT+=1;}
 function beginNib(){const ceph=target.type!=='f';sub='nib';nib={ceph,t:0,n:ceph?0:1+Math.floor(Math.random()*3),next:.5,end:0,ramp:ceph?rnd(.8,1.2):0,ax:lure.x+(Math.random()<.5?-1:1)*rnd(90,150)};}
-function beginBite(){sub='bite';biteT=0;biteWin=(target.type!=='f'?1.5:target.fight===FIGHT.small?1.05:target.fight===FIGHT.runner||target.fight===FIGHT.jumper?.75:.95)*1.1;tw=.75;say(target.type==='f'?'지금!':'묵직해요! 지금!',biteWin,'화면을 눌러 챔질!');beep(880,.12,'square',.09);setTimeout(()=>beep(1175,.16,'square',.09),90);buzz([40,30,80]);}
+function beginBite(){sub='bite';biteT=0;biteWin=(target.type!=='f'?1.5:target.fight===FIGHT.small?1.05:target.fight===FIGHT.runner||target.fight===FIGHT.jumper?.75:.95)*1.1*(USE.slow?1.6:1);tw=.75;say(target.type==='f'?'지금!':'묵직해요! 지금!',biteWin,'화면을 눌러 챔질!');beep(880,.12,'square',.09);setTimeout(()=>beep(1175,.16,'square',.09),90);buzz([40,30,80]);}
 function strike(){const q=biteT/biteWin,perfect=q<.4;const sp=target,r=Math.pow(Math.random(),1.7-castK*.5),size=Math.round(sp.min+(sp.max-sp.min)*r),k=(size-sp.min)/(sp.max-sp.min),ft=sp.fight;
   const P=sp.pw*(.75+.5*k)/(1+.07*gearLv('rod'));
   fish={sp,size,k,kg:sp.kg*Math.pow(size/sp.max,3)};
@@ -779,6 +780,8 @@ function openDex(from){dexFrom=from;state='dex';const box=$('dexGrid');box.inner
   $('dxN').textContent=dexCount()+'/'+Object.keys(SP).length;show();$('dex').firstElementChild.scrollTop=0;}
 let dexFrom='menu';
 $('btnDex').onclick=()=>openDex('menu');$('btnMapDex').onclick=()=>openDex('map');$('btnDexBack').onclick=()=>{if(dexFrom==='map')openMap();else{state='menu';show();}};
+var USE={};if(window.MongShop){MongShop.setup({id:'fishing',unit:'🪙',get:()=>SAVE.coins|0,set:v=>{SAVE.coins=v;save();},onChange:()=>{if(state==='map')selSpot(mapSel);},items:[
+  {id:'bait',em:'🪱',nm:'미끼 5개 더',ds:'이번 출항에 미끼를 5개 더 가져가요',pr:40,kind:'use'},{id:'slow',em:'🎣',nm:'느긋한 챔질',ds:'"지금!" 할 때 채는 시간이 넉넉해져요',pr:40,kind:'use'}]});MongShop.mount($('gear').parentNode,$('gear'));}
 $('btnStart').onclick=()=>{audio();openMap();};$('btnMapBack').onclick=()=>{state='menu';show();};
 $('btnNext').onclick=()=>{state='play';toAim();if(state==='play')show();};
 let homeArm=0;$('btnCatchHome').onclick=()=>{if(baits>0&&!homeArm){homeArm=1;$('btnCatchHome').textContent='미끼 '+baits+'개 남았어요 · 한 번 더 누르면 나가요';return;}homeArm=0;state='menu';show();};

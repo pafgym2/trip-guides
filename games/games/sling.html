@@ -129,6 +129,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./shop.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),cv=$('game'),g=cv.getContext('2d'),wrap=$('wrap'),TAU=Math.PI*2,KEY='mongfam_sling_v1',FW=360,U=108;
@@ -171,8 +172,8 @@ function mkSide(){side=[];for(let i=0;i<12;i++)side.push({x:(i%2?1:-1)*R(2.1,3.8
 function newThrow(){phase='aim';E=0;peak=0;tier=0;dist=0;speed=0;el=0;gateT=1.2;gateN=0;stars=0;obj=[];fx=[];landT=0;boostT=0;power=0;thA=thB=0;thK=1;camX=0;shake=0;flash=0;hudKey='';
   fuel=0;taps=0;Object.assign(P,{h:0,vh:0,x:0,tx:0,sy:GY-30,sc:1,bank:0,pull:0,hold:0,drag:null});mkSide();}
 function startGame(){if(window.MongGate&&!autoPlay&&!MongGate.pass){MongGate.play(()=>{MongGate.pass=1;try{startGame();}finally{MongGate.pass=0;}});return;}
-  M=MODES[mode];throwI=1;throws=[];starsAll=0;topTier=0;newRec=false;newThrow();state='play';SAVE.plays++;SAVE.mode=mode;save();show();say('아래로 쭈욱 당겨요!',2.4,true);zz('pop');}
-function launch(p){power=p;E=0;fuel=Math.round(p*(6+SAVE.up.sling));phase='boost';boostT=0;speed=TIERS[0].v*1.6;P.pull=0;P.hold=0;zz('shoot');zz('power');shake=.3;
+  M=MODES[mode];USE=(window.MongShop&&(!autoPlay||window.__useTest))?MongShop.take():{};throwI=1;throws=[];starsAll=0;topTier=0;newRec=false;newThrow();state='play';SAVE.plays++;SAVE.mode=mode;save();show();say('아래로 쭈욱 당겨요!',2.4,true);zz('pop');}
+function launch(p){power=p;E=USE.head?30:0;fuel=Math.round(p*(6+SAVE.up.sling))+(USE.fuel?3:0);phase='boost';boostT=0;speed=TIERS[0].v*1.6;P.pull=0;P.hold=0;zz('shoot');zz('power');shake=.3;
   say(p>=1?'딱 좋아! 슈웅~':'슈웅~',1.2,true);burst(FW/2,P.sy,'#fff',14,220);}
 function setTier(){let n=0;while(n<4&&E>=TIERS[n+1].need)n++;if(n===tier)return;const upw=n>tier;tier=n;topTier=Math.max(topTier,tier);thA=thB;thB=tier;thK=0;const x=FW/2+(P.x-camX)*U;
   if(upw){flash=.5;zz('clear');cf(.5);say('짠! '+TIERS[tier].n+' 변신!',1.8,true);ring(x,P.sy,'#fff');burst(x,P.sy,'#ffe06b',26,260);}
@@ -310,10 +311,12 @@ function render(){const W=cv.width,H=cv.height;g.setTransform(DPR*S,0,0,DPR*S,0,
 
 /* ---------- 화면 전환·버튼 ---------- */
 function drawUps(){$('ups').innerHTML=UPS.map(u=>{const lv=SAVE.up[u.k],mx=lv>=MAXLV,c=upCost(lv),no=mx||SAVE.coins<c;return '<button data-k="'+u.k+'" class="'+(no?'no':'')+'"><i>'+u.i+'</i>'+u.n+' '+lv+'단계<small>'+u.d+'</small><small>'+(mx?'끝까지 키웠어요':'⭐ '+c)+'</small></button>';}).join('');}
-function show(){$('menu').hidden=state!=='menu';$('pause').hidden=state!=='pause';$('between').hidden=state!=='between';$('over').hidden=state!=='over';$('hud').hidden=state==='menu';
+function show(){if(window.MongShop)MongShop.refresh();$('menu').hidden=state!=='menu';$('pause').hidden=state!=='pause';$('between').hidden=state!=='between';$('over').hidden=state!=='over';$('hud').hidden=state==='menu';
   $('btnSound').textContent=SAVE.sound?'🔊':'🔇';document.querySelectorAll('#segMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
   if(state==='menu'){drawUps();$('bestLine').textContent='가장 멀리('+MODES[mode].name+') '+(SAVE.best[mode]||0)+'m · 가진 별 ⭐ '+SAVE.coins;}}
 function toMenu(){state='menu';throwI=1;newThrow();show();}
+var USE={};if(window.MongShop){MongShop.setup({id:'sling',unit:'⭐',get:()=>SAVE.coins|0,set:v=>{SAVE.coins=v;save();},onChange:()=>{if(state==='menu')show();},items:[
+  {id:'fuel',em:'⛽',nm:'연료 3칸 더',ds:'이번 게임은 던질 때마다 연료 +3',pr:15,kind:'use'},{id:'head',em:'💪',nm:'힘 모아 출발',ds:'이번 게임은 힘 30을 갖고 날아요',pr:15,kind:'use'}]});MongShop.mount($('btnStart').parentNode,$('btnStart'));}
 $('btnStart').onclick=startGame;$('btnAgain').onclick=startGame;$('btnNext').onclick=nextThrow;$('btnMenu').onclick=toMenu;$('btnQuit').onclick=toMenu;
 $('btnResume').onclick=()=>{state='play';show();};$('btnPause').onclick=()=>{if(state==='play'){state='pause';show();}};
 $('btnSound').onclick=()=>{SAVE.sound=!SAVE.sound;save();show();zz('tick');};

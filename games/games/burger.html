@@ -175,6 +175,7 @@ h1 span{color:var(--tomato)}
 
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./shop.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -251,7 +252,7 @@ function renderShop(){applyShop();const n=lv(),nx=SHOP[n+1],m=SAVE.money||0,good
  else if(m>=nx.cost){b.className='big';b.disabled=false;b.textContent='⬆️ '+nx.to+' 키우기 · '+won(nx.cost);}
  else{b.className='big off';b.disabled=true;b.innerHTML='다음: '+nx.nm+' ('+won(nx.cost)+')<span class="bar"><i style="width:'+Math.round(m/nx.cost*100)+'%"></i></span><small>'+won(nx.cost-m)+' 더 모으면 · '+nx.perk+'</small>';}}
 function upgrade(){const n=lv(),nx=SHOP[n+1];if(!nx||(SAVE.money||0)<nx.cost)return;SAVE.money-=nx.cost;SAVE.shop=n+1;save();renderMenu();toast(nx.to+' 커졌어요! 🎉',1600);fx('win');if(window.MongFx&&SAVE.sound)try{MongFx.confetti('win');}catch(e){}}
-function start(d){const P=perks(),L=Object.assign({},LV[d]);L.T+=P.t;L.lives+=P.life;applyShop();S={d:d,L:L,served:0,lives:L.lives,order:[],mine:[],t:L.T,st:'wait',w:0,cust:null,no:0,money:0,pads:['bunB'].concat(L.kinds,['bunT']),miss:0};
+function start(d){const P=perks(),L=Object.assign({},LV[d]);L.T+=P.t;L.lives+=P.life;USE=(window.MongShop&&(!auto||window.__useTest))?MongShop.take():{};if(USE.life)L.lives+=1;if(USE.time)L.T+=3;applyShop();S={d:d,L:L,served:0,lives:L.lives,order:[],mine:[],t:L.T,st:'wait',w:0,cust:null,no:0,money:0,pads:['bunB'].concat(L.kinds,['bunT']),miss:0};
  mode='play';speak(' ');$('menu').hidden=true;$('over').hidden=true;$('app').hidden=false;buildPads();newOrder();hud();}
 function count(){const L=S.L;return Math.min(L.max,L.start+Math.floor(S.served/L.grow));}
 function won(n){return n.toLocaleString('ko-KR')+'원';}
@@ -306,13 +307,15 @@ function finish(){mode='over';const d=S.d,b=SAVE.best[d]||0,nb=S.served>b;if(nb)
  {const nx=SHOP[lv()+1];$('rWallet').innerHTML='💰 저금통 '+won(SAVE.money||0)+(nx&&SAVE.money>=nx.cost?'<br>⬆️ 가게를 업그레이드할 수 있어요!':nx?'<br>'+nx.nm+'까지 '+won(nx.cost-SAVE.money)+' 남았어요':'');}
  $('app').hidden=true;$('over').hidden=false;fx('win');}
 function toMenu(){try{speechSynthesis.cancel();}catch(e){}mode='menu';S=null;$('app').hidden=true;$('over').hidden=true;$('menu').hidden=false;renderMenu();}
-function renderMenu(){const box=$('lvs');box.innerHTML='';Object.keys(LV).forEach(d=>{const L=LV[d],b=SAVE.best[d],el=document.createElement('button');el.className='lv';el.style.setProperty('--c',L.c);
+function renderMenu(){if(window.MongShop)MongShop.refresh();const box=$('lvs');box.innerHTML='';Object.keys(LV).forEach(d=>{const L=LV[d],b=SAVE.best[d],el=document.createElement('button');el.className='lv';el.style.setProperty('--c',L.c);
   el.innerHTML='<b>'+L.ic+'</b><span><span class="nm">'+L.nm+'</span><span class="ds">'+({easy:'20초<br>힌트 있음',normal:'15초<br>틀리면 -2초',hard:'12초<br>자리 바뀜'})[d].replace(/(\d+)초/,(m,a)=>(+a+perks().t)+'초')+'</span>'+(b?'<span class="bs">최고 🍔 '+b+'개</span>':'')+'</span>';el.onclick=()=>startGame(d);box.appendChild(el);});
  renderShop();
  $('btnSound').textContent=SAVE.sound?'🔊 소리 켬':'🔇 소리 끔';}
 function startGame(d){if(window.MongGate&&!auto&&!MongGate.pass){MongGate.play(function(){MongGate.pass=1;try{startGame(d);}finally{MongGate.pass=0;}});return;}start(d);}
 $('btnSound').onclick=function(){SAVE.sound=!SAVE.sound;save();renderMenu();if(SAVE.sound)tone(880,.15,'triangle',.1);};
 $('pay').addEventListener('pointerdown',function(e){e.preventDefault();ac();pay();});$('scene').addEventListener('pointerdown',skipOrder);
+var USE={};if(window.MongShop){MongShop.setup({id:'burger',unit:'💰',get:function(){return SAVE.money||0;},set:function(v){SAVE.money=v;save();},onChange:function(){renderMenu();},items:[
+  {id:'life',em:'❤️',nm:'하트 하나 더',ds:'이번 장사에 하트 +1',pr:3000,kind:'use'},{id:'time',em:'⏰',nm:'느긋한 손님',ds:'손님이 3초 더 기다려 줘요',pr:3000,kind:'use'}]});MongShop.mount($('lvs').parentNode,$('lvs'));}
 $('btnAgain').onclick=function(){startGame(S?S.d:'easy');};$('btnMenu').onclick=toMenu;$('btnUp').onclick=upgrade;$('btnQuit').onclick=toMenu;
 if(/\/games\//.test(location.pathname)){$('btnHub').hidden=false;$('btnHub').onclick=function(){if(history.length>1)history.back();else location.href='../index.html';};}
 addEventListener('resize',()=>{if(S&&mode==='play')render();});
