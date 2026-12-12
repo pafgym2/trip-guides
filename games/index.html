@@ -37,7 +37,7 @@ h1 b{font-weight:400;color:var(--tomato)}
 .count{font-family:var(--f-disp);font-size:14px;background:var(--ink);color:var(--ground);padding:6px 12px;border-radius:999px;white-space:nowrap;transform:rotate(3deg)}
 .row{display:grid;gap:12px;min-height:0}
 .games{grid-area:games;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
-.games .tile{grid-column:span 4}.games .tile:nth-child(-n+4){grid-column:span 3}.games .tile:nth-child(-n+4) .nm{font-size:clamp(11px,3.05vw,17px)}
+/* 20261212: 게임이 늘어 한 줄에 4개씩, 마지막 줄만 넓게 */.games .tile{grid-column:span 3}.games a.tile .nm{font-size:clamp(11px,3.05vw,17px)}.games .tile:nth-last-child(-n+2){grid-column:span 6}
 .games .tile .label{padding:7px 6px 8px;justify-content:center}.games .tile .nm{font-size:clamp(12px,3.7vw,18px)}
 .tag.new{background:var(--tomato);color:var(--paper);font-family:var(--f-disp);font-weight:400;font-size:12px;transform:rotate(-5deg)}
 .learn{grid-area:learn;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -84,7 +84,7 @@ footer{grid-area:foot;text-align:center;margin:0}
 <main>
   <header>
     <div><p class="kicker">MONGFAM · FAMILY ARCADE</p><h1>몽팸<b>게임</b>방</h1></div>
-    <span style="display:flex;align-items:center;gap:8px"><a class="count" href="../" style="transform:rotate(-3deg);text-decoration:none">🏠 홈</a><span class="count">게임 14개</span></span>
+    <span style="display:flex;align-items:center;gap:8px"><a class="count" href="../" style="transform:rotate(-3deg);text-decoration:none">🏠 홈</a><span class="count">게임 15개</span></span>
   </header>
 
   <a class="tile hero" href="games/plane3d.html" style="--c:var(--sky)">
@@ -94,6 +94,7 @@ footer{grid-area:foot;text-align:center;margin:0}
   </a>
 
   <div class="row games">
+    <a class="tile" href="games/tree.html" style="--c:#1f3a78"><span class="tag new">NEW</span><canvas data-t="tree"></canvas><span class="label"><span class="nm">트리 꾸미기</span></span></a>
     <a class="tile" href="games/dress.html" style="--c:#ffd3e0"><span class="tag new">NEW</span><canvas data-t="dress"></canvas><span class="label"><span class="nm">척척 패션쇼</span></span></a>
     <a class="tile" href="games/mtb.html" style="--c:#bfe8b8"><span class="tag new">NEW</span><canvas data-t="mtb"></canvas><span class="label"><span class="nm">산악 자전거</span></span></a>
     <a class="tile" href="games/burger.html" style="--c:#ffd9a0"><canvas data-t="burger"></canvas><span class="label"><span class="nm">햄버거</span></span></a>
@@ -232,6 +233,12 @@ const D={
   const f=k-Math.floor(k),ty=k<5?-30*u+(y-L[Math.min(4,n)][1]*u+30*u)*Math.min(1,f*1.6):y-24*u;
   if(k<5)R(cx-40*u,ty,80*u,L[n][1]*u,4*u,L[n][0]);
   else{g.fillStyle='#e8a552';g.beginPath();g.moveTo(cx-40*u,y);g.quadraticCurveTo(cx-40*u,y-30*u,cx,y-30*u);g.quadraticCurveTo(cx+40*u,y-30*u,cx+40*u,y);g.closePath();g.fill();g.stroke();g.fillStyle='#fff3d6';[[-18,-14],[0,-22],[16,-13],[-4,-10]].forEach(p=>{g.beginPath();g.ellipse(cx+p[0]*u,y+p[1]*u,3*u,1.6*u,0,0,TAU);g.fill();});}},
+ tree(g,w,h,t){const H=h-30,cx=w/2,u=Math.max(.5,Math.min(w/110,H/88)),by=H/2+38*u;const sk=g.createLinearGradient(0,0,0,h);sk.addColorStop(0,'#1b2f6b');sk.addColorStop(1,'#3e62a8');g.fillStyle=sk;g.fillRect(0,0,w,h);
+  g.fillStyle='#fff';for(let i=0;i<14;i++){g.beginPath();g.arc((i*53%100)/100*w,((i*37%100)/100*H+t*(8+i%3*5))%H,1.3+(i%3)*.5,0,TAU);g.fill();}
+  g.fillStyle='#8a5a34';g.fillRect(cx-5*u,by-6*u,10*u,10*u);g.lineJoin='round';g.strokeStyle='#14532d';g.lineWidth=2;
+  [[-8,-44,34,'#1d7a41'],[-28,-58,26,'#24904d'],[-46,-70,18,'#2ea35c']].forEach(r=>{g.fillStyle=r[3];g.beginPath();g.moveTo(cx,by+r[1]*u);g.lineTo(cx+r[2]*u,by+r[0]*u);g.lineTo(cx-r[2]*u,by+r[0]*u);g.closePath();g.fill();g.stroke();});
+  const cs=['#e53935','#ffd23f','#2f8fe8','#ff7ab0','#fff'];[[-12,-16],[10,-14],[0,-28],[-20,-10],[20,-10],[-6,-40],[8,-36],[0,-52]].forEach((p,i)=>{g.fillStyle=cs[(i+Math.floor(t*1.5))%5];g.beginPath();g.arc(cx+p[0]*u,by+p[1]*u,3*u,0,TAU);g.fill();});
+  g.fillStyle='#ffd23f';g.strokeStyle=INK;g.lineWidth=1.5;g.beginPath();for(let i=0;i<10;i++){const q=(i%2?3.2:7)*u,a=-Math.PI/2+i*TAU/10+Math.sin(t*2)*.1;g.lineTo(cx+Math.cos(a)*q,by-72*u+Math.sin(a)*q);}g.closePath();g.fill();g.stroke();},
  dress(g,w,h,t){const H=h-30,cx=w/2,u=Math.max(.5,Math.min(w/120,H/92)),by=H/2+34*u;g.fillStyle='#ffd3e0';g.fillRect(0,0,w,h);g.fillStyle='#ffe9f0';for(let i=0;i<12;i++){g.beginPath();g.arc((i%4)*w/3.2+(i>3&&i<8?w/6.4:0),Math.floor(i/4)*H/2.2+6,5*u,0,TAU);g.fill();}
   const cols=['#ff5a5a','#ffb300','#58b6ff','#8bd65f','#a47bff'],c=cols[Math.floor(t/1.1)%cols.length];g.lineJoin='round';g.lineCap='round';g.strokeStyle=INK;g.lineWidth=2.5;
   g.fillStyle='#f8d0ac';g.fillRect(cx-7*u,by-8*u,5*u,12*u);g.strokeRect(cx-7*u,by-8*u,5*u,12*u);g.fillRect(cx+2*u,by-8*u,5*u,12*u);g.strokeRect(cx+2*u,by-8*u,5*u,12*u);
