@@ -316,7 +316,7 @@ function ui(){['menu','shop','pause'].forEach(k=>$(k).hidden=state!==k);$('hud')
     $('bestLine').textContent=(SAVE.best[mode]?MODES[mode].nm+' 최고 '+SAVE.best[mode]+'판 · ':'')+'탈출 '+SAVE.esc+'번';$('shopStar').textContent='⭐ '+SAVE.stars;$('btnSound').textContent=SAVE.sound?'🔊 소리 켜짐':'🔇 소리 꺼짐';previews();}}
 function previews(){const c=$('menuCv'),d=Math.min(2,devicePixelRatio||1);c.width=170*d;c.height=120*d;g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,170,120);hamSide(80,108,1.45,1,{});
   document.querySelectorAll('#segOwner canvas').forEach((cc,i)=>{cc.width=cc.height=70*d;g=cc.getContext('2d');g.setTransform(d,0,0,d,0,0);const o=SAVE.owner;SAVE.owner=i?'b':'g';ownerFace(35,36,.72,{});SAVE.owner=o;});g=g0;}
-function goHome(m){homeMsg=m||'';state='home';HM.act='idle';HM.idle=.8;HM.hid=0;ui();}
+function goHome(m){homeMsg=m||'';state='home';HM.act='idle';HM.idle=.8;HM.hid=0;HM.x=246;HM.dir=-1;ui();}
 function startRun(){if(window.MongGate&&!autoPlay&&!MongGate.pass){MongGate.play(()=>{MongGate.pass=1;try{startRun();}finally{MongGate.pass=0;}});return;}
   M=MODES[mode];SAVE.mode=mode;save();level=1;lives=M.life;runStars=0;runOn=true;state='maze';newMaze();ui();say('출구를 찾아요! 🐹',1.6);zz('power');}
 /* 옷 가게 */
