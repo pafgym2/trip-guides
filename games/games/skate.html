@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
+/* v26 (2026-12-16): 콤보(좋은 라인·추월을 넘어지지 않고 이으면 배수 표시+끝날 때 보너스), 업적 도감 19개(하나에 30P, 한 번만) */
 /* Layout: the whole 111.12m short-track rink fits the screen (portrait = rink stands up); HUD chips in the corners, standings sit in the infield; menus are one centred sheet */
 :root{
   --ink:#0b1622; --panel:rgba(10,22,36,.82); --sheet:rgba(11,22,35,.96); --line:rgba(255,255,255,.15);
@@ -52,6 +53,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 .flags span{padding:1px 6px;border-radius:5px;font-size:10.5px;font-weight:700}
 .flags .dr{background:rgba(63,196,255,.2);color:var(--ice)}
 .flags .sl{background:rgba(255,176,32,.2);color:var(--amber)}
+.flags .cb{background:rgba(255,120,60,.2);color:#ffa26b}
 #stand{position:absolute;left:var(--sx,50%);top:var(--sy,50%);transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:3px;font-family:var(--f-body);font-size:11.5px;padding:6px 8px;border-radius:10px;background:rgba(10,22,36,.55);min-width:150px}
 #stand .r{display:grid;grid-template-columns:14px 8px minmax(0,1fr) 42px;gap:6px;align-items:center}
 #stand .r.me{color:var(--amber);font-weight:700}
@@ -134,6 +136,8 @@ h3{margin:0;font-size:14px;color:var(--muted);font-weight:600;letter-spacing:.04
 .badge.pb{background:var(--purple);color:#170b26}
 .badge.earn{background:var(--amber);color:#1b1305;font-family:var(--f-disp)}
 .badge.dq{background:var(--red);color:#fff}
+.badge.ach{background:rgba(255,210,63,.16);color:#ffd23f}
+.badge.cmb{background:rgba(255,120,60,.18);color:#ffa26b}
 .rtable{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:13.5px}
 .rtable li{display:grid;grid-template-columns:24px 10px minmax(0,1fr) auto;gap:9px;align-items:center;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.03)}
 .rtable li.me{background:rgba(63,196,255,.13);outline:1px solid rgba(63,196,255,.5)}
@@ -168,6 +172,16 @@ h3{margin:0;font-size:14px;color:var(--muted);font-weight:600;letter-spacing:.04
 .swatch canvas{width:56px;height:56px}
 .swatch[aria-pressed="true"]{border-color:var(--ice)}
 .swatch .pr{font-family:var(--f-disp);color:var(--amber);font-size:12px}
+.achs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.achs li{display:flex;gap:7px;align-items:center;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);min-width:0;opacity:.55}
+.achs li.ok{opacity:1;border-color:rgba(255,210,63,.5);background:rgba(255,210,63,.07)}
+.achs .ic{font-size:20px;flex:none;filter:grayscale(1)}
+.achs li.ok .ic{filter:none}
+.achs .tx{min-width:0}
+.achs .tx b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.achs .tx span{display:block;font-size:10.5px;color:var(--muted);line-height:1.3}
+.achhd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.achhd b{font-family:var(--f-disp);color:#ffd23f}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#162a40;border:1px solid var(--ice);padding:9px 16px;border-radius:10px;font-weight:700;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:calc(100vw - 40px);text-align:center}
 .toast.show{opacity:1}
 /* learn */
@@ -288,7 +302,7 @@ canvas.dg{display:block;width:100%;max-width:300px;aspect-ratio:16/15;margin:0 a
   <div class="card">
     <div class="sheetx"><div><div class="kicker">Pro Shop</div><h2>장비 상점</h2></div><button class="xbtn" id="sClose" aria-label="닫기">✕</button></div>
     <div class="wallet"><div class="pts"><span id="sPts">0</span> P<small id="sWho"></small></div></div>
-    <div class="tabs" id="stabs"><button data-t="gear" aria-pressed="true">장비</button><button data-t="train" aria-pressed="false">훈련</button><button data-t="look" aria-pressed="false">색상</button></div>
+    <div class="tabs" id="stabs"><button data-t="gear" aria-pressed="true">장비</button><button data-t="train" aria-pressed="false">훈련</button><button data-t="look" aria-pressed="false">색상</button><button data-t="ach" aria-pressed="false">업적</button></div>
     <div id="sBody"></div>
     <button class="go" id="sBack">돌아가기</button>
   </div>
@@ -444,6 +458,7 @@ function lineD(u){const f=cfrac(u);if(f<0)return LN_W;const c=Math.cos(f*Math.PI
 function lineIn(u){const [sg,t]=seg(u);if(sg===1||sg===3)return .5;return Math.min(t<5?.5+.8*t/5:1.3,LS-t<7?.55+.75*(LS-t)/7:1.3);}
 function lineWideMiss(u){const [sg,t]=seg(u);if(sg===1||sg===3)return 1.3+2.3*Math.min(1,t/(Math.PI*RM)/.55);return Math.max(1.3,3.6-t*.3);}
 function guideOn(){return !!me&&(!!drill||lgIdx<=1);}
+let combo=0,comboMax=0;
 let missions=[],passes=0,lastPlace=0,passPts=0,zoomed=true,viewMode=0,camX=0,camY=0,camZ=1,shakeT=0,sprays=[],stars=[],starN=0,photoDone=false;
 const STAR_P=1,MEDAL=['','🥇','🥈','🥉'];
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
@@ -452,6 +467,30 @@ function dailyState(p){const dn=dayNum();if(!p.daily||p.daily.d!==dn)p.daily={d:
 function dailyList(p){const dn=dailyState(p).d;return DAILY.filter(c=>c.id!=='quiz'||window.MongGate).map((c,i)=>[(i*37+dn*11)%101,c]).sort((a,b)=>a[0]-b[0]).slice(0,3).map(x=>x[1]);}
 function dailyProg(p,c){if(c.id==='quiz'){try{return MongGate.info().correct;}catch(e){return 0;}}return dailyState(p).prog[c.id]|0;}
 const consOf=p=>p.cons||(p.cons={sharp:0,gel:0});
+function comboInc(quiet){combo++;if(combo>comboMax)comboMax=combo;if(combo>=2&&!quiet){FX.pop('콤보 ×'+combo+'!','gold');beep(880*Math.pow(2,Math.min(combo,10)/12),.09,'triangle',.1);}}
+const ACH=[
+ {id:'first',ic:'⛸️',n:'첫 완주',d:'경기를 끝까지 타기',ok:c=>c.races>=1},
+ {id:'win1',ic:'🥇',n:'첫 우승',d:'1등으로 들어오기',ok:c=>c.wins>=1},
+ {id:'win10',ic:'👑',n:'우승 10번',d:'1등 10번 하기',ok:c=>c.wins>=10},
+ {id:'race30',ic:'📅',n:'개근 선수',d:'경기 30번 완주',ok:c=>c.races>=30},
+ {id:'pass3',ic:'💨',n:'추월 선수',d:'한 경기에서 추월 3번',ok:c=>c.passes>=3},
+ {id:'inpass',ic:'◀️',n:'인코스 추월',d:'안쪽 빈틈으로 추월하기',ok:c=>c.st.pin>=1},
+ {id:'outpass',ic:'▶️',n:'아웃코스 추월',d:'바깥으로 나와 추월하기',ok:c=>c.st.pout>=1},
+ {id:'combo3',ic:'🔥',n:'콤보 3',d:'콤보 3번 잇기',ok:c=>c.comboMax>=3},
+ {id:'combo6',ic:'🌋',n:'콤보 6',d:'콤보 6번 잇기',ok:c=>c.comboMax>=6},
+ {id:'star12',ic:'⭐',n:'별 수집가',d:'한 경기에서 별 12개',ok:c=>c.starN>=12},
+ {id:'clean',ic:'✨',n:'깔끔한 완주',d:'안 넘어지고 블록도 안 건드리기',ok:c=>c.st.falls===0&&c.st.touches===0},
+ {id:'kick',ic:'🦶',n:'날 내밀기',d:'결승선 앞에서 날 내밀기 성공',ok:c=>c.st.kick==='good'},
+ {id:'photo',ic:'📸',n:'사진 판정승',d:'0.1초 안 차이로 1등',ok:c=>c.place===1&&c.gap<.1},
+ {id:'react',ic:'⚡',n:'번개 스타트',d:'출발 반응 0.3초 안',ok:c=>c.st.react<.3&&c.st.react>0},
+ {id:'speed40',ic:'🚀',n:'시속 40km',d:'최고 속도 시속 40km 넘기',ok:c=>c.st.maxv*3.6>=40},
+ {id:'long',ic:'🏔️',n:'장거리 선수',d:'1000m 이상 완주',ok:c=>c.m>=1000},
+ {id:'league',ic:'🎖️',n:'중등부 입상',d:'중등부 이상에서 3등 안',ok:c=>c.lg>=2&&c.place<=3},
+ {id:'draft',ic:'🪁',n:'드래프팅 10초',d:'앞 선수 뒤에 10초 붙어 가기',ok:c=>c.st.draft>=10},
+ {id:'comeback',ic:'🎢',n:'대역전',d:'꼴찌였다가 1등',ok:c=>c.place===1&&c.st.wasLast},
+];
+function renderAch(){const got=prof().ach||{},n=ACH.filter(a=>got[a.id]).length;
+  return `<div class="achhd"><h3>업적 도감</h3><b>🏅 ${n}/${ACH.length}</b></div><ul class="achs">${ACH.map(a=>`<li class="${got[a.id]?'ok':''}"><span class="ic">${a.ic}</span><div class="tx"><b>${a.n}</b><span>${a.d}</span></div></li>`).join('')}</ul><p class="small" style="margin-top:9px">업적은 연습이 아닌 진짜 경기에서, 실격 없이 끝냈을 때만 받아요. 하나에 30P, 한 번만 받아요.</p>`;}
 function finPlace(){return sk.filter(s=>s.fin&&!s.dq).sort((a,b)=>a.time-b.time).indexOf(me)+1;}
 function skMissionPool(){const E=EVENTS[evIdx];const pool=[
  {t:'추월 2번 하기',ok:()=>passes>=2},
@@ -461,6 +500,7 @@ function skMissionPool(){const E=EVENTS[evIdx];const pool=[
  {t:'지후보다 먼저 들어오기',ok:()=>{const j=sk.find(x=>x.name==='지후');return me.fin&&!me.dq&&(!j||!j.fin||j.time>me.time);},end:true,big:true}];
  {const n=Math.min(12,Math.round(E.laps*4));pool.push({t:'별 '+n+'개 모으기',ok:()=>starN>=n});}
  pool.push({t:'안 넘어지고 완주',ok:()=>me.fin&&!me.dq&&me.st.falls===0,end:true});
+ pool.push({t:'콤보 3번 잇기',ok:()=>comboMax>=3});
  if(E.m>=500)pool.push({t:'드래프팅 8초',ok:()=>me.st.draft>=8});
  if(E.m>=1000)pool.push({t:'체력 바닥 안 내기',ok:()=>me.fin&&me.st.empty<.3,end:true});
  return pool;}
@@ -475,7 +515,7 @@ function playerStats(L){
 }
 function newRace(li,ei,withPlayer){
   lgIdx=li;evIdx=ei;const L=LEAGUES[li],E=EVENTS[ei];
-  D=E.laps*LAP;U0=UF-D;raceT=0;sk=[];knocks=[];stars=[];starN=0;photoDone=false;
+  D=E.laps*LAP;U0=UF-D;raceT=0;sk=[];knocks=[];stars=[];starN=0;photoDone=false;combo=0;comboMax=0;
   if(withPlayer){const C=Math.PI*RM;for(const f of[.25,.5,.75]){stars.push({u:LS+C*f,d:.6,lap:-1},{u:2*LS+C+C*f,d:.6,lap:-1});}stars.push({u:LS*.5,d:1.4,lap:-1},{u:LS+C+LS*.5,d:1.4,lap:-1});}lastBell=false;hintsShown={};slideHintT=0;kickReq=false;
   const n=withPlayer?5:4;
   const lanes=[...Array(n).keys()].sort(()=>Math.random()-.5);
@@ -541,7 +581,7 @@ function step(dt){
     // 코너: 원심력 한계
     s.slide=false;
     if(p.c&&!s.inC){s.inC=true;s.lnIn=s.d>=LN_W-.75&&s.d<=LN_W+.9;s.lnOn=0;s.lnT=0;s.wide=!s.me&&!s.script&&Math.random()<[.25,.15,.08,.03,0][lgIdx];}
-    else if(!p.c&&s.inC){s.inC=false;s.wide=false;if(s.lnIn&&s.lnT>0&&s.lnOn/s.lnT>.7){s.flow=1.8;s.st.lines++;if(s.me&&state==='race'&&!autoPilot){FX.pop('좋은 라인! 출구 가속','green');(zz('coin')||beep(1320,.1,'triangle',.1));}}}
+    else if(!p.c&&s.inC){s.inC=false;s.wide=false;if(s.lnIn&&s.lnT>0&&s.lnOn/s.lnT>.7){s.flow=1.8;s.st.lines++;if(s.me&&state==='race'){if(!drill&&!autoPilot)comboInc(true);if(!autoPilot){FX.pop('좋은 라인! 출구 가속'+(combo>=2?' · 콤보 ×'+combo:''),'green');(zz('coin')||beep(1320,.1,'triangle',.1));}}}}
     let lnB=0;
     if(p.c){s.st.cd+=s.d*dt;s.st.ct+=dt;
       {const on=Math.abs(s.d-lineD(U0+s.P))<.6;s.lnT+=dt;if(on)s.lnOn+=dt;if(on&&s.lnIn)lnB=1.5;}
@@ -550,7 +590,7 @@ function step(dt){
         if(s.v>vl*1.1){s.overT+=dt;if(s.overT>.35)fall(s);}else s.overT=0;}
       else s.overT=0;
       // 블록
-      if(s.d<.22&&s.touchT<=0){s.touchT=1.2;s.v*=.95;s.st.touches++;knockBlock(p);if(s.me)banner('블록을 건드렸어요! 블록 안쪽은 실격','warn',1600);}
+      if(s.d<.22&&s.touchT<=0){s.touchT=1.2;s.v*=.95;s.st.touches++;knockBlock(p);if(s.me)combo=0;if(s.me)banner('블록을 건드렸어요! 블록 안쪽은 실격','warn',1600);}
       if(s.d<-.05&&lgIdx<2&&s.me){s.d=-.05;}
       if(s.d<-.05){s.inT+=dt;if(s.inT>.5&&!s.dq){s.dq=true;if(s.me){banner('블록 안쪽으로 들어가 실격(페널티)','bad',2600);(zz('lose')||beep(300,.5,'square'));}}}
     }
@@ -579,7 +619,7 @@ function step(dt){
       b.d=Math.max(Math.min(b.d,.35),b.d+(b.d<a.d?-1:1)*.9*dt);a.d=Math.max(Math.min(a.d,.35),a.d+(a.d<b.d?-1:1)*.5*dt);
       if(rel>1.2){b.st.bumps++;if(b.me&&!hintsShown['bump'+Math.floor(raceT/6)]){hintsShown['bump'+Math.floor(raceT/6)]=1;hint(a.d>1.5?'앞 선수가 바깥으로 밀렸어요 ◀ 안쪽 빈틈으로 인코스 추월!':'안쪽이 막혔어요 ▶ 직선에서 바깥으로 나와 아웃코스 추월!');}}}}
   // 추월
-  if(state==='race'&&me&&!me.fin&&me.started&&!me.dq&&raceT>1.5){const pl=standings().indexOf(me)+1;if(lastPlace&&pl<lastPlace){passes++;const ov=standings()[pl],kd=(!ov||ov.fallT>0||ov.fin)?'':(me.d<ov.d?'in':'out');if(kd==='in')me.st.pin++;else if(kd==='out')me.st.pout++;if(drill)drillPass(kd);else if(passes<=6){const v=Math.max(5,Math.round(5*LEAGUES[lgIdx].mult/5)*5);passPts+=v;FX.pop((kd==='in'?'인코스 추월!':kd==='out'?'아웃코스 추월!':'추월!')+' +'+v+'P','gold');(zz('pass')||beep(1180,.12,'triangle',.14));}}lastPlace=pl;}
+  if(state==='race'&&me&&!me.fin&&me.started&&!me.dq&&raceT>1.5){const pl=standings().indexOf(me)+1;if(lastPlace&&pl<lastPlace){passes++;const ov=standings()[pl],kd=(!ov||ov.fallT>0||ov.fin)?'':(me.d<ov.d?'in':'out');if(kd==='in')me.st.pin++;else if(kd==='out')me.st.pout++;if(!drill&&!autoPilot)comboInc(true);if(drill)drillPass(kd);else if(passes<=6){const v=Math.max(5,Math.round(5*LEAGUES[lgIdx].mult/5)*5);passPts+=v;FX.pop((kd==='in'?'인코스 추월!':kd==='out'?'아웃코스 추월!':'추월!')+' +'+v+'P'+(combo>=2?' · 콤보 ×'+combo:''),'gold');(zz('pass')||beep(1180,.12,'triangle',.14));}else if(combo>=2&&!autoPilot&&!drill)FX.pop('콤보 ×'+combo+'!','gold');}lastPlace=pl;if(pl===sk.length&&raceT>5)me.st.wasLast=1;}
   if(drill&&state==='race'){if(drill.i===0&&!drill.done&&me.st.lines>=2){drill.ok=true;drill.done=raceT;}if(drill.done&&raceT>drill.done+2.2){drillEnd();return;}}
   // 마지막 바퀴 종
   if(me&&!lastBell&&!me.fin&&D-me.P<LAP+.5&&state==='race'){lastBell=true;bell();hint('마지막 바퀴! 남은 체력 다 쓰기',true);if(me.gel){me.gel=false;me.E=Math.min(me.Emax,me.E+25);FX.pop('에너지 젤! 체력 +25','green');}}
@@ -593,7 +633,7 @@ function sideHit(a,b){const sg=Math.sign(b.d-a.d)||1,ov=.62-Math.abs(a.d-b.d),ta
   const dir=m===a?sg:-sg,lo=pos(U0+v.P,v.d).c?.3:.14,nd=clamp(v.d+dir*ov*.7,lo,MAXD-.1),used=Math.abs(nd-v.d);v.d=nd;m.d-=dir*(ov-used);
   penal(m,v,'push');}
 /* 반칙: push=옆에서 밀치기, impede=직선에서 바로 뒤 선수 길로 끼어들기, weave=지그재그로 막기 */
-function penal(m,v,kind){if(m.hitT>0)return;m.hitT=1.5;m.st.fouls=(m.st.fouls||0)+1;
+function penal(m,v,kind){if(m.hitT>0)return;m.hitT=1.5;m.st.fouls=(m.st.fouls||0)+1;if(m.me)combo=0;
   if(kind==='push'){v.v*=.95;m.v*=.98;}else m.st.imp=(m.st.imp||0)+1;
   if(v)v.st.pushed=(v.st.pushed||0)+1;
   if(!me||state!=='race')return;
@@ -602,7 +642,7 @@ function penal(m,v,kind){if(m.hitT>0)return;m.hitT=1.5;m.st.fouls=(m.st.fouls||0
   if(m.st.fouls>=lim&&!m.dq){m.dq=true;m.dqWhy=kind;if(m.me){banner(nm+' 반칙으로 실격(페널티)','bad',2600);(zz('lose')||beep(300,.5,'square'));}else banner(m.name+' 선수 실격! ('+nm+' 반칙)','warn',2200);}
   else if(m.me&&!m.dq)banner(lim>9?(kind==='push'?'옆 선수를 밀쳤어요! 진짜 시합에선 반칙이에요':kind==='weave'?'지그재그로 막았어요! 진짜 시합에선 반칙이에요':'뒤 선수 길로 갑자기 끼어들었어요! 진짜 시합에선 반칙이에요'):nm+' 반칙 경고! '+(lim-m.st.fouls)+'번 더 하면 실격','warn',2200);
   else if(v&&v.me)banner(m.name+' 선수가 '+(kind==='push'?'밀쳤어요':'길을 막았어요')+'! 심판이 경고를 줬어요','tip',2000);}
-function fall(s){s.fallT=2.6*(s.fallMul||1);s.overT=0;s.st.falls++;s.v*=.7;if(s.me){shakeT=.4;banner('꽈당! 코너에 너무 빨리 들어갔어요','bad',1800);(zz('hit')||beep(140,.35,'sawtooth',.12));}}
+function fall(s){s.fallT=2.6*(s.fallMul||1);s.overT=0;s.st.falls++;s.v*=.7;if(s.me){combo=0;shakeT=.4;banner('꽈당! 코너에 너무 빨리 들어갔어요','bad',1800);(zz('hit')||beep(140,.35,'sawtooth',.12));}}
 function knockBlock(p){knocks.push({x:p.x,y:p.y,t:1.5});}
 function tryKick(s){if(s.kicked)return;s.kicked=true;const rem=D-s.P;
   if(rem<=3.2&&rem>=0){s.kick=.5;s.st.kick='good';if(s.me)banner('날 내밀기 성공!','go',900);}
@@ -714,19 +754,23 @@ function finishRace(){if(state!=='race')return;if(drill){drillEnd();return;}stat
   let earned=0;
   const misRes=missions.map(m=>({t:m.t,ok:!me.dq&&!!m.ok(),p:misPts(m)}));
   const misSum=misRes.filter(m=>m.ok).reduce((a,m)=>a+m.p,0);
-  pr.medals=pr.medals||{};pr.troph=pr.troph||{};
+  pr.medals=pr.medals||{};pr.troph=pr.troph||{};pr.ach=pr.ach||{};
   const starPts=me.dq?0:starN*STAR_P;let streakPts=0,trophy=0,newMedal=0;
   if(place===1){pr.streak=(pr.streak|0)+1;if(pr.streak>=2)streakPts=Math.min(50,pr.streak*10);}else pr.streak=0;
   if(place>=1&&place<=3){const m0=pr.medals[key];if(!m0||place<m0){pr.medals[key]=place;newMedal=place;}}
   if(!pr.troph[L.id]&&EVENTS.every(e=>pr.medals[L.id+'-'+e.m]===1)){pr.troph[L.id]=1;trophy=300;}
+  const gap2=done[1]&&place===1?done[1].time-me.time:9;
+  const comboPts=(!me.dq&&comboMax>=2)?Math.round(Math.min(comboMax,10)*3*L.mult/5)*5:0;
+  const achNew=[];if(!me.dq&&!drill&&!autoPilot){const c={races:(pr.races|0)+1,wins:(pr.wins|0)+(place===1?1:0),passes,st:me.st,comboMax,starN,place,gap:gap2,m:E.m,lg:lgIdx};ACH.forEach(a=>{if(!pr.ach[a.id]&&a.ok(c)){pr.ach[a.id]=1;achNew.push(a);}});}
+  const achPts=achNew.length*30;
   const dn=dayNum();pr.att=pr.att||{d:0,s:0};let attend=0;
   if(!me.dq&&pr.att.d!==dn){pr.att.s=pr.att.d===dn-1?pr.att.s+1:1;pr.att.d=dn;attend=Math.min(60,10+10*pr.att.s);}
   const dl=dailyState(pr);let dailyPts=0;const dailyNew=[];
   if(!me.dq){dl.prog.stars=(dl.prog.stars|0)+starN;dl.prog.races=(dl.prog.races|0)+1;if(place<=3)dl.prog.top3=(dl.prog.top3|0)+1;dl.prog.passes=(dl.prog.passes|0)+passes;if(isPB)dl.prog.pb=1;if(me.st.falls===0)dl.prog.clean=(dl.prog.clean|0)+1;
     dailyList(pr).forEach(c=>{if(dl.done.indexOf(c.id)<0&&dailyProg(pr,c)>=c.n){dl.done.push(c.id);dailyPts+=50;dailyNew.push(c.t);}});
     if(dl.done.length>=3&&!dl.all){dl.all=1;dailyPts+=100;dailyNew.push('3개 모두 달성 보너스');}}
-  lastBonus={attend:attend,attN:pr.att.s,daily:dailyPts,dailyNew:dailyNew,dbl:false,pass:me.dq?0:passPts,mis:misSum,res:misRes,star:starPts,starN:starN,streak:streakPts,streakN:pr.streak|0,trophy:trophy,newMedal:newMedal};
-  if(!me.dq){earned=Math.round(PTS[place-1]*L.mult*E.f/5)*5+(isPB?30:0)+passPts+misSum+starPts+streakPts+trophy+attend+dailyPts;if(window.MongGate&&!autoPilot&&MongGate.takeDouble()){earned*=2;lastBonus.dbl=true;}pr.pts+=earned;if(place===1)pr.wins++;if(isPB)pr.pb[key]=me.time;}
+  lastBonus={attend:attend,attN:pr.att.s,daily:dailyPts,dailyNew:dailyNew,dbl:false,pass:me.dq?0:passPts,mis:misSum,res:misRes,star:starPts,starN:starN,streak:streakPts,streakN:pr.streak|0,trophy:trophy,newMedal:newMedal,combo:comboPts,comboN:comboMax,ach:achNew.map(a=>a.ic+' '+a.n),achPts};
+  if(!me.dq){earned=Math.round(PTS[place-1]*L.mult*E.f/5)*5+(isPB?30:0)+passPts+misSum+starPts+streakPts+trophy+attend+dailyPts+comboPts+achPts;if(window.MongGate&&!autoPilot&&MongGate.takeDouble()){earned*=2;lastBonus.dbl=true;}pr.pts+=earned;if(place===1)pr.wins++;if(isPB)pr.pb[key]=me.time;}
   pr.races++;save();
   showResults(order,place,earned,isPB,old);
 }
@@ -1133,7 +1177,7 @@ function updHud(dt){
   if(hudT>0)return;hudT=.12;
   const st=standings();const place=st.indexOf(me)+1;
   $('hPos').innerHTML=place+'<small>/'+sk.length+'</small>';
-  let fl='<span style="background:rgba(255,210,63,.18);color:#ffd23f">⭐ '+starN+'</span>';if(me.draft)fl+='<span class="dr">드래프팅 · 체력 절약</span>';if(me.slide)fl+='<span class="sl">코너 밀림</span>';if(me.dq)fl+='<span class="sl">실격</span>';
+  let fl='<span style="background:rgba(255,210,63,.18);color:#ffd23f">⭐ '+starN+'</span>';if(me.draft)fl+='<span class="dr">드래프팅 · 체력 절약</span>';if(me.slide)fl+='<span class="sl">코너 밀림</span>';if(me.dq)fl+='<span class="sl">실격</span>';if(combo>=2)fl+='<span class="cb">🔥 콤보 ×'+combo+'</span>';
   $('hFlags').innerHTML=fl;
   $('stand').classList.toggle('side',camZ>1.3);
   if(missions.length){const hm=$('hMis').children;missions.forEach((m,i)=>{const ok=(!m.end||me.fin)&&!me.dq&&m.ok();if(hm[i])hm[i].classList.toggle('ok',ok);if(ok&&!m.shown&&!m.end){m.shown=true;FX.pop('미션 성공! +'+misPts(m)+'P','green');(zz('bull')||beep(1500,.15,'triangle',.12));}});}
@@ -1164,6 +1208,8 @@ function showResults(order,place,earned,isPB,old){
   if(lastBonus.attend)b+=`<span class="badge" style="background:rgba(63,196,255,.16);color:#8fdcff">📅 출석 ${lastBonus.attN}일째 +${lastBonus.attend}P</span>`;
   if(lastBonus.daily)b+=`<span class="badge" style="background:rgba(54,217,138,.16);color:#7be8b0">🎯 오늘의 도전(${lastBonus.dailyNew.join(', ')}) +${lastBonus.daily}P</span>`;
   if(lastBonus.starN)b+=`<span class="badge" style="background:rgba(255,210,63,.16);color:#ffd23f">⭐ 별 ${lastBonus.starN}개 +${lastBonus.star}P</span>`;
+  if(lastBonus.combo)b+=`<span class="badge cmb">🔥 최고 콤보 ×${lastBonus.comboN} +${lastBonus.combo}P</span>`;
+  lastBonus.ach.forEach(t=>{b+=`<span class="badge ach">🏅 새 업적: ${t} +30P</span>`;});
   if(lastBonus.streak)b+=`<span class="badge" style="background:rgba(255,120,60,.18);color:#ffa26b">🔥 ${lastBonus.streakN}연승 +${lastBonus.streak}P</span>`;
   if(lastBonus.newMedal)b+=`<span class="badge" style="background:rgba(255,255,255,.1)">${MEDAL[lastBonus.newMedal]} 새 메달!</span>`;
   if(lastBonus.trophy)b+=`<span class="badge pb">🏆 ${L.name} 전 종목 금메달! +${lastBonus.trophy}P</span>`;
@@ -1217,7 +1263,7 @@ function renderMenu(){
   const p=prof();
   $('profs').innerHTML=SAVE.profs.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===SAVE.cur}">${esc(q.name||'선수'+(i+1))}</button>`).join('');
   $('nameIn').value=p.name;
-  const md=Object.values(p.medals||{}),mc=k=>md.filter(x=>x===k).length;$('mPts').textContent=p.pts;$('mWins').textContent='🥇'+mc(1)+' 🥈'+mc(2)+' 🥉'+mc(3)+((p.streak|0)>=2?' 🔥'+p.streak+'연승':'');
+  const md=Object.values(p.medals||{}),mc=k=>md.filter(x=>x===k).length;$('mPts').textContent=p.pts;$('mWins').textContent='🥇'+mc(1)+' 🥈'+mc(2)+' 🥉'+mc(3)+((p.streak|0)>=2?' 🔥'+p.streak+'연승':'');$('mShop').textContent='장비 상점 · 🏅'+ACH.filter(a=>(p.ach||{})[a.id]).length+'/'+ACH.length;
   $('leagues').innerHTML=LEAGUES.map((L,i)=>`<button data-i="${i}" aria-pressed="${i===menuLg}"><b>${(p.troph||{})[L.id]?'🏆':''}${L.name}</b><span class="stars">${starStr(L.stars)}</span></button>`).join('');
   const L=LEAGUES[menuLg];$('lgdesc').textContent=L.desc+' · 포인트 ×'+L.mult;
   $('dists').innerHTML=EVENTS.map((E,i)=>{const pb=p.pb[L.id+'-'+E.m];const ty=TYPICAL[L.id][i];
@@ -1252,6 +1298,7 @@ $('stabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function renderShop(){const p=prof();
   $('sPts').textContent=p.pts;$('sWho').textContent=p.name;
   $('stabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===shopTab));
+  if(shopTab==='ach'){$('sBody').innerHTML=renderAch();return;}
   if(shopTab==='look'){
     const sw=(arr,kind)=>arr.map(o=>{const own=(kind==='suit'?p.suits:p.helms).includes(o.id),sel=(kind==='suit'?p.suit:p.helm)===o.id;
       return `<button class="swatch" data-k="${kind}" data-id="${o.id}" aria-pressed="${sel}"><canvas width="112" height="112" data-c="${o.c}" data-k="${kind}"></canvas><span>${o.name}</span><span class="pr">${own?(sel?'사용 중':'선택'):o.p+'P'}</span></button>`;}).join('');
@@ -1391,7 +1438,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
 layoutReady=true;layout();toMenu();requestAnimationFrame(frame);
 
 /* ---------- 테스트 훅 ---------- */
-window.__ice={get state(){return state},get me(){return me},get sk(){return sk},get raceT(){return raceT},get D(){return D},get starN(){return starN},get bonus(){return lastBonus},
+window.__ice={get state(){return state},get me(){return me},get sk(){return sk},get raceT(){return raceT},get D(){return D},get starN(){return starN},get combo(){return combo},get comboMax(){return comboMax},setCombo(n){combo=n;if(n>comboMax)comboMax=n;},get bonus(){return lastBonus},
   start(l,e){startRace(l,e);},get cut(){return cutActive},cutTick(dt){return cutUpdate(dt);},draw(){render();},kick(){kickReq=true;},auto(on){autoPilot=!!on;},speed(n){speedMul=n;},
   sim(sec){for(let i=0;i<sec/STEP;i++){step(STEP);if(state==='done')break;}},
   gunNow(){if(state==='set'){gunAt=setT+STEP;}},drill(i){startDrill(i);},get drillState(){return drill},lineD,
