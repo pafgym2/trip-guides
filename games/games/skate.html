@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
 <style>
 /* v27 (2026-12-16): 게임 제목 위에 고른 선수 이름 표시(「다윤이의 ICE DASH」), 받침에 따라 이의/의 */
+/* v27 (2026-12-16): 종목 버튼·결과 비교에 보통(우승) 기록 대신 입상권(3위) 기록 표시 */
 /* v26 (2026-12-16): 콤보(좋은 라인·추월을 넘어지지 않고 이으면 배수 표시+끝날 때 보너스), 업적 도감 19개(하나에 30P, 한 번만) */
 /* Layout: the whole 111.12m short-track rink fits the screen (portrait = rink stands up); HUD chips in the corners, standings sit in the infield; menus are one centred sheet */
 :root{
@@ -401,6 +402,8 @@ const LEAGUES=[
 const EVENTS=[{m:222,laps:2,f:1},{m:333,laps:3,f:1.1},{m:500,laps:4.5,f:1.2},{m:1000,laps:9,f:1.5},{m:1500,laps:13.5,f:1.8},{m:2000,laps:18,f:2}];
 /* 게임 AI가 실제로 낸 리그별 보통 우승 기록(초) — 보정 시뮬레이션 결과 */
 const TYPICAL={"sprout":[42,66.5,116,210.4,321.9,432.9],"elem":[28.8,41.6,66.2,141.7,218.5,290.1],"mid":[24.2,34.1,51,110.9,173,236.2],"high":[21.4,30.5,43.5,93.4,148.9,198.6],"nat":[19.3,27.6,40.2,84.4,133,180.4]};
+/* 입상권(3위) 기록: AI 4명 자동 경기 5판의 3위 기록 중앙값. 새싹반 1000m 이상은 실격이 많아 2위 기록에서 추정 */
+const PODIUM={"sprout":[43.3,75.5,121.5,229.4,344.5,463.1],"elem":[30.0,44.6,78.3,144.4,229.8,302.2],"mid":[24.8,35.7,58.2,118.0,183.8,243.9],"high":[21.8,31.3,48.8,100.2,154.0,209.8],"nat":[20.3,29.1,42.6,90.4,140.6,189.1]};
 const WR={500:'세계기록(남) 39.505초',1000:'세계기록(남) 1:20.875',1500:'세계기록(남) 2:07.943'};
 const PTS=[100,60,40,25,15,10];
 
@@ -1227,7 +1230,8 @@ function showResults(order,place,earned,isPB,old){
   $('rLaps').innerHTML=lt.map((x,i)=>`<span class="${i>0&&x===full?'b':''}">${i===0?(E.laps%1?'출발 반 바퀴':'첫 바퀴'):i+1+'바퀴'} ${x.toFixed(2)}</span>`).join('');
   // 비교
   const ty=TYPICAL[L.id][evIdx];
-  let c='';if(ty)c+=`이 리그 보통 우승 기록 <b>${fmtS(ty)}</b> · `;
+  const pd=PODIUM[L.id][evIdx];
+  let c='';if(pd)c+=`이 리그 입상권(3위) 기록 <b>${fmtS(pd)}</b> · `;else if(ty)c+=`이 리그 보통 우승 기록 <b>${fmtS(ty)}</b> · `;
   if(WR[E.m])c+=`실제 ${WR[E.m]} · `;
   c+=`평균 <b>${(E.m/Math.max(me.time,1)*3.6).toFixed(1)}km/h</b> · 최고 <b>${(me.st.maxv*3.6).toFixed(1)}km/h</b> · 스타트 반응 <b>${me.st.react<90?me.st.react.toFixed(2)+'초':'-'}</b>`;
   $('rCmp').innerHTML=c;
@@ -1271,7 +1275,7 @@ function renderMenu(){
   $('leagues').innerHTML=LEAGUES.map((L,i)=>`<button data-i="${i}" aria-pressed="${i===menuLg}"><b>${(p.troph||{})[L.id]?'🏆':''}${L.name}</b><span class="stars">${starStr(L.stars)}</span></button>`).join('');
   const L=LEAGUES[menuLg];$('lgdesc').textContent=L.desc+' · 포인트 ×'+L.mult;
   $('dists').innerHTML=EVENTS.map((E,i)=>{const pb=p.pb[L.id+'-'+E.m];const ty=TYPICAL[L.id][i];
-    return `<button class="dist" data-i="${i}"><span class="m">${E.m}<small>m</small>${MEDAL[(p.medals||{})[L.id+'-'+E.m]|0]?'<i style="font-style:normal;font-size:.55em;margin-left:2px">'+MEDAL[(p.medals||{})[L.id+'-'+E.m]]+'</i>':''}</span><span class="meta">${E.laps}바퀴 · 5명<br>${pb?'내 기록 <b>'+fmtS(pb)+'</b>':'기록 없음'}${ty?'<br>보통 '+fmtS(ty):''}</span></button>`;}).join('');
+    const pd=PODIUM[L.id][i];return `<button class="dist" data-i="${i}"><span class="m">${E.m}<small>m</small>${MEDAL[(p.medals||{})[L.id+'-'+E.m]|0]?'<i style="font-style:normal;font-size:.55em;margin-left:2px">'+MEDAL[(p.medals||{})[L.id+'-'+E.m]]+'</i>':''}</span><span class="meta">${E.laps}바퀴 · 5명<br>${pb?'내 기록 <b>'+fmtS(pb)+'</b>':'기록 없음'}${pd?'<br>입상권 '+fmtS(pd):ty?'<br>보통 '+fmtS(ty):''}</span></button>`;}).join('');
   $('mSound').textContent=SAVE.sound?'🔊':'🔇';
   {const ds=dailyState(p);$('mDaily').innerHTML='🎯 오늘의 도전(하나에 50P) '+dailyList(p).map(c=>{const d=ds.done.indexOf(c.id)>=0;return (d?'✅':'◻️')+c.t+(d?'':' '+Math.min(dailyProg(p,c),c.n)+'/'+c.n);}).join(' · ');}
 }
