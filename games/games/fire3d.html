@@ -15,6 +15,7 @@
 <script src="./three.min.js"></script>
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./voice.js"></script>
 <script src="./safe3d.js"></script>
 <script>
 (()=>{
@@ -29,6 +30,30 @@ const puffTex2=canvasTex(128,128,(c,w,h)=>{const g=c.createRadialGradient(w/2,h/
 function puff(par,x,y,z,s,op,t){const m=new THREE.SpriteMaterial({map:t||puffTex,transparent:true,depthWrite:false,opacity:op});const sp=new THREE.Sprite(m);sp.position.set(x,y,z);sp.scale.set(s,s,1);sp.userData={x,y,z,s,op,ph:Math.random()*6};par.add(sp);return sp;}
 /* 만화풍 작은 불꽃 */
 const flameTex=canvasTex(128,160,(c)=>{const f=(col,sc)=>{c.save();c.translate(64,150);c.scale(sc,sc);c.fillStyle=col;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-55,-5,-50,-70,-10,-120);c.bezierCurveTo(-12,-80,10,-75,8,-110);c.bezierCurveTo(45,-70,55,-10,0,0);c.fill();c.restore();};f('#ff7a2f',1);f('#ffc93c',.62);f('#fff3b0',.3);});
+/* 실감 나는 불(빛을 더하는 겹친 불꽃 + 불씨) */
+const fireTex=canvasTex(128,192,(c)=>{const g=c.createRadialGradient(64,150,4,64,118,74);g.addColorStop(0,'rgba(255,244,160,1)');g.addColorStop(.25,'rgba(255,196,40,1)');g.addColorStop(.5,'rgba(255,110,20,.95)');g.addColorStop(.78,'rgba(220,40,10,.7)');g.addColorStop(1,'rgba(170,20,0,0)');
+  c.fillStyle=g;c.beginPath();c.moveTo(64,4);c.bezierCurveTo(96,52,126,108,112,150);c.bezierCurveTo(100,188,28,188,16,150);c.bezierCurveTo(2,108,32,52,64,4);c.fill();});
+const emberTex=canvasTex(32,32,(c)=>{const g=c.createRadialGradient(16,16,1,16,16,15);g.addColorStop(0,'rgba(255,245,190,1)');g.addColorStop(.4,'rgba(255,150,40,.9)');g.addColorStop(1,'rgba(255,60,0,0)');c.fillStyle=g;c.fillRect(0,0,32,32);});
+const fires=[],embers=[],fireLights=[];
+function fireSpot(par,zone,x,y,z,size,t0){const g=new THREE.Group();g.position.set(x,y,z);par.add(g);const sp=[];const n=size>1.1?7:5;
+  for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:fireTex,transparent:true,depthWrite:false}));s.userData={ox:rnd(-.32,.32)*size,oz:rnd(-.15,.15)*size,k:rnd(.55,1.1),ph:rnd(0,6)};g.add(s);sp.push(s);}
+  size*=1.35;const f={g,sp,size,t0,lv:0,zone,x,y,z};g.visible=false;fires.push(f);return f;}
+function makeEmbers(par,zone,n){for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emberTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.set(.1,.1,1);s.visible=false;par.add(s);embers.push({s,zone,life:rnd(0,1),vx:0,vy:0});}}
+function fireLight(par,zone,x,y,z,base,dist){const l=new THREE.PointLight(lin('#ff7426'),0,dist||9,1.6);l.position.set(x,y,z);par.add(l);fireLights.push({l,zone,base});return l;}
+function updFire(dt,T,zone,fT){let tot=0,n=0;
+  fires.forEach(f=>{if(f.zone!==zone)return;const on=fT>=f.t0;f.lv+=((on?1:0)-f.lv)*Math.min(1,dt*(on?.8:3));f.g.visible=f.lv>.02;n++;tot+=f.lv;if(!f.g.visible)return;
+    f.sp.forEach(s=>{const u=s.userData,fl=1+.2*Math.sin(T*11+u.ph)+.12*Math.sin(T*29+u.ph*2);const h=f.size*u.k*f.lv*fl;s.scale.set(h*.6,h,1);s.position.set(u.ox+Math.sin(T*3.3+u.ph)*.06*f.size,h*.42,u.oz);});});
+  const lvl=n?tot/n:0;
+  fireLights.forEach(o=>{if(o.zone===zone)o.l.intensity=o.base*lvl*(.75+.25*Math.sin(T*13)+.12*Math.sin(T*31));});
+  const act=fires.filter(f=>f.zone===zone&&f.lv>.35);
+  embers.forEach(e=>{if(e.zone!==zone)return;e.life-=dt;if(e.life<=0){if(!act.length){e.s.visible=false;return;}const f=act[Math.floor(Math.random()*act.length)];
+      e.s.position.set(f.x+rnd(-.4,.4)*f.size,f.y+rnd(.3,.9)*f.size,f.z+rnd(-.15,.15));e.vx=rnd(-.35,.35);e.vy=rnd(.9,2);e.life=rnd(.7,1.5);e.s.visible=true;}
+    else{e.s.position.x+=e.vx*dt;e.s.position.y+=e.vy*dt;e.s.material.opacity=Math.min(1,e.life*1.4);}});
+  if(act.length&&Math.random()<dt*14)S3.tone(rnd(260,1500),.03,'square',.022+.02*lvl);
+  return lvl;}
+function alarmLoud(v){for(let i=0;i<3;i++){S3.tone(1250,.14,'square',v,i*.3);S3.tone(950,.14,'square',v,i*.3+.15);}}
+function siren(){S3.tone(720,.55,'triangle',.07);S3.tone(960,.55,'triangle',.07,.6);}
+let fT=0,stoveFire=null;
 function flame(par,x,y,z,s){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,transparent:true,depthWrite:false}));sp.position.set(x,y,z);sp.scale.set(s*.8,s,1);sp.userData={s,y,ph:Math.random()*6};par.add(sp);flames.push(sp);return sp;}
 
 const GAME={id:'fire',title:'불 대피 훈련',icon:'🔥',badge:'🧯',bn:'불 지킴이',who:'👩‍🚒',
@@ -39,7 +64,7 @@ const GAME={id:'fire',title:'불 대피 훈련',icon:'🔥',badge:'🧯',bn:'불
   bounds:{A:[-2.95,2.95,-2.55,2.6],B:[-2.3,.95,-6.4,5.6],C:[-6,6,-3.6,4]},
   camOff:{A:[0,9.8,6.2],B:[0,5.2,4.6],C:[0,8.6,8.4]},
   camera(S){if(S.zone!=='C')return null;const P=S.P;if(['call','roll','rolling','done'].includes(S.phase))return{pos:[P.x-1.9,3.2,P.z+2.4],look:[P.x-.45,.3,P.z-.1]};return{pos:[P.x*.25,11.5,8.6+P.z*.35],look:[P.x*.25,0,P.z*.45-.6]};},
-  camClamp(p,l,S){if(S.zone==='A'){p.x=clamp(p.x*.6,-1.2,1.2);p.z=clamp(p.z,4.8,7.2);l.x=clamp(l.x*.6,-1.2,1.2);l.z=clamp(l.z,-1.8,1.2);}
+  camClamp(p,l,S){if(S.zone==='A'){p.x=clamp(p.x*.6-.6,-1.7,.9);p.z=clamp(p.z,4.8,7.2);l.x=clamp(l.x*.6-.6,-1.7,.9);l.z=clamp(l.z,-1.8,1.2);}
     if(S.zone==='B'){p.x=S.P.x*.3;l.x=S.P.x*.3;l.z=S.P.z-1.8;}if(S.zone==='C'){l.z=S.P.z-.6;}},
   build(S){
     /* ===== A: 우리 집 거실 ===== */
@@ -60,10 +85,12 @@ const GAME={id:'fire',title:'불 대피 훈련',icon:'🔥',badge:'🧯',bn:'불
     add(rbox(2.0,.9,.75,.04),mat('#f2f2ee'),-2.35,.45,-2.62,A);add(box(2.04,.05,.8),mat('#8d8f99',{roughness:.4}),-2.35,.92,-2.62,A);
     add(box(.7,.04,.5),mat('#2a2c33',{roughness:.3}),-2.7,.96,-2.62,A);for(const dx of[-.15,.15])add(cyl(.09,.09,.02,16),mat('#555'),-2.7+dx,.99,-2.62,A);
     add(rbox(.5,.08,.5,.03),mat('#c9d2da',{metalness:.5}),-2.55,1.04,-2.62,A);
-    flame(A,-2.65,1.32,-2.6,.42);flame(A,-2.45,1.26,-2.55,.3);
+    stoveFire=fireSpot(A,'A',-2.65,.98,-2.6,1.05,0);fireSpot(A,'A',-2.15,.95,-2.6,.95,2.5);fireSpot(A,'A',-2.55,1.5,-2.92,1.6,5);fireSpot(A,'A',-3.1,.95,-2.5,1.05,8);fireSpot(A,'A',-1.6,.95,-2.6,1.0,11);fireSpot(A,'A',-3.38,1.0,-1.1,1.4,14);
+    add(rbox(.06,1.6,.9,.02),mat('#e88a8a',{roughness:.95}),-3.36,1.4,-1.1,A);
+    makeEmbers(A,'A',30);fireLight(A,'A',-2.4,1.7,-1.9,3.4,10);
     S.solid('A',-2.35,-2.62,1.0,.4);
     ITEMS.stove={x:-2.35,z:-1.8};
-    for(let i=0;i<7;i++)homeSmoke.push(puff(A,-2.5+rnd(-.6,1.2),1.8+rnd(0,.6),-2.4+rnd(0,1.4),rnd(.9,1.5),.0));
+    for(let i=0;i<20;i++){const p=puff(A,rnd(-3,3),rnd(1.9,2.5),rnd(-2.9,2.2),rnd(1.1,1.7),0,puffTex2);p.userData.d=Math.hypot(p.userData.x+2.4,p.userData.z+2.4);homeSmoke.push(p);}
     /* 옷장(오른쪽 뒤) */
     add(rbox(1.3,2.0,.6,.05),mat('#b07a4e'),2.7,1.0,-2.7,A);add(box(.02,1.8,.02),mat('#6e4527'),2.7,1.0,-2.39,A);for(const dx of[-.12,.12])add(sph(.035,10,8),mat('#e7c06a'),2.7+dx,1.0,-2.38,A);
     S.solid('A',2.7,-2.7,.65,.3);ITEMS.closet={x:2.7,z:-2.05};
@@ -104,7 +131,10 @@ const GAME={id:'fire',title:'불 대피 훈련',icon:'🔥',badge:'🧯',bn:'불
     add(box(1.6,2.3,.1),mat('#2fbf71'),0,1.15,-6.98,B);add(box(1.3,2.0,.04),mat('#e8fff0'),0,1.0,-6.92,B);
     add(new THREE.PlaneGeometry(1.6,.5),new THREE.MeshBasicMaterial({map:signTex('🏃 비상구 계단','#2fbf71','#ffffff',256,80,40)}),0,2.4,-6.9,B,{cast:false});
     for(let i=0;i<4;i++)add(box(1.5,.14,.3),mat('#c9c3b8'),0,.07+i*.14,-6.75+i*.0,B,{s:[1,1,1]}).position.z=-6.0-i*.25;
-    for(let i=0;i<30;i++)hallSmoke.push(puff(B,rnd(-1.3,1.3),rnd(1.9,2.5),rnd(-7,6),rnd(1.1,1.7),.36,puffTex2));
+    for(let i=0;i<38;i++)hallSmoke.push(puff(B,rnd(-1.3,1.3),rnd(1.7,2.5),rnd(-7,6),rnd(1.2,1.8),.47,puffTex2));
+    for(let i=0;i<6;i++)hallSmoke.push(puff(B,-1.0+rnd(0,.4),rnd(1.2,2.4),4.4+rnd(-.4,.4),rnd(1.0,1.5),.6,puffTex2));
+    fireSpot(B,'B',-1.05,1.75,4.4,1.1,0);fireSpot(B,'B',-1.05,1.9,4.05,.9,.8);makeEmbers(B,'B',14);fireLight(B,'B',-.6,1.6,4.2,2.6,7);
+    GAME.strobes=[];for(const z of[2.2,-1.8,-5.2]){const l=new THREE.PointLight(lin('#ff2a1a'),0,6,1.5);l.position.set(.6,2.3,z);B.add(l);const m=add(rbox(.2,.12,.12,.04),new THREE.MeshBasicMaterial({color:0x661010}),1.15,2.3,z,B,{cast:false});GAME.strobes.push({l,m});}
     /* ===== C: 아파트 밖 ===== */
     const C=S.addZone('C');
     const gT=canvasTex(256,256,(c,w,h)=>{c.fillStyle='#8fcf7a';c.fillRect(0,0,w,h);for(let i=0;i<500;i++){c.fillStyle=Math.random()<.5?'#82c46c':'#9bd887';c.fillRect(Math.random()*w,Math.random()*h,3,6);}},[6,6]);
@@ -114,9 +144,12 @@ const GAME={id:'fire',title:'불 대피 훈련',icon:'🔥',badge:'🧯',bn:'불
     const winT=canvasTex(128,128,(c,w,h)=>{c.fillStyle='#8fb8d8';c.fillRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(10,10,40,108);c.strokeStyle='#fff';c.lineWidth=8;c.strokeRect(0,0,w,h);c.beginPath();c.moveTo(64,0);c.lineTo(64,h);c.stroke();});
     for(let r=0;r<3;r++)for(let k=0;k<5;k++){if(r===0&&(k===2||k===3))continue;add(new THREE.PlaneGeometry(1.4,1.2),texMat(winT),-5.6+k*2.8,2.6+r*2.4,-5.08,C,{cast:false});}
     add(new THREE.PlaneGeometry(1.4,1.2),mat('#4b4f5c'),2.8,2.6,-5.07,C,{cast:false});
-    for(let i=0;i<8;i++)yardSmoke.push(puff(C,2.8+rnd(-.3,.3),3.2+i*.5,-4.9,1.0+i*.16,.5));
+    for(let i=0;i<16;i++){const p=puff(C,2.8+rnd(-.4,.4),3.0,-4.7,1.2,.7,puffTex2);p.userData.ph=i/16;yardSmoke.push(p);}
+    add(new THREE.PlaneGeometry(1.4,1.2),mat('#3a3d48'),2.8,5.0,-5.06,C,{cast:false});
+    fireSpot(C,'C',2.8,2.05,-4.9,1.7,0);fireSpot(C,'C',2.35,2.2,-4.9,1.2,.3);fireSpot(C,'C',3.25,2.2,-4.9,1.2,.6);fireSpot(C,'C',2.8,3.25,-4.95,1.5,1.2);fireSpot(C,'C',2.8,4.55,-4.9,1.5,2);
+    makeEmbers(C,'C',24);fireLight(C,'C',2.8,2.6,-3.6,4,13);
     add(box(2.0,2.4,.1),mat('#6f5a46'),0,1.2,-5.05,C);add(new THREE.PlaneGeometry(1.6,.36),new THREE.MeshBasicMaterial({map:signTex('101동','#ffffff','#22263f',256,60,40)}),0,2.75,-5.04,C,{cast:false});
-    teddyOut=new THREE.Group();teddyOut.position.set(2.6,2.25,-5.0);C.add(teddyOut);const tm2=mat('#c98a52');add(sph(.25,14,10),tm2,0,0,0,teddyOut);add(sph(.19,14,10),tm2,0,.35,0,teddyOut);for(const s of[-1,1])add(sph(.07,8,6),tm2,s*.15,.5,0,teddyOut);
+    teddyOut=new THREE.Group();teddyOut.position.set(-2.8,2.25,-4.98);C.add(teddyOut);const tm2=mat('#c98a52');add(sph(.25,14,10),tm2,0,0,0,teddyOut);add(sph(.19,14,10),tm2,0,.35,0,teddyOut);for(const s of[-1,1])add(sph(.07,8,6),tm2,s*.15,.5,0,teddyOut);
     /* 소방차 */
     const tr=new THREE.Group();tr.position.set(-3.0,0,1.6);tr.rotation.y=.25;C.add(tr);
     add(rbox(3.4,1.3,1.5,.12),mat('#e8352b',{roughness:.45}),0,1.0,0,tr);add(rbox(1.1,1.0,1.46,.12),mat('#e8352b',{roughness:.45}),1.95,.9,0,tr);
@@ -130,30 +163,33 @@ const GAME={id:'fire',title:'불 대피 훈련',icon:'🔥',badge:'🧯',bn:'불
     S.solid('C',1.7,2.2,.3,.3);S.solid('C',2.5,2.6,.3,.3);
     for(const [x,z] of[[-5.5,-2.5],[5.6,-2.6],[5.8,1.2]]){add(cyl(.12,.16,1.2,10),mat('#8a5a35'),x,.6,z,C);add(sph(.8,16,12),mat('#4fae5e'),x,1.6,z,C);}
     /* 옷 스티커 불꽃 */
-    stickerFlame=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,transparent:true,depthTest:false}));stickerFlame.scale.set(.2,.25,1);stickerFlame.position.set(0,-.18,.08);stickerFlame.renderOrder=8;S.kid.arms[0].add(stickerFlame);stickerFlame.visible=false;
+    stickerFlame=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,transparent:true,depthTest:false}));stickerFlame.scale.set(.3,.38,1);stickerFlame.position.set(0,-.18,.08);stickerFlame.renderOrder=8;S.kid.arms[0].add(stickerFlame);stickerFlame.visible=false;
   },
   preview(S){S.setZone('A',{bg:'#f3e3c8'});S.P.set(.2,0,.6);S.kid.root.rotation.y=0;},
   start(S){const P=S.P;S.setZone('A',{bg:'#f3e3c8'});P.set(.2,0,.6);S.kid.root.rotation.y=PI*.15;S.kid.crouch=0;S.kid.lie=0;S.kid.towel.visible=false;S.kid.sit=1;
     ITEMS.sink.obj.visible=true;knob.material.emissive=lin('#000000');knob.material.color=lin('#e7c06a');stickerFlame.visible=false;low=false;cough=0;seqI=0;rollT=-1;near=null;S.speedMul=1;
-    homeSmoke.forEach(p=>p.material.opacity=0);S.canMove=false;S.sayWho('👩‍🚒');S.setPhase('play');S.say('집에서 블록 놀이를 하고 있어요. 🧱');S.$('hint').hidden=true;},
+    homeSmoke.forEach(p=>p.material.opacity=0);fT=0;fires.forEach(f=>{f.lv=0;f.g.visible=false;});S.canMove=false;S.sayWho('👩‍🚒');S.setPhase('play');S.say('집에서 블록 놀이를 하고 있어요. 🧱');S.$('hint').hidden=true;},
   update(dt,S){const P=S.P,ph=S.phase,T=S.T,kid=S.kid;
-    flames.forEach(f=>{const k=1+.12*Math.sin(T*9+f.userData.ph)+.06*Math.sin(T*23+f.userData.ph);f.scale.set(f.userData.s*.8*(2-k),f.userData.s*k,1);});
+    fT+=dt;const lvl=updFire(dt,T,S.zone,S.zone==='A'&&ph==='play'?-1:fT);
     const smk=(arr,amt,drift)=>arr.forEach(p=>{const u=p.userData;p.position.x=u.x+Math.sin(T*.4+u.ph)*drift;p.position.y=u.y+Math.sin(T*.6+u.ph)*.08;if(amt!==null)p.material.opacity+=(u.op===0?amt:u.op*amt-p.material.opacity)*Math.min(1,dt);});
-    if(S.zone==='A'){smk(homeSmoke,null,.3);homeSmoke.forEach(p=>{p.material.opacity=Math.min(.5,p.material.opacity+(ph==='play'?0:dt*.05));});lightRed.visible=ph!=='play'&&Math.sin(T*10)>0;
-      if(ph!=='play'&&ph!=='go'){alarmT-=dt;if(alarmT<=0){alarmT=2.6;S.S.alarm();}}}
-    if(S.zone==='B')smk(hallSmoke,null,.5);
-    if(S.zone==='C'){yardSmoke.forEach(p=>{const u=p.userData;p.position.y=u.y+((T*.3+u.ph)%1)*.6;p.position.x=u.x+Math.sin(T*.5+u.ph)*.2;});GAME.siren.material.emissive=lin(Math.sin(T*8)>0?'#3b8cff':'#ff3b30');}
+    if(S.zone==='A'){const sp=clamp(fT/16,0,1);homeSmoke.forEach(p=>{const u=p.userData;p.position.x=-2.4+(u.x+2.4)*Math.min(1,sp*1.3)+Math.sin(T*.4+u.ph)*.25;p.position.z=-2.4+(u.z+2.4)*Math.min(1,sp*1.3);p.position.y=u.y-sp*.35+Math.sin(T*.6+u.ph)*.08;
+        const want=ph==='play'?0:Math.min(.42,fT*.04)*(u.d<sp*6.5+1?1:0);p.material.opacity+=(want-p.material.opacity)*Math.min(1,dt*1.5);});
+      lightRed.visible=ph!=='play'&&Math.sin(T*10)>0;S.hemi.color.copy(lin('#fff7ea')).lerp(lin('#ff9a66'),lvl*.7);
+      if(ph!=='play'&&ph!=='go'){alarmT-=dt;if(alarmT<=0){alarmT=1.4;alarmLoud(.085);}}}
+    if(S.zone==='B'){smk(hallSmoke,null,.5);GAME.strobes.forEach((o,i)=>{const on=Math.sin(T*9+i*2)>.2;o.l.intensity=on?1.8:0;o.m.material.color.setHex(on?0xff3020:0x661010);});alarmT-=dt;if(alarmT<=0){alarmT=2.2;alarmLoud(.05);}}
+    if(S.zone==='C'){yardSmoke.forEach(p=>{const u=p.userData,k=(T*.12+u.ph)%1;p.position.y=3.0+k*6.5;p.position.x=u.x+Math.sin(T*.5+u.ph*6)*.4-k*2.2;p.position.z=-4.7+k*1.6;p.scale.setScalar(1.3+k*3.2);p.material.opacity=.8*(1-k*.75);});
+      if(!['roll','rolling','done'].includes(ph)){alarmT-=dt;if(alarmT<=0){alarmT=1.3;siren();}}GAME.siren.material.emissive=lin(Math.sin(T*8)>0?'#3b8cff':'#ff3b30');}
     [ff,mom].forEach(k=>k&&k.root.parent.visible&&k.pose(dt,0));
 
     /* --- 집 --- */
-    if(ph==='play'){kid.pose(dt,0);if(S.tPhase>2.2){S.setPhase('shout');kid.sit=0;S.canMove=true;S.$('hint').hidden=false;S.S.alarm();alarmT=2.6;S.toast('삐삐삐!',true);
+    if(ph==='play'){kid.pose(dt,0);if(S.tPhase>2.2){S.setPhase('shout');fT=0;S.vig(.55);kid.sit=0;S.canMove=true;S.$('hint').hidden=false;alarmLoud(.09);alarmT=1.4;S.toast('삐삐삐!',true);
         S.say('삐삐삐! 화재경보기가 울려요! 탄 냄새가 나요! 제일 먼저 크게 알려요!',true);
         S.actBtn('📢 "불이야!" 외치기',{glow:S.prac(),onPress(){S.actBtn(null);S.stopTimer();S.S.good();S.toast('불이야~!');S.setPhase('towel');S.say('잘했어요! 연기를 마시면 안 돼요. 코와 입을 막을 것을 찾아요!');
           if(S.prac())S.card('good','잘했어요! 👍','크게 외쳐서 집에 있는 사람 모두에게 알려요. 숨지 말고 밖으로 나가야 해요.','다음');S.startTimer(16,()=>S.wrong('젖은 수건은 욕실 세면대에 있어요. 코와 입을 막고 나가요!'));}});
         S.startTimer(8,()=>S.wrong('불이 나면 제일 먼저 "불이야!" 크게 외쳐서 알려요.'));}}
     if(['shout','towel','door'].includes(ph)){
       if(Math.hypot(P.x-ITEMS.closet.x,P.z-ITEMS.closet.z)<.85)GAME.zoneDanger(dt,S,'옷장에 숨으면 안 돼요!','숨으면 연기가 들어오고 소방관이 찾기 어려워요. 숨지 말고 밖으로 나가요!',()=>{P.set(2.0,0,-1.0);});
-      else if(Math.hypot(P.x-ITEMS.stove.x,P.z-ITEMS.stove.z)<.95)GAME.zoneDanger(dt,S,'불 가까이 가면 안 돼요!','불은 어른과 소방관이 꺼요. 어린이는 먼저 대피해요!',()=>{P.set(-1.2,0,-.6);});
+      else if(Math.hypot(P.x-ITEMS.stove.x,P.z-ITEMS.stove.z)<1.15)GAME.zoneDanger(dt,S,'불 가까이 가면 안 돼요!','불은 어른과 소방관이 꺼요. 어린이는 먼저 대피해요!',()=>{P.set(-1.2,0,-.6);});
       else GAME.clearDanger(S);}
     if(ph==='towel'){if(S.prac())S.arrowAt(ITEMS.sink.x+.55,1.9,ITEMS.sink.z);
       let n=null;for(const k of['sink','teddy','game']){const it=ITEMS[k];if(Math.hypot(P.x-it.x,P.z-it.z)<.8)n=k;}
@@ -170,7 +206,7 @@ const GAME={id:'fire',title:'불 대피 훈련',icon:'🔥',badge:'🧯',bn:'불
               {t:'🚪 그래도 열고 나가요',cb(){S.wrong('손잡이가 뜨거우면 문 바로 뒤에 불이 있어요. 절대 열지 않아요.');}}]),700);}},
           {t:'🚪 바로 활짝 열어요',cb(){S.wrong('문 너머에 불이 있으면 불길이 확 들어와요. 먼저 손등으로 손잡이를 확인해요!');}}]);}}
     if(ph==='back'){S.arrowAt(-2.8,2.0,1.3);S.danger=0;if(P.x<-2.7&&Math.abs(P.z-1.3)<.7){S.setPhase('go');S.canMove=false;S.arrowAt(null);
-        S.fadeTo(()=>{S.setZone('B',{bg:'#d6d2cb',hemi:.7});P.set(-.6,0,4.4);kid.root.rotation.y=PI;S.setPhase('crawl');S.canMove=true;cough=0;low=false;kid.crouch=0;
+        S.fadeTo(()=>{S.setZone('B',{bg:'#b9b2a8',hemi:.55});fT=0;S.vig(.6);P.set(-.6,0,4.4);kid.root.rotation.y=PI;S.setPhase('crawl');S.canMove=true;cough=0;low=false;kid.crouch=0;
           S.say('복도에 연기가 있어요! 연기는 위로 올라가요. 낮은 자세로 비상구 계단까지 가요!',true);
           S.actBtn('🐢 낮은 자세',{glow:S.prac(),toggle(){low=!low;S.$('act').textContent=low?'🧍 일어서기':'🐢 낮은 자세';S.$('act').classList.toggle('glow',S.prac()&&!low);S.S.tick();}});
           S.startTimer(24,()=>S.wrong('연기 속에서 오래 있으면 위험해요. 낮은 자세로 복도 끝 비상구 계단까지 가요!'));});}}
@@ -182,13 +218,13 @@ const GAME={id:'fire',title:'불 대피 훈련',icon:'🔥',badge:'🧯',bn:'불
       if(P.x<-1.35)GAME.zoneDanger(dt*2,S,'엘리베이터는 타지 않아요!','불이 나면 전기가 끊겨 엘리베이터가 멈추고, 연기가 엘리베이터 길로 올라와요. 계단으로 가요!',()=>{P.x=-.3;});
       else GAME.clearDanger(S);
       if(P.z<-5.5){S.setPhase('go');S.canMove=false;S.arrowAt(null);S.actBtn(null);S.meter(null);S.stopTimer();S.speedMul=1;
-        S.fadeTo(()=>{S.setZone('C',{bg:'#bfe3ff',hemi:.95,sun:1.1,fog:['#d6ecff',22,48]});P.set(0,0,-3.0);kid.root.rotation.y=0;kid.crouch=0;kid.towel.visible=false;S.setPhase('yard');S.canMove=true;
+        S.fadeTo(()=>{S.setZone('C',{bg:'#bfe3ff',hemi:.95,sun:1.1,fog:['#d6ecff',22,48]});fT=0;S.vig(.3);P.set(0,0,-3.0);kid.root.rotation.y=0;kid.crouch=0;kid.towel.visible=false;S.setPhase('yard');S.canMove=true;
           S.S.good();S.toast('밖으로 나왔어요!');S.say('앗, 창문에 곰인형이 보여요! 🧸 …그래도 소방관과 엄마한테 가요!');S.startTimer(14,()=>S.wrong('밖에 나오면 어른(소방관·엄마)한테 가요.'));});}}
     /* --- 밖 --- */
     if(ph==='yard'){if(S.prac())S.arrowAt(1.7,2.6,2.2);
       if(P.z<-3.3&&Math.abs(P.x)<1.4)GAME.zoneDanger(dt*1.5,S,'다시 들어가면 안 돼요!','한 번 나오면 절대 다시 들어가지 않아요. 인형보다 내가 훨씬 소중해요!',()=>{P.set(0,0,-2.0);});else GAME.clearDanger(S);
       if(Math.hypot(P.x-1.7,P.z-2.2)<.95){S.setPhase('call');S.canMove=false;S.arrowAt(null);S.stopTimer();kid.root.rotation.y=Math.atan2(1.7-P.x,2.2-P.z);S.sayWho('👨‍🚒');S.say('소방관: "괜찮니? 잘 나왔어요! 이제 무엇을 할까요?"');
-        S.choices([{t:'📞 어른과 함께 119에 신고하고 기다려요',glow:1,cb(){S.choices(null);S.S.good();S.toast('최고예요!');setTimeout(()=>GAME.toRoll(S),600);}},
+        S.choices([{t:'📞 어른과 함께 119에 신고하고 기다려요',glow:1,cb(){S.choices(null);S.vig(0);S.S.good();S.toast('최고예요!');setTimeout(()=>GAME.toRoll(S),600);}},
           {t:'🧸 두고 온 인형을 가지러 다시 들어가요',cb(){S.wrong('한 번 나오면 절대 다시 들어가지 않아요. 물건보다 내가 훨씬 소중해요!');}}]);}}
     if(ph==='roll'||ph==='rolling'){if(rollT>=0){rollT+=dt;kid.roll=rollT*7;stickerFlame.material.opacity=Math.max(0,1-rollT/1.6);
         if(rollT>1.8){rollT=-1;kid.lie=0;kid.roll=0;stickerFlame.visible=false;S.S.win();S.toast('불이 꺼졌어요!');S.say('소방관: "멈추고, 눕고, 구르기! 완벽해요!"');S.setPhase('done');setTimeout(()=>S.finish(),1500);}}}

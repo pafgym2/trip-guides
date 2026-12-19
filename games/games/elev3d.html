@@ -15,12 +15,13 @@
 <script src="./three.min.js"></script>
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./voice.js"></script>
 <script src="./safe3d.js"></script>
 <script>
 (()=>{
 'use strict';
 const {add,mat,box,cyl,sph,rbox,canvasTex,texMat,signTex,lin,makeKid,PI,clamp}=S3;
-let carG,doors=[],doorMat,carLight,panelBtns=[],bellBtn,ff,stepBox,shaftBox,open=1,openTo=1,carY=0,knocks=0,rescueT=0;
+let emerg,emergLamp,sparks=[],blackout=false,joltT=0,carG,doors=[],doorMat,carLight,panelBtns=[],bellBtn,ff,stepBox,shaftBox,open=1,openTo=1,carY=0,knocks=0,rescueT=0;
 const PANEL={x:1.06,z:.15};
 
 const GAME={id:'elev',title:'엘리베이터 훈련',icon:'🛗',badge:'🛗',bn:'엘리베이터 지킴이',who:'🧑‍🔧',
@@ -55,6 +56,10 @@ const GAME={id:'elev',title:'엘리베이터 훈련',icon:'🛗',badge:'🛗',bn
     carLight=add(box(1.6,.04,1.2),new THREE.MeshStandardMaterial({color:lin('#fffbe6'),emissive:lin('#fff4c8'),emissiveIntensity:1}),0,2.42,0,carG,{cast:false});
     add(box(2.3,.06,2.1),mat('#aab4c0',{metalness:.4}),0,2.45,0,carG,{cast:false}).visible=false;
     const vent=add(box(.5,.03,.5),mat('#6b7482'),.5,2.4,-.5,carG,{cast:false});
+    emerg=new THREE.PointLight(lin('#ff3a1e'),0,5,1.4);emerg.position.set(-.6,2.1,.2);carG.add(emerg);
+    emergLamp=add(rbox(.26,.1,.14,.04),new THREE.MeshBasicMaterial({color:0x552222}),-.6,2.36,.2,carG,{cast:false});
+    const spT=canvasTex(32,32,(c)=>{const g=c.createRadialGradient(16,16,1,16,16,15);g.addColorStop(0,'rgba(255,255,220,1)');g.addColorStop(.35,'rgba(255,200,60,.95)');g.addColorStop(1,'rgba(255,120,0,0)');c.fillStyle=g;c.fillRect(0,0,32,32);});
+    for(let i=0;i<22;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:spT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.set(.08,.08,1);sp.visible=false;carG.add(sp);sparks.push({s:sp,life:0,v:new THREE.Vector3()});}
     /* 버튼판 */
     const pg=new THREE.Group();pg.position.set(PANEL.x,1.25,PANEL.z);carG.add(pg);
     add(rbox(.06,.75,.36,.03),mat('#3e4654',{metalness:.3,roughness:.4}),0,0,0,pg);
@@ -78,10 +83,10 @@ const GAME={id:'elev',title:'엘리베이터 훈련',icon:'🛗',badge:'🛗',bn
   preview(S){S.setZone('A',{bg:'#e9e2d6'});S.P.set(0,0,4.2);S.kid.root.rotation.y=PI;},
   start(S){S.setZone('A',{bg:'#e9e2d6'});const P=S.P;P.set(0,0,4.2);S.kid.root.rotation.y=PI;S.kid.crouch=0;S.kid.towel.visible=false;
     carY=0;carG.position.y=0;shaftBox.visible=false;open=openTo=1;knocks=0;rescueT=0;GAME.doorSolid.off=true;stepBox.visible=false;ff.root.visible=false;
-    doorMat.opacity=1;carLight.material.emissiveIntensity=1;bellBtn.material.emissiveIntensity=.2;S.canMove=true;S.sayWho('🧑‍🔧');
+    doorMat.opacity=1;GAME.lights(S,false);joltT=5;sparks.forEach(p=>{p.life=0;p.s.visible=false;});carLight.material.emissiveIntensity=1;bellBtn.material.emissiveIntensity=.2;S.canMove=true;S.sayWho('🧑‍🔧');
     S.setPhase('walk');S.say('6층 우리 집에 가요! 엘리베이터 안으로 들어가요.');},
   onTap(e,S){if(S.phase!=='panel')return false;const o=S.pick(e,panelBtns);if(!o)return true;
-    if(o.userData.kind==='bell'){S.stopTimer();S.S.bell();S.toast('딩동! 비상벨!');bellBtn.material.emissiveIntensity=1;S.setPhase('bellWait');S.say('비상벨을 눌렀어요… 지지직… 대답이 없어요.');}
+    if(o.userData.kind==='bell'){S.stopTimer();for(let i=0;i<5;i++){S3.tone(1480,.35,'triangle',.12,i*.42);S3.tone(1180,.3,'triangle',.08,i*.42+.18);}S.toast('딩동! 비상벨!');bellBtn.material.emissiveIntensity=1;S.setPhase('bellWait');S.say('비상벨을 눌렀어요… 지지직… 대답이 없어요.');}
     else S.wrong(o.userData.n+'층 버튼을 눌러도 갇힌 걸 알릴 수 없어요. 종 모양 🔔 비상벨을 찾아요!');
     return true;},
   camera(S){const P=S.P,ph=S.phase;
@@ -97,10 +102,13 @@ const GAME={id:'elev',title:'엘리베이터 훈련',icon:'🛗',badge:'🛗',bn
     if(ph==='walk'){S.arrowAt(0,1.9,.2);if(inside&&P.z<.5&&Math.abs(P.x)<.95){S.arrowAt(null);S.canMove=false;S.setPhase('close');openTo=0;S.say('6층 버튼을 눌렀어요. 문이 닫혀요~');GAME.doorSolid.off=false;}}
     if(ph==='close'){S.kid.root.rotation.y+=(0-S.kid.root.rotation.y)*Math.min(1,dt*5);P.x+=(0-P.x)*Math.min(1,dt*3);P.z+=(-.2-P.z)*Math.min(1,dt*3);S.kid.pose(dt,0);
       if(S.tPhase>1.3){S.setPhase('ride');S.say('슝~ 올라가는 중…');S.tone(110,1.6,'sine',.05);}}
-    if(ph==='ride'&&S.tPhase>2.0){S.setPhase('stuck');S.shake=1.2;S.S.thud();carY=-.5;carG.position.y=carY;P.y=carY;shaftBox.visible=true;S.canMove=true;
+    if(ph==='ride'&&S.tPhase>2.0){S.setPhase('stuck');GAME.jolt(S,2.8);S.vig(.5);joltT=5;carY=-.5;carG.position.y=carY;P.y=carY;shaftBox.visible=true;S.canMove=true;
       S.toast('덜컹!',true);S.say('덜컹! 엘리베이터가 멈췄어요! 버튼판에서 비상벨을 찾아 눌러요.',true);
       S.startTimer(14,()=>S.wrong('갇히면 제일 먼저 비상벨(인터폰)을 눌러 알려요. 버튼판 아래 노란 🔔이에요!'));}
-    if(['stuck','knock','talk'].includes(ph))carLight.material.emissiveIntensity=S.tPhase<2.5&&ph==='stuck'?(Math.sin(T*25)>.3?1:.25):1;
+    if(ph==='stuck'&&!blackout){if(S.tPhase<1.4)carLight.material.emissiveIntensity=Math.sin(T*31)>.2?1:.1;else{GAME.lights(S,true);S.toast('정전!',true);S3.tone(90,.5,'sine',.12);}}
+    if(blackout){const k=.55+.45*Math.sin(T*6);emerg.intensity=1.6*k+.4;emergLamp.material.color.setRGB(.5+.5*k,.08,.06);
+      if(['stuck','panel','bellWait','knock','talk','wait','breath'].includes(ph)){joltT-=dt;if(joltT<=0){joltT=S3.rnd(4.5,7);GAME.jolt(S,1.1);}}}
+    sparks.forEach(p=>{if(p.life<=0)return;p.life-=dt;p.v.y-=6*dt;p.s.position.addScaledVector(p.v,dt);p.s.material.opacity=Math.min(1,p.life*2);if(p.life<=0||p.s.position.y<.02)p.s.visible=false,p.life=0;});
     const doorZone=P.z>.62&&inside;
     if(ph==='stuck'){if(S.prac())S.arrowAt(PANEL.x-.25,carY+1.9,PANEL.z);if(S.prac())bellBtn.material.emissiveIntensity=.4+.5*Math.sin(T*6);
       if(Math.hypot(P.x-(PANEL.x-.4),P.z-PANEL.z)<.4){S.setPhase('panel');S.canMove=false;S.arrowAt(null);S.$('hint').hidden=true;S.kid.root.rotation.y=PI/2;S.say('비상벨(🔔)을 손가락으로 톡 눌러요!');}
@@ -125,9 +133,13 @@ const GAME={id:'elev',title:'엘리베이터 훈련',icon:'🛗',badge:'🛗',bn
     if(ph==='out'){S.arrowAt(.0,1.9,2.6);if(P.z>2.3){S.setPhase('done');S.canMove=false;S.arrowAt(null);S.S.win();S.toast('구조 성공!');S.say('구조대원: "침착하게 잘 기다렸어요! 최고예요."');setTimeout(()=>S.finish(),1600);}}
     if(ff.root.visible){const fp=ff.root.position;fp.y=0;ff.root.rotation.y=-PI*.75;ff.armUp=ph==='rescue'?1:0;ff.pose(dt,0);}
   },
+  burst(n){let k=0;for(const p of sparks){if(p.life>0)continue;p.life=S3.rnd(.5,1.0);p.s.position.set(.5+S3.rnd(-.2,.2),2.35,-.5+S3.rnd(-.2,.2));p.v.set(S3.rnd(-1.2,1.2),S3.rnd(0,1),S3.rnd(-1.2,1.2));p.s.visible=true;if(++k>=n)break;}
+    for(let i=0;i<4;i++)S3.tone(S3.rnd(2500,4200),.04,'square',.03,i*.05);},
+  jolt(S,a){S.shake=Math.max(S.shake,a);S.S.thud();S3.tone(110,.35,'sawtooth',.05);S3.tone(1700,.35,'sawtooth',.025,.05);S3.tone(1350,.45,'sawtooth',.022,.15);GAME.burst(a>2?14:6);},
+  lights(S,dark){blackout=dark;S.hemi.intensity=dark?.16:.85;S.sun.intensity=dark?.06:.95;carLight.material.emissiveIntensity=dark?0:1;if(!dark){emerg.intensity=0;emergLamp.material.color.setHex(0x552222);}},
   doorDanger(dt,S){S.danger+=dt;S.say('문을 억지로 열면 위험해요! 문에서 떨어져요.',true);if(S.danger>1.3){S.danger=0;S.wrong('문을 억지로 열면 엘리베이터가 고장 나거나 틈에 끼여 다칠 수 있어요. 문은 열지 않고 구조대를 기다려요.',()=>{S.P.z=.3;});S.P.z=.3;}},
   toWait(S){S.setPhase('wait');S.canMove=true;S.say('관리실: "구조대가 금방 가요! 숨은 막히지 않아요. 안쪽 손잡이를 잡고 기다려요."');},
-  toRescue(S){S.setPhase('rescue');S.canMove=true;rescueT=0;GAME.called=0;openTo=.35;ff.root.visible=true;ff.root.position.set(1.55,0,1.95);S.S.good();S.sayWho('👨‍🚒');
+  toRescue(S){GAME.lights(S,false);S.vig(0);S.shake=0;S.setPhase('rescue');S.canMove=true;rescueT=0;GAME.called=0;openTo=.35;ff.root.visible=true;ff.root.position.set(1.55,0,1.95);S.S.good();S.sayWho('👨‍🚒');
     S.say('구조대원: "구조대원이에요! 잠깐, 제가 \'나와요\' 할 때까지 그대로 기다려요."');}
 };
 S3.run(GAME);
