@@ -13,7 +13,7 @@ var SUBJ={
 };
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
 function defPlayer(name,subj,mult){var lv={};Object.keys(SUBJ).forEach(function(k){lv[k]=1;});return{name:name,subj:subj,mult:mult||1,lv:lv,day:'',played:0,earned:0,q:{},prog:0,streak:0,dbl:0,hist:[],notice:''};}
-function defState(){return{v:1,on:true,cur:'a',askedDay:'',pin:'',free:5,max:10,players:{a:defPlayer('다윤',['eng','math2','skate']),b:defPlayer('시헌',['clock','hangul','math1']),c:defPlayer('몽치치',['news'],4)}};}
+function defState(){return{v:1,on:true,cur:'a',askedDay:'',pin:'',free:5,max:10,players:{a:defPlayer('다윤',['eng','math2','skate']),b:defPlayer('시헌',['clock','hangul','math1']),c:(function(x){x.unl=true;return x;})(defPlayer('몽치치',['news'],4))}};}
 var IDS=['a','b','c'];function M(p){return p.mult||1;}
 var mem=null;
 function load(){var s=null;try{s=JSON.parse(localStorage.getItem(KEY));}catch(e){}
@@ -33,8 +33,8 @@ function roll(p){var t=today();if(p.day===t)return;
     p.notice=msg.join('\n');}
   p.day=t;p.played=0;p.earned=0;p.q={};p.prog=0;p.streak=0;}
 function rollAll(){IDS.forEach(function(k){roll(S.players[k]);});save();}
-function left(p){return Math.max(0,Math.min(S.free*M(p)+p.earned,S.max*M(p))-p.played);}
-function canEarn(p){return S.free*M(p)+p.earned<S.max*M(p);}
+function left(p){if(p.unl)return 999;return Math.max(0,Math.min(S.free*M(p)+p.earned,S.max*M(p))-p.played);}
+function canEarn(p){if(p.unl)return false;return S.free*M(p)+p.earned<S.max*M(p);}
 
 /* ---------- 문제 만들기 ---------- */
 function R(a,b){return a+Math.floor(Math.random()*(b-a+1));}
@@ -194,12 +194,13 @@ function close(){if(root){root.remove();root=null;}try{speechSynthesis.cancel();
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function toast(t){css();var e=document.getElementById('mgToast');if(!e){e=document.createElement('div');e.id='mgToast';document.body.appendChild(e);}e.textContent=t;e.style.opacity='1';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.opacity='0';},1900);}
 function say(t){if(!t)return;try{var u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
-function ticketsHtml(p){return '<span class="mg-pill">🎟 '+left(p)+'장</span>';}
+function LT(p){return p.unl?'무제한':left(p)+'장';}
+function ticketsHtml(p){return '<span class="mg-pill">🎟 '+LT(p)+'</span>';}
 function head(p,t){return '<div class="mg-top"><span>'+esc(p.name)+(t?' · '+t:'')+'</span>'+ticketsHtml(p)+'</div>';}
 
-function startGame(cb){var p=P();p.played++;save();close();toast('🎟 남은 티켓 '+left(p)+'장 · '+p.name);if(cb)cb();}
+function startGame(cb){var p=P();p.played++;save();close();toast('🎟 남은 티켓 '+LT(p)+' · '+p.name);if(cb)cb();}
 function who(cb){var c=open('<h2>누가 할까요?</h2><p class="mg-sub">이름을 누르면 티켓과 퀴즈가 그 사람 것으로 돼요.</p>'+
-    IDS.map(function(k){return '<button class="mg-b" data-k="'+k+'">'+esc(S.players[k].name)+' <span style="font-size:14px">🎟 '+left(S.players[k])+'장</span></button>';}).join('')+
+    IDS.map(function(k){return '<button class="mg-b" data-k="'+k+'">'+esc(S.players[k].name)+' <span style="font-size:14px">🎟 '+LT(S.players[k])+'</span></button>';}).join('')+
     '<button class="mg-b gh" data-k="">닫기</button>');
   c.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(!b.dataset.k){close();return;}S.cur=b.dataset.k;S.askedDay=today();save();close();cb();};}
 function gate(cb){var p=P();
@@ -233,7 +234,7 @@ function reportHtml(p){var rows='',tot=[0,0];p.subj.forEach(function(k){if(!SUBJ
   return h;}
 function panel(){rollAll();var p=P();
   var c=open('<h2>🎟 티켓 · 📋 성적표</h2><div class="mg-seg">'+IDS.map(function(k){return '<button data-k="'+k+'" aria-pressed="'+(S.cur===k)+'">'+esc(S.players[k].name)+'</button>';}).join('')+'</div>'+
-    '<p>오늘 <b>'+p.played+'판</b> 했어요 · 남은 티켓 <b>'+left(p)+'장</b>'+(S.on?'':' <span class="mg-sub">(티켓 꺼짐)</span>')+((p.dbl|0)?'<br>🔥 포인트 2배 쿠폰 '+p.dbl+'장 (아이스 대시)':'')+'</p>'+reportHtml(p)+
+    '<p>오늘 <b>'+p.played+'판</b> 했어요 · 남은 티켓 <b>'+LT(p)+'</b>'+(S.on?'':' <span class="mg-sub">(티켓 꺼짐)</span>')+((p.dbl|0)?'<br>🔥 포인트 2배 쿠폰 '+p.dbl+'장 (아이스 대시)':'')+'</p>'+reportHtml(p)+
     '<button class="mg-b go" data-a="q">퀴즈 풀기</button><button class="mg-b gh" data-a="set">부모 설정</button><button class="mg-b gh" data-a="x">닫기</button>');
   c.onclick=function(e){var b=e.target.closest('button');if(!b)return;
     if(b.dataset.k){S.cur=b.dataset.k;S.askedDay=today();save();panel();return;}
@@ -248,7 +249,7 @@ function settings(){var h='<h2>부모 설정</h2><div class="mg-set"><label>티�
       Object.keys(SUBJ).map(function(s){return '<button data-p="'+k+'" data-s="'+s+'" aria-pressed="'+(p.subj.indexOf(s)>=0)+'">'+SUBJ[s].name+(SUBJ[s].max>1?' '+p.lv[s]+'단계':'')+'</button>';}).join('')+'</div>'+
       '<div class="chips">'+p.subj.filter(function(s){return SUBJ[s]&&SUBJ[s].max>1;}).map(function(s){return '<button data-p="'+k+'" data-lv="'+s+'" data-d="-1">'+SUBJ[s].name+' ▼</button><button data-p="'+k+'" data-lv="'+s+'" data-d="1">'+SUBJ[s].name+' ▲</button>';}).join('')+'</div>'+
       '<button class="mg-b gh" data-a="reset" data-p="'+k+'" style="font-size:14px;padding:7px">'+esc(p.name)+' 오늘 기록 지우기(티켓 다시 '+S.free*M(p)+'장)</button>'+
-      '<div class="chips"><button data-p="'+k+'" data-m="1" aria-pressed="'+(M(p)===1)+'">티켓 1배</button><button data-p="'+k+'" data-m="2" aria-pressed="'+(M(p)===2)+'">티켓 2배</button><button data-p="'+k+'" data-m="4" aria-pressed="'+(M(p)===4)+'">티켓 4배</button></div>';});
+      '<div class="chips"><button data-p="'+k+'" data-m="1" aria-pressed="'+(M(p)===1)+'">티켓 1배</button><button data-p="'+k+'" data-m="2" aria-pressed="'+(M(p)===2)+'">티켓 2배</button><button data-p="'+k+'" data-m="4" aria-pressed="'+(M(p)===4)+'">티켓 4배</button><button data-p="'+k+'" data-u="1" aria-pressed="'+(!!p.unl)+'">무제한</button></div>';});
   h+='</div><button class="mg-b go" data-a="save">저장</button>';
   var c=open(h);
   function read(){S.free=Math.max(0,Math.min(30,parseInt(c.querySelector('#mgFree').value,10)||0));S.max=Math.max(S.free,Math.min(50,parseInt(c.querySelector('#mgMax').value,10)||S.free));
@@ -257,7 +258,8 @@ function settings(){var h='<h2>부모 설정</h2><div class="mg-set"><label>티�
     if(b.dataset.a==='on'){read();S.on=!S.on;save();settings();return;}
     if(b.dataset.a==='save'){read();panel();return;}
     var p=S.players[b.dataset.p];if(!p)return;read();
-    if(b.dataset.m){p.mult=+b.dataset.m;save();settings();return;}
+    if(b.dataset.u){p.unl=!p.unl;save();settings();return;}
+    if(b.dataset.m){p.mult=+b.dataset.m;p.unl=false;save();settings();return;}
     if(b.dataset.a==='reset'){p.played=0;p.earned=0;p.q={};p.prog=0;p.streak=0;save();settings();return;}
     if(b.dataset.s){var i=p.subj.indexOf(b.dataset.s);if(i>=0){if(p.subj.length>1)p.subj.splice(i,1);}else p.subj.push(b.dataset.s);save();settings();return;}
     if(b.dataset.lv){var s=b.dataset.lv;p.lv[s]=Math.max(1,Math.min(SUBJ[s].max,p.lv[s]+(+b.dataset.d)));save();settings();}};}
