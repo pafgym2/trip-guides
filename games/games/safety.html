@@ -303,7 +303,7 @@ const MIS=[
    {e:'👨‍🚒',x:'구조대원 말을 듣고, 밖이 안전한지 보고 천천히 나가요',ok:1,why:'최고예요! 구조대원 말을 듣고 안전하게 나와요.'},
    {e:'💨',x:'문틈이 열리자마자 혼자 뛰어나가요',why:'엘리베이터가 층 사이에 걸려 있으면 떨어질 수 있어요. 구조대원 말을 기다려요.'}]}
  ]},
-{id:'quake',name:'지진이 났어요',lv:'보통',place:'학교 교실',ic:'🌏',badge:'🌏',bn:'지진 지킴이',time:10,
+{id:'quake',url:'quake3d.html',name:'지진이 났어요',lv:'보통 · 3D',place:'학교 교실 → 운동장 (직접 움직여요)',ic:'🌏',badge:'🌏',bn:'지진 지킴이',time:10,
  learn:['흔들리면 책상 아래로 들어가 책상 다리를 꼭 잡아요','창문과 물건이 떨어질 곳에서 멀리 있어요','흔들림이 멈추면 가방이나 책으로 머리를 가리고 나가요','엘리베이터 말고 계단으로, 차례차례 내려가요','운동장처럼 넓은 곳으로, 건물과 담장에서 멀리','선생님 말씀과 안내 방송을 기다려요. 다시 흔들릴 수 있어요'],
  steps:[
  {t:'story',sc:{bg:'class',kid:{x:262,y:200,s:1.3}},say:'학교 교실에서 공부하고 있어요.',btn:'공부 중…'},
@@ -385,6 +385,7 @@ $('mBack').onclick=()=>{if(history.length>1)history.back();else location.href='.
 /* ---------- 진행 ---------- */
 let gatePass=false;
 function start(i,skipGate){mode=SAVE.mode;
+  if(MIS[i].url){location.href=MIS[i].url+'?mode='+SAVE.mode+'&who='+SAVE.who;return;}
   if(!prac()&&!skipGate&&window.MongGate&&!MongGate.pass&&!gatePass){MongGate.play(()=>{MongGate.pass=1;try{start(i,true);}finally{MongGate.pass=0;}});return;}
   mi=i;M=MIS[i];si=0;hearts=3;mistakes=0;state='play';$('fb').hidden=true;busy=false;show('play');layout();
   $('hTitle').textContent=M.ic+' '+M.name;$('hMode').hidden=!prac();
