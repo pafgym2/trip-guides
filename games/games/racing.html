@@ -263,6 +263,7 @@ h2{font-family:var(--f-disp);font-style:italic;font-weight:700;font-size:34px;li
     <p id="trkInfo"></p>
     <button id="btnStart" class="go">출발</button>
     <button id="btnSeason" class="ghost">🏆 시즌 (5라운드)</button>
+    <button id="btn3d" class="ghost" onclick="location.href='racing3d.html'">🏎️ 운전석(1인칭)으로 달리기 · 선샤인 오벌</button>
     <div class="opts"><button id="btnWx">날씨: 랜덤</button><button id="btnQ">예선: 켜짐</button><button id="btnN">차: 22대</button><button id="btnGp">출발: 16번째</button><button id="btnLap" style="grid-column:1/-1">랩 수: 5바퀴</button><button id="btnHard" style="grid-column:1/-1">실제 서킷 상대: 보통</button><button id="btnGh" style="grid-column:1/-1">유령차: 켜짐</button><button id="btnLn" style="grid-column:1/-1">주행 라인(실제 서킷): 켜짐</button><button id="btnFeel" style="grid-column:1/-1">핸들: 예민하게</button><button id="btnLite" style="grid-column:1/-1">화면: 선명하게</button></div>
     <dl class="howto">
       <dt>폰</dt><dd>화면 왼쪽·오른쪽 누르기 = 조향 (자동 가속), 브레이크·PIT·N2O 버튼. <b>같은 쪽을 톡톡 두 번 누르고 그대로 있으면 드리프트</b>, 떼면 부스트</dd>
@@ -673,7 +674,9 @@ let state='attract',T=TR[trackSel],cars=[],player=null,raceTime=0,cd=0,goAt=3.6,
 let autoPilot=false,speedMul=1;
 /* 날씨(비)·예선 */
 let wet=0,wxMode='dry',rainOn=false,wxEv=[],bowT=0,hard=0,fl=null,forceWx='',gridOverride=null,qTimes=null,rnG=null;
-const hardSel=()=>SAVE.hard==null?0:SAVE.hard;
+const hardSel=()=>SAVE.hard==null?0:Math.min(3,SAVE.hard);
+/* 실제 서킷 상대 세기: 0 보통 · 1 강함 · 2 최강 · 3 지옥(v47: 더 빠르고, 랩마다 지치지 않고, 출발 반응 2배 빠르고, 뒤따를 때 더 빨라짐) */
+const HARD_K=[0,.04,.08,.15],HARD_NM=['','강함','최강','지옥'];
 /* 유령차: 내 최고 한 바퀴(서킷별)를 0.1초 간격으로 저장해 두었다가 다시 보여줌 */
 let gh=null,ghRec=[],ghN=0,ghTest=false;const GH_DT=.1,ghKey=()=>'apexGhost_'+rkOf(T.def);
 function ghLoad(){gh=null;try{const g=JSON.parse(localStorage.getItem(ghKey()));if(g&&g.p&&g.p.length>10)gh=g;}catch(e){}}
@@ -747,8 +750,8 @@ function makeCars(mode){
     const idx=(T.N-3-g*GRID_GAP+T.N)%T.N;const lat=(g%2?1:-1)*W*.2;
     const c={team:tm,ti,isPlayer:ti===0&&mode==='race',x:T.X[idx]+T.NX[idx]*lat,y:T.Y[idx]+T.NY[idx]*lat,h:T.A[idx],v:0,vx:0,vy:0,
       idx,lat,prog:-3,cross:0,maxCross:0,laps:[],lapStart:0,finished:false,finishTime:0,tire:1,steer:0,off:false,slide:0,drift:0,dboost:0,driftRdy:false,
-      skill:(T.def.diff<=2&&!hard?(.975-(.975-tm.skill)*EASY_SPREAD)*EASY_AI:tm.skill)*T.def.ai*(1+.04*hard),vK:ti===0?1:1+.03*lv('engine')*.5*hard,cK:ti===0?1:1+.03*lv('grip')*.5*hard,dmg:0,home:lat*.6,lane:lat,laneGoal:lat*.6,laneT:0,pitReq:false,pit:null,pitLaps:[],best:null,auto:false,
-      react:AI_REACT*(.7+.6*Math.random()),tyreW:0,rePit:Math.random()<.75,nitro:0,boost:0,pitLap:LAPS<=3?99:2+Math.floor(Math.random()*Math.min(LAPS-2,6))};
+      skill:(T.def.diff<=2&&!hard?(.975-(.975-tm.skill)*EASY_SPREAD)*EASY_AI:tm.skill)*T.def.ai*(1+HARD_K[hard]),vK:ti===0?1:1+.03*lv('engine')*.5*hard,cK:ti===0?1:1+.03*lv('grip')*.5*hard,dmg:0,home:lat*.6,lane:lat,laneGoal:lat*.6,laneT:0,pitReq:false,pit:null,pitLaps:[],best:null,auto:false,
+      react:AI_REACT*(.7+.6*Math.random())*(hard>=3?.5:1),tyreW:0,rePit:Math.random()<.75,nitro:0,boost:0,pitLap:LAPS<=3?99:2+Math.floor(Math.random()*Math.min(LAPS-2,6))};
     cars.push(c);});
   player=cars.find(c=>c.isPlayer)||null;
   if(player){player.nitro=lv('nitro');}
@@ -845,7 +848,7 @@ function onCross(c){
   if(c.cross>=2){
     const lt=raceTime-c.lapStart;c.laps.push(lt);c.lapStart=raceTime;
     if(c.isPlayer){if(c.laps.length>1&&!c.pitLaps.includes(c.laps.length)&&ghSave(lt)&&!autoPilot)toast('유령차를 새 기록으로 바꿨어요');ghReset();}
-    if(!c.isPlayer)c.skill*=hard?.997:.988;
+    if(!c.isPlayer)c.skill*=hard>=3?1:hard?.997:.988;
     if(!fl||lt<fl.t)fl={t:lt,c};const isFl=fl.c===c&&cars.some(o=>o!==c&&o.laps.length);
     const newBest=c.best==null||lt<c.best;if(newBest)c.best=lt;if(isFl&&!c.isPlayer&&c.cross>2)toast('FASTEST LAP · '+CODES[c.ti]+'  '+fmt(lt));
     if(c.cross===LAPS+1){c.finished=true;c.finishTime=raceTime;if(c.isPlayer&&!c.pitLaps.length&&LAPS>3){c.finishTime+=10;c.pen=true;}if(c.isPlayer)playerFinish();return;}
@@ -868,7 +871,7 @@ function kin(c,tx,ty,vT,dt,turn){
 function aiDrive(c,dt){
   if(state==='race'&&!c.isPlayer&&raceTime<(c.react||0))return;
   const N=T.N;const bst=c.boost>0;if(bst&&!c.isPlayer){c.boost-=dt;if(c.boost<0)c.boost=0;}
-  let tow=1;if(hard&&!c.isPlayer&&state==='race'){for(const o of cars){if(o===c||o.pit)continue;const dp=o.prog-c.prog;if(dp>=8&&dp<18&&Math.abs(o.lat-c.lat)<30){tow=1.03;break;}}
+  let tow=1;if(hard&&!c.isPlayer&&state==='race'){for(const o of cars){if(o===c||o.pit)continue;const dp=o.prog-c.prog;if(dp>=8&&dp<18&&Math.abs(o.lat-c.lat)<30){tow=hard>=3?1.05:1.03;break;}}
     if(c.nitro>0&&!bst&&raceTime>6&&player&&!player.finished&&!player.pit&&Math.abs(player.prog-c.prog)<14&&T.REC[(c.idx+2)%N]>=VMAX*.97&&T.REC[(c.idx+30)%N]>=VMAX*.97){c.nitro--;c.boost=2;}}
   let vT=(T.def.wt?.92:1)*Math.min(VMAX*c.skill*(c.vK||1)*tow*(bst?1.2:1),T.REC[(c.idx+2)%N]*c.skill*(c.cK||1)*(bst?1.08:1))*aiK(c);
   let blocked=false;
@@ -1051,7 +1054,7 @@ function playerFinish(){
 }
 function showResults(){
   const st=finalOrder(),pos=st.indexOf(player)+1;
-  $('rPos').textContent='P'+pos;$('rTrack').textContent=T.def.name+(wxMode!=='dry'?' · ☔ 비 +20%':'')+(hard?' · 상대 '+['','강함','최강'][hard]:'');$('rTotal').textContent=fmt(player.finishTime)+(player.pen?' (피트 안 함 +10초)':'');
+  $('rPos').textContent='P'+pos;$('rTrack').textContent=T.def.name+(wxMode!=='dry'?' · ☔ 비 +20%':'')+(hard?' · 상대 '+HARD_NM[hard]:'');$('rTotal').textContent=fmt(player.finishTime)+(player.pen?' (피트 안 함 +10초)':'');
   $('rBest').textContent=fmt(player.best);$('rNew').hidden=!player.newRec;
   $('rEarn').textContent='+'+nf(player.earned)+'P'+(T.def.diff>1?' (×'+PTS_MULT[T.def.diff]+')':'');$('rPts').textContent=nf(SAVE.points);
   const ol=$('rTable');ol.innerHTML='';
@@ -1961,7 +1964,7 @@ function frame(now){
   render(paused?0:dt);updateHud();updateAudio();
   requestAnimationFrame(frame);
 }
-function optUi(){const w=SAVE.wx||'rand';$('btnWx').textContent='날씨: '+(w==='dry'?'맑음':w==='wet'?'비':'랜덤');$('btnQ').textContent='예선: '+(SAVE.quali!==false?'켜짐':'꺼짐');$('btnHard').textContent='실제 서킷 상대: '+['보통','강함','최강'][hardSel()];$('btnGh').textContent='유령차: '+(SAVE.ghost!==false?'켜짐':'꺼짐');$('btnLn').textContent='주행 라인(실제 서킷): '+(SAVE.line!==false?'켜짐':'꺼짐');$('btnFeel').textContent='핸들: '+(SAVE.feel==='soft'?'부드럽게 (천천히 꺾임)':'예민하게 (바로 꺾임)');$('btnLite').textContent='화면: '+(SAVE.lite?'가볍게 (느린 폰용)':'선명하게');$('btnN').textContent='차: '+nCar()+'대';{const L=[3,5,10].includes(SAVE.laps)?SAVE.laps:5;$('btnLap').textContent='랩 수: '+L+'바퀴'+(L===3?' (짧게 · 피트 없음 · 포인트 0.6배)':L===10?' (길게 · 포인트 2배)':'');}$('btnGp').textContent=SAVE.quali!==false?'출발: 예선 순서':'출발: '+(gridNow().indexOf(0)+1)+'번째';}
+function optUi(){const w=SAVE.wx||'rand';$('btnWx').textContent='날씨: '+(w==='dry'?'맑음':w==='wet'?'비':'랜덤');$('btnQ').textContent='예선: '+(SAVE.quali!==false?'켜짐':'꺼짐');$('btnHard').textContent='실제 서킷 상대: '+['보통','강함','최강','🔥 지옥 (최강보다 더)'][hardSel()];$('btnGh').textContent='유령차: '+(SAVE.ghost!==false?'켜짐':'꺼짐');$('btnLn').textContent='주행 라인(실제 서킷): '+(SAVE.line!==false?'켜짐':'꺼짐');$('btnFeel').textContent='핸들: '+(SAVE.feel==='soft'?'부드럽게 (천천히 꺾임)':'예민하게 (바로 꺾임)');$('btnLite').textContent='화면: '+(SAVE.lite?'가볍게 (느린 폰용)':'선명하게');$('btnN').textContent='차: '+nCar()+'대';{const L=[3,5,10].includes(SAVE.laps)?SAVE.laps:5;$('btnLap').textContent='랩 수: '+L+'바퀴'+(L===3?' (짧게 · 피트 없음 · 포인트 0.6배)':L===10?' (길게 · 포인트 2배)':'');}$('btnGp').textContent=SAVE.quali!==false?'출발: 예선 순서':'출발: '+(gridNow().indexOf(0)+1)+'번째';}
 $('btnN').addEventListener('click',()=>{SAVE.n8=!SAVE.n8;saveRec(SAVE);optUi();if(state==='attract'){makeCars('attract');snapCam();}});
 $('btnGp').addEventListener('click',()=>{if(SAVE.quali!==false){toast('예선을 끄면 출발 자리를 고를 수 있어요');return;}const p=SAVE.gpos==null?15:SAVE.gpos;SAVE.gpos=GPOS[(GPOS.indexOf(p)+1)%GPOS.length];saveRec(SAVE);optUi();if(state==='attract'){makeCars('attract');snapCam();}});
 $('btnLap').addEventListener('click',()=>{const o=[3,5,10],L=o.includes(SAVE.laps)?SAVE.laps:5;SAVE.laps=o[(o.indexOf(L)+1)%3];saveRec(SAVE);optUi();renderTrackList();});
@@ -1969,7 +1972,7 @@ $('btnFeel').addEventListener('click',()=>{SAVE.feel=SAVE.feel==='soft'?'sharp':
 $('btnLite').addEventListener('click',()=>{SAVE.lite=!SAVE.lite;saveRec(SAVE);resize();optUi();});
 $('btnLn').addEventListener('click',()=>{SAVE.line=SAVE.line===false;saveRec(SAVE);optUi();});
 $('btnGh').addEventListener('click',()=>{SAVE.ghost=SAVE.ghost===false;saveRec(SAVE);optUi();});
-$('btnHard').addEventListener('click',()=>{SAVE.hard=(hardSel()+1)%3;saveRec(SAVE);optUi();});
+$('btnHard').addEventListener('click',()=>{SAVE.hard=(hardSel()+1)%4;saveRec(SAVE);optUi();});
 $('btnWx').addEventListener('click',()=>{const o=['rand','dry','wet'];SAVE.wx=o[(o.indexOf(SAVE.wx||'rand')+1)%3];saveRec(SAVE);optUi();});
 $('btnQ').addEventListener('click',()=>{SAVE.quali=SAVE.quali===false;saveRec(SAVE);optUi();});optUi();
 $('btnQGo').addEventListener('click',beginRace);$('btnQRetry').addEventListener('click',startQuali);$('btnQMenu').addEventListener('click',toAttract);
