@@ -100,7 +100,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="card">
     <div class="kick">ONBOARD · 운전석 레이싱</div>
     <h1>운전석에 앉아서<br><em>레이싱</em> 🏎️</h1>
-    <p>「시헌이가 만든 레이싱게임」의 맵을 내 차 운전석에서 달려요. <b>유명한 실제 서킷 5곳</b>도 골라요. 차는 저절로 앞으로 가요. <b>화면 왼쪽·오른쪽</b>을 누르면 핸들을 돌려요. 핸들의 <b>PIT·BOX·DRS·OT 버튼</b>도 눌러져요.</p>
+    <p>「시헌이가 만든 레이싱게임」의 맵을 내 차 운전석에서 달려요. <b>유명한 실제 서킷 7곳</b>도 골라요. 차는 저절로 앞으로 가요. <b>화면 왼쪽·오른쪽</b>을 누르면 핸들을 돌려요. 핸들의 <b>PIT·BOX·DRS·OT 버튼</b>도 눌러져요.</p>
     <div class="maps" id="maps"></div>
     <div class="opts">
       <button id="oLap">랩 수: 3바퀴</button><button id="oAi">상대: 쉬움</button>
@@ -166,8 +166,18 @@ const DEFS={
   suzuka:{id:'suzuka',src:'wt_suzuka',name:'스즈카',emo:'🇯🇵',sub:'8자 다리 · 관람차',mbg:'linear-gradient(135deg,#fff0f5,#eef6ff)',diff:4,ai:1,w:136,seed:149,theme:'suzuka',bridge:{h:30,half:85},
     gTint:0xd2e8bf,sky:{top:[.16,.46,.9],hor:[.86,.93,.98]},day:{n:330,ex:140,pine:.3,cherry:.28},banner:'SUZUKA · JAPAN',kick:'SUZUKA',
     boards:[['SUZUKA','#ffffff','#c8102e'],['JAPAN','#c8102e','#ffffff'],['몽팸 그랑프리','#13202c','#ffd23f'],['다윤 · 시헌','#ffffff','#13202c'],['FIGURE 8 ∞','#1f5fd0','#ffffff'],['🎡 GO GO','#ffd23f','#13202c']],
-    signs:[[157,'TURN 1'],[336,'S CURVES'],[573,'DEGNER'],[689,'HAIRPIN'],[954,'SPOON'],[1150,'CROSSOVER'],[1243,'130R'],[1328,'CHICANE']],pts:[[0,0],[58,69],[116,138],[174,208],[232,277],[289,346],[347,415],[404,485],[461,555],[519,625],[576,694],[633,764],[690,834],[732,914],[744,1003],[724,1090],[694,1175],[634,1241],[547,1258],[465,1223],[410,1153],[360,1077],[311,1002],[261,927],[211,851],[149,787],[63,764],[-28,761],[-114,739],[-178,677],[-208,592],[-231,505],[-261,420],[-318,351],[-398,311],[-488,301],[-578,297],[-664,271],[-730,211],[-766,129],[-767,40],[-740,-46],[-709,-131],[-691,-219],[-714,-305],[-774,-371],[-852,-416],[-934,-454],[-1020,-478],[-1109,-469],[-1200,-468],[-1288,-459],[-1363,-410],[-1434,-354],[-1501,-293],[-1564,-229],[-1627,-164],[-1693,-103],[-1758,-41],[-1823,21],[-1912,36],[-2001,46],[-2091,52],[-2181,58],[-2251,13],[-2273,-75],[-2294,-162],[-2314,-250],[-2330,-339],[-2345,-428],[-2361,-517],[-2376,-606],[-2380,-695],[-2355,-782],[-2318,-864],[-2322,-953],[-2313,-1041],[-2386,-1075],[-2452,-1015],[-2524,-965],[-2564,-884],[-2598,-800],[-2635,-719],[-2704,-660],[-2782,-616],[-2871,-608],[-2961,-618],[-3050,-633],[-3137,-655],[-3223,-682],[-3308,-711],[-3393,-742],[-3475,-779],[-3553,-825],[-3627,-876],[-3698,-932],[-3760,-997],[-3796,-1080],[-3828,-1164],[-3861,-1248],[-3899,-1330],[-3950,-1403],[-4031,-1440],[-4121,-1442],[-4210,-1427],[-4292,-1391],[-4348,-1323],[-4354,-1234],[-4320,-1151],[-4257,-1087],[-4189,-1028],[-4120,-969],[-4049,-913],[-3976,-860],[-3906,-804],[-3839,-743],[-3768,-689],[-3693,-638],[-3616,-591],[-3535,-551],[-3452,-517],[-3367,-486],[-3282,-457],[-3195,-431],[-3108,-407],[-3020,-389],[-2931,-376],[-2841,-367],[-2754,-342],[-2668,-315],[-2583,-287],[-2497,-258],[-2412,-227],[-2328,-195],[-2243,-164],[-2155,-151],[-2066,-168],[-1981,-198],[-1900,-236],[-1830,-293],[-1765,-355],[-1702,-420],[-1637,-483],[-1570,-543],[-1499,-598],[-1425,-650],[-1347,-695],[-1265,-727],[-1179,-700],[-1091,-713],[-1013,-758],[-927,-784],[-837,-783],[-749,-763],[-666,-728],[-590,-681],[-522,-622],[-460,-556],[-402,-487],[-344,-418],[-287,-348],[-230,-278],[-172,-209],[-115,-139],[-57,-70]]}};
-const MAPS=['oval','vegas','monaco','monza','silverstone','spa','suzuka'];
+    signs:[[157,'TURN 1'],[336,'S CURVES'],[573,'DEGNER'],[689,'HAIRPIN'],[954,'SPOON'],[1150,'CROSSOVER'],[1243,'130R'],[1328,'CHICANE']],pts:[[0,0],[58,69],[116,138],[174,208],[232,277],[289,346],[347,415],[404,485],[461,555],[519,625],[576,694],[633,764],[690,834],[732,914],[744,1003],[724,1090],[694,1175],[634,1241],[547,1258],[465,1223],[410,1153],[360,1077],[311,1002],[261,927],[211,851],[149,787],[63,764],[-28,761],[-114,739],[-178,677],[-208,592],[-231,505],[-261,420],[-318,351],[-398,311],[-488,301],[-578,297],[-664,271],[-730,211],[-766,129],[-767,40],[-740,-46],[-709,-131],[-691,-219],[-714,-305],[-774,-371],[-852,-416],[-934,-454],[-1020,-478],[-1109,-469],[-1200,-468],[-1288,-459],[-1363,-410],[-1434,-354],[-1501,-293],[-1564,-229],[-1627,-164],[-1693,-103],[-1758,-41],[-1823,21],[-1912,36],[-2001,46],[-2091,52],[-2181,58],[-2251,13],[-2273,-75],[-2294,-162],[-2314,-250],[-2330,-339],[-2345,-428],[-2361,-517],[-2376,-606],[-2380,-695],[-2355,-782],[-2318,-864],[-2322,-953],[-2313,-1041],[-2386,-1075],[-2452,-1015],[-2524,-965],[-2564,-884],[-2598,-800],[-2635,-719],[-2704,-660],[-2782,-616],[-2871,-608],[-2961,-618],[-3050,-633],[-3137,-655],[-3223,-682],[-3308,-711],[-3393,-742],[-3475,-779],[-3553,-825],[-3627,-876],[-3698,-932],[-3760,-997],[-3796,-1080],[-3828,-1164],[-3861,-1248],[-3899,-1330],[-3950,-1403],[-4031,-1440],[-4121,-1442],[-4210,-1427],[-4292,-1391],[-4348,-1323],[-4354,-1234],[-4320,-1151],[-4257,-1087],[-4189,-1028],[-4120,-969],[-4049,-913],[-3976,-860],[-3906,-804],[-3839,-743],[-3768,-689],[-3693,-638],[-3616,-591],[-3535,-551],[-3452,-517],[-3367,-486],[-3282,-457],[-3195,-431],[-3108,-407],[-3020,-389],[-2931,-376],[-2841,-367],[-2754,-342],[-2668,-315],[-2583,-287],[-2497,-258],[-2412,-227],[-2328,-195],[-2243,-164],[-2155,-151],[-2066,-168],[-1981,-198],[-1900,-236],[-1830,-293],[-1765,-355],[-1702,-420],[-1637,-483],[-1570,-543],[-1499,-598],[-1425,-650],[-1347,-695],[-1265,-727],[-1179,-700],[-1091,-713],[-1013,-758],[-927,-784],[-837,-783],[-749,-763],[-666,-728],[-590,-681],[-522,-622],[-460,-556],[-402,-487],[-344,-418],[-287,-348],[-230,-278],[-172,-209],[-115,-139],[-57,-70]]},
+  yas:{id:'yas',src:'wt_yasmarina',name:'아부다비',emo:'🇦🇪',sub:'해 질 녘 · 마리나 · 호텔',mbg:'linear-gradient(135deg,#2a1b4a,#c2563a)',diff:4,ai:1,w:132,seed:197,night:true,theme:'yas',bar:90,
+    ncfg:{top:[.07,.08,.28],hor:[.98,.45,.22],glow:[.95,.42,.3],fog:0x4a2f4e,fn:600,ff:5200,hemi:0xd8b8ff,hg:0x3a2a40,hi:.7,sun:0xffc89a,si:.6,bg:'#2a1b3a',bh:.62,bs:.22,bl:.2,neon:['#5ef2ff','#ffffff','#3d8bff','#b8f4ff'],lamp:0xeaf4ff,pool:0xcfe6ff,moon:0,ro:'rgba(94,242,255,.45)'},gTint:0xe6d2cc,
+    banner:'YAS MARINA · TWILIGHT RACE',kick:'ABU DHABI TWILIGHT',
+    boards:[['ABU DHABI','#0e1630','#5ef2ff'],['몽팸 그랑프리','#0e1630','#ffffff'],['다윤 · 시헌','#0e1630','#ffd23f'],['MARINA','#0e1630','#3d8bff'],['🌅 TWILIGHT','#0e1630','#ff9a5a'],['PIT 80 km/h','#0e1630','#ffffff']],
+    pts:[[0,0],[89,-12],[178,-24],[267,-36],[356,-48],[445,-60],[534,-72],[623,-84],[712,-98],[783,-148],[796,-235],[776,-323],[762,-411],[747,-492],[716,-575],[696,-663],[672,-749],[623,-824],[548,-871],[462,-899],[376,-926],[295,-964],[223,-1017],[163,-1084],[120,-1162],[102,-1250],[108,-1339],[131,-1426],[155,-1513],[177,-1600],[192,-1689],[201,-1778],[201,-1868],[193,-1957],[182,-2046],[171,-2135],[160,-2225],[148,-2314],[137,-2403],[126,-2492],[114,-2581],[101,-2670],[62,-2749],[-19,-2780],[-91,-2732],[-125,-2649],[-152,-2563],[-172,-2476],[-193,-2389],[-221,-2303],[-250,-2218],[-278,-2133],[-307,-2048],[-336,-1963],[-365,-1878],[-393,-1792],[-422,-1707],[-451,-1622],[-480,-1537],[-508,-1452],[-537,-1367],[-566,-1282],[-595,-1197],[-624,-1112],[-653,-1027],[-682,-942],[-711,-856],[-739,-771],[-768,-686],[-795,-601],[-821,-514],[-845,-428],[-869,-341],[-896,-256],[-923,-170],[-950,-84],[-979,1],[-1015,83],[-1038,170],[-1061,256],[-1090,342],[-1112,428],[-1051,482],[-962,485],[-912,557],[-884,642],[-861,729],[-833,814],[-797,897],[-752,975],[-701,1048],[-644,1117],[-582,1182],[-513,1240],[-443,1297],[-373,1352],[-302,1408],[-231,1463],[-161,1519],[-101,1586],[-35,1647],[37,1701],[111,1752],[186,1801],[262,1848],[343,1887],[425,1924],[506,1963],[588,2000],[670,2037],[751,2075],[833,2113],[914,2150],[999,2178],[1088,2169],[1163,2121],[1208,2044],[1219,1956],[1197,1869],[1145,1797],[1070,1748],[983,1730],[893,1722],[804,1715],[714,1708],[624,1701],[535,1694],[446,1681],[365,1644],[289,1596],[214,1546],[141,1494],[73,1436],[31,1358],[12,1270],[-7,1182],[-1,1096],[81,1065],[170,1052],[257,1032],[316,968],[324,879],[324,789],[308,702],[233,658],[144,649],[54,656],[-35,669],[-123,683],[-212,696],[-301,710],[-390,722],[-480,720],[-564,691],[-620,622],[-663,543],[-703,463],[-745,384],[-796,310],[-815,223],[-790,137],[-712,102],[-623,89],[-534,76],[-445,63],[-356,51],[-267,38],[-178,25],[-89,13]]},
+  jeddah:{id:'jeddah',src:'wt_jeddah',name:'제다',emo:'🇸🇦',sub:'홍해 바닷가 · 아주 빨라요',mbg:'linear-gradient(135deg,#06222b,#0f6a5a)',diff:5,ai:1,w:106,seed:241,night:true,theme:'jeddah',bar:46,wallH:22,
+    ncfg:{top:[.0,.02,.07],hor:[.02,.16,.22],glow:[.08,.45,.4],fog:0x0b2026,fn:700,ff:5600,hemi:0x9ff0d8,hg:0x12302c,hi:.66,sun:0xd8fff0,si:.55,bg:'#0b1a20',bh:.47,bs:.14,bl:.14,neon:['#63e0b0','#ffffff','#2fd4a0','#e8ffe0'],lamp:0xd8ffe8,pool:0xbff5df,moon:1,ro:'rgba(99,224,176,.45)'},gTint:0xb9d6cf,
+    banner:'JEDDAH CORNICHE · RED SEA',kick:'JEDDAH NIGHT',
+    boards:[['JEDDAH','#071a1c','#63e0b0'],['몽팸 그랑프리','#071a1c','#ffffff'],['다윤 · 시헌','#071a1c','#ffd23f'],['RED SEA','#071a1c','#ff6b6b'],['⚡ FAST','#071a1c','#63e0b0'],['PIT 80 km/h','#071a1c','#ffffff']],
+    pts:[[0,0],[-29,-85],[-59,-170],[-88,-255],[-117,-340],[-146,-425],[-176,-510],[-205,-596],[-234,-681],[-264,-766],[-293,-851],[-322,-936],[-352,-1021],[-381,-1106],[-410,-1191],[-440,-1276],[-506,-1327],[-594,-1317],[-645,-1383],[-628,-1471],[-607,-1558],[-587,-1646],[-570,-1734],[-566,-1824],[-573,-1914],[-583,-2003],[-596,-2092],[-612,-2181],[-631,-2269],[-653,-2356],[-678,-2442],[-700,-2530],[-713,-2619],[-723,-2708],[-784,-2768],[-866,-2806],[-925,-2872],[-961,-2954],[-981,-3042],[-983,-3132],[-970,-3221],[-942,-3307],[-899,-3385],[-875,-3472],[-880,-3561],[-898,-3649],[-922,-3736],[-973,-3810],[-1045,-3864],[-1106,-3928],[-1138,-4011],[-1139,-4101],[-1137,-4191],[-1135,-4281],[-1121,-4370],[-1070,-4443],[-998,-4497],[-914,-4529],[-838,-4574],[-798,-4654],[-782,-4743],[-766,-4831],[-743,-4918],[-716,-5004],[-686,-5089],[-665,-5176],[-651,-5265],[-642,-5355],[-642,-5444],[-645,-5534],[-648,-5624],[-647,-5714],[-650,-5804],[-657,-5894],[-660,-5984],[-666,-6074],[-671,-6163],[-676,-6253],[-682,-6343],[-687,-6433],[-692,-6523],[-703,-6612],[-751,-6687],[-829,-6731],[-917,-6733],[-998,-6695],[-1054,-6626],[-1079,-6540],[-1084,-6450],[-1069,-6361],[-1032,-6280],[-987,-6202],[-940,-6125],[-895,-6047],[-863,-5963],[-840,-5876],[-832,-5787],[-829,-5697],[-832,-5607],[-851,-5519],[-882,-5435],[-920,-5353],[-961,-5273],[-998,-5191],[-1023,-5105],[-1033,-5016],[-1034,-4926],[-1070,-4845],[-1143,-4795],[-1229,-4767],[-1302,-4716],[-1355,-4644],[-1380,-4557],[-1393,-4468],[-1396,-4378],[-1395,-4289],[-1387,-4199],[-1371,-4110],[-1343,-4025],[-1309,-3942],[-1275,-3858],[-1232,-3780],[-1197,-3696],[-1166,-3612],[-1144,-3525],[-1128,-3436],[-1126,-3347],[-1148,-3260],[-1163,-3171],[-1165,-3081],[-1157,-2992],[-1136,-2904],[-1103,-2821],[-1059,-2742],[-1011,-2666],[-965,-2589],[-917,-2513],[-871,-2436],[-841,-2351],[-817,-2264],[-797,-2176],[-779,-2088],[-766,-1999],[-756,-1910],[-749,-1820],[-755,-1731],[-774,-1643],[-795,-1555],[-815,-1468],[-830,-1379],[-815,-1291],[-766,-1216],[-695,-1162],[-619,-1114],[-571,-1039],[-544,-953],[-527,-865],[-561,-783],[-589,-697],[-595,-608],[-586,-519],[-623,-437],[-664,-357],[-705,-277],[-746,-197],[-783,-115],[-813,-30],[-836,57],[-850,146],[-855,235],[-848,325],[-838,414],[-817,502],[-794,589],[-771,676],[-746,762],[-720,848],[-693,934],[-658,1017],[-619,1098],[-576,1177],[-531,1255],[-479,1328],[-424,1400],[-367,1469],[-308,1537],[-244,1600],[-176,1660],[-105,1715],[-31,1765],[44,1816],[118,1867],[192,1918],[266,1969],[348,2006],[433,1986],[484,1915],[477,1826],[457,1738],[437,1650],[417,1563],[399,1475],[380,1387],[362,1299],[343,1211],[325,1122],[306,1034],[288,946],[269,858],[245,772],[221,685],[196,599],[169,513],[142,427],[114,341],[86,256],[57,171],[29,85]]}};
+const MAPS=['oval','vegas','monaco','monza','silverstone','spa','suzuka','yas','jeddah'];
 const DS=10,VMAX=520,ACC=330,BRAKE=640,LAT_AI=820,BRAKE_AI=470,KMH=.6,EASY_SPREAD=2.2,EASY_AI=.97;
 const KERB=24,PIT_IDX=34,LIM=80/KMH,PIT_SVC=2.4,WEAR=1.5e-5;
 const ME={name:'나',c1:'#e8322a',c2:'#ffffff',helm:'#ffd23f'};
@@ -248,7 +258,7 @@ const texRoad=ctex(256,512,(g,w,h)=>{g.fillStyle='#55585e';g.fillRect(0,0,w,h);n
   g.fillStyle='#f4f4f0';g.fillRect(w*.035,0,w*.03,h);g.fillRect(w*.935,0,w*.03,h);},[1,1]);
 const texKerb=ctex(64,128,(g,w,h)=>{g.fillStyle='#e8322a';g.fillRect(0,0,w,h);g.fillStyle='#f6f6f6';g.fillRect(0,h/2,w,h/2);g.fillStyle='rgba(0,0,0,.08)';g.fillRect(0,0,w*.18,h);});
 const texGravel=ctex(256,256,(g,w,h)=>{g.fillStyle='#d9c79c';g.fillRect(0,0,w,h);noise(g,w,h,9000,['#cbb88b','#e6d6ae','#bfa979','#d1bf93','#efe3c2'],2.2);});
-const texRunoff=ctex(256,256,(g,w,h)=>{g.fillStyle='#45434f';g.fillRect(0,0,w,h);noise(g,w,h,7000,['#3e3c47','#4d4b57','#43414c'],2);g.fillStyle='rgba(255,95,210,.5)';for(let y=0;y<h;y+=64)g.fillRect(0,y,w,10);});
+const mkRunoff=st=>ctex(256,256,(g,w,h)=>{g.fillStyle='#45434f';g.fillRect(0,0,w,h);noise(g,w,h,7000,['#3e3c47','#4d4b57','#43414c'],2);g.fillStyle=st;for(let y=0;y<h;y+=64)g.fillRect(0,y,w,10);});const texRunoff=mkRunoff('rgba(255,95,210,.5)');
 const texPit=ctex(256,256,(g,w,h)=>{g.fillStyle='#606369';g.fillRect(0,0,w,h);noise(g,w,h,8000,['#55585e','#6b6e75','#5a5d63'],1.6);});
 function boardTex(txt,col,neon){return ctex(2048,64,(g,w,h)=>{const n=txt.length,pw=w/n;for(let i=0;i<n;i++){g.fillStyle=col[i][0];g.fillRect(i*pw,0,pw,h);g.font='700 38px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';
   if(neon){g.shadowColor=col[i][1];g.shadowBlur=14;}g.fillStyle=col[i][1];g.fillText(txt[i],i*pw+pw/2,h/2+2);g.shadowBlur=0;g.fillStyle='rgba(0,0,0,.18)';g.fillRect(i*pw,0,3,h);}});}
@@ -390,18 +400,20 @@ function buildWorld(id){
   T.open=new Uint8Array(N);if(T.brg){const lo=T.brg.lo,R2=(HW+KERB+34)**2;for(let d=-150;d<=150;d++){const i=wi(T.brg.up+d);if(T.H[i]<1)continue;let hit=false;for(let l=-(T.BL[i]+40);l<=T.BR[i]+40&&!hit;l+=12){const p=at(i,l);for(let e=-130;e<=130;e+=2){const q=wi(lo+e),dx=p[0]-T.X[q],dz=p[1]-T.Y[q];if(dx*dx+dz*dz<R2){hit=true;break;}}}if(hit)T.open[i]=1;}}
   cx0=(T.minX+T.maxX)/2;cy0=(T.minY+T.maxY)/2;world=new TH.Group();scene.add(world);lights=[];people=[];anim=[];miniPath=null;
   const night=DEF.night;
-  if(night){skyU.top.value.setRGB(.02,.02,.07);skyU.hor.value.setRGB(.2,.08,.26);skyU.glow.value.setRGB(.55,.2,.4);skyU.sunK.value=0;scene.fog.color.set(0x1d1530);scene.fog.near=500;scene.fog.far=4600;
+  if(night&&DEF.ncfg){const c=DEF.ncfg;skyU.top.value.setRGB(...c.top);skyU.hor.value.setRGB(...c.hor);skyU.glow.value.setRGB(...c.glow);skyU.sunK.value=0;scene.fog.color.set(c.fog);scene.fog.near=c.fn;scene.fog.far=c.ff;
+    hemi.color.set(c.hemi);hemi.groundColor.set(c.hg);hemi.intensity=c.hi;sun.color.set(c.sun);sun.intensity=c.si;}
+  else if(night){skyU.top.value.setRGB(.02,.02,.07);skyU.hor.value.setRGB(.2,.08,.26);skyU.glow.value.setRGB(.55,.2,.4);skyU.sunK.value=0;scene.fog.color.set(0x1d1530);scene.fog.near=500;scene.fog.far=4600;
     hemi.color.set(0x9a8cff);hemi.groundColor.set(0x2a2040);hemi.intensity=.62;sun.color.set(0xcfd8ff);sun.intensity=.55;}
   else{const sk=DEF.sky||{};skyU.top.value.setRGB(...(sk.top||[.18,.45,.86]));skyU.hor.value.setRGB(...(sk.hor||[.84,.93,.98]));skyU.glow.value.setRGB(0,0,0);skyU.sunK.value=sk.sunK!=null?sk.sunK:1;scene.fog.color.set(sk.fog||0xcfe6f5);scene.fog.near=sk.fn||900;scene.fog.far=sk.ff||5200;
     hemi.color.set(sk.hemi||0xdcefff);hemi.groundColor.set(sk.hg||0x5b7a43);hemi.intensity=sk.hi||.78;sun.color.set(0xfff0d8);sun.intensity=sk.si||1.05;}
-  document.body.style.background=night?'#120d22':'#9fd3f5';
+  document.body.style.background=night?(DEF.ncfg?DEF.ncfg.bg:'#120d22'):'#9fd3f5';
   if(DEF.terrain)buildTerrain();
   {const sea=DEF.terrain==='sea',g=new TH.Mesh(new TH.PlaneGeometry(16000,16000),sea?new TH.MeshStandardMaterial({color:0x1f78b0,roughness:.28,metalness:.15}):new TH.MeshLambertMaterial({map:night?texCity:texGrass,color:DEF.gTint||0xffffff}));g.rotation.x=-Math.PI/2;g.position.set(cx0,sea?-4:DEF.terrain?GMIN-60:0,cy0);g.receiveShadow=true;add(g);}
   layer(strip(0,N,-HW,HW,.2,.2,220),new TH.MeshStandardMaterial({map:texRoad,roughness:night?.7:.92,metalness:0}),2);
   if(T.hasH)buildBed();
   // 연석 + 바깥 자갈(낮) / 줄무늬 아스팔트(밤 시가지)
   {const segs=[];let on=false,s0=0;for(let i=0;i<=N;i++){const k=i%N,c=T.K[k]>.0009;if(c&&!on){on=true;s0=i;}if((!c||i===N)&&on){on=false;segs.push([s0-3,i+3]);}}
-    const km=new TH.MeshStandardMaterial({map:texKerb,roughness:.7}),rm=new TH.MeshLambertMaterial({map:night?texRunoff:texGravel});
+    const km=new TH.MeshStandardMaterial({map:texKerb,roughness:.7}),rm=new TH.MeshLambertMaterial({map:night?(DEF.ncfg?(DEF._ro||(DEF._ro=mkRunoff(DEF.ncfg.ro))):texRunoff):texGravel});
     for(const[a,b]of segs){layer(strip(a,b,HW,HW+KERB,.45,.45,40),km,4);layer(strip(a,b,-HW-KERB,-HW,.45,.45,40),km,4);
       let s=0;for(let i=a;i<=b;i++)s+=T.KS[(i+N)%N];const out=s>0?-1:1;if(b-a<12)continue;
       if(out>0){const j0=pj((a+N)%N),j1=pj((b+N)%N);if((j0>=E0-10&&j0<=X1+10)||(j1>=E0-10&&j1<=X1+10))continue;}
@@ -424,10 +436,10 @@ function buildWorld(id){
   {const m=new TH.MeshStandardMaterial({map:texChk,roughness:.8});const g=strip(0,2,-HW,HW,.5,.5,DS*2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*Math.round(HW/10),uv.getY(i));layer(g,m,6);
     const wm=new TH.MeshBasicMaterial({color:0xf2f2f2});for(let gpos=0;gpos<8;gpos++){const k=(N-4-gpos*8+N)%N,s=gpos%2?1:-1;layer(strip(k,k+1,s*HW*.35-22,s*HW*.35+22,.5,.5,DS),wm.clone(),6);}}
   // 벽(광고판): 왼쪽 전체 · 오른쪽은 피트 구간을 비우고 피트 바깥 벽 + 피트 벽(트랙과 피트 길 사이)
-  {const bt=night?texBoardNight:DEF.boards?(DEF._bt||(DEF._bt=boardTex(DEF.boards.map(b=>b[0]),DEF.boards.map(b=>[b[1],b[2]]),false))):texBoardDay,wm=new TH.MeshStandardMaterial({map:bt,roughness:.6,side:TH.DoubleSide,emissive:night?0xffffff:0x000000,emissiveMap:night?bt:null,emissiveIntensity:night?.85:0});
+  {const bt=DEF.boards?(DEF._bt||(DEF._bt=boardTex(DEF.boards.map(b=>b[0]),DEF.boards.map(b=>[b[1],b[2]]),!!night))):night?texBoardNight:texBoardDay,wm=new TH.MeshStandardMaterial({map:bt,roughness:.6,side:TH.DoubleSide,emissive:night?0xffffff:0x000000,emissiveMap:night?bt:null,emissiveIntensity:night?.85:0});
     const capM=new TH.MeshLambertMaterial({color:night?0x8a8698:0xe9ecef});
     const am=DEF.armco?new TH.MeshStandardMaterial({map:texArmco,roughness:.45,metalness:.45,side:TH.DoubleSide}):null;
-    const mk=(i0,i1,L,mm)=>{const f=typeof L==='function'?L:()=>L,sg=Math.sign(f(i0));const o=add(new TH.Mesh(wallUp(strip(i0,i1,f,f,0,0,mm?60:1400),13),mm||wm));o.castShadow=!night;o.receiveShadow=true;add(new TH.Mesh(strip(i0,i1,i=>f(i)-1.5*sg,i=>f(i)+1.5*sg,13.2,13.2,40),capM));};
+    const mk=(i0,i1,L,mm)=>{const f=typeof L==='function'?L:()=>L,sg=Math.sign(f(i0));const o=add(new TH.Mesh(wallUp(strip(i0,i1,f,f,0,0,mm?60:1400),DEF.wallH||13),mm||wm));o.castShadow=!night;o.receiveShadow=true;add(new TH.Mesh(strip(i0,i1,i=>f(i)-1.5*sg,i=>f(i)+1.5*sg,13.2,13.2,40),capM));};
     const BLf=i=>-T.BL[wi(i)],BRf=i=>T.BR[wi(i)];mk(0,N,BLf,am);mk(X1,N+E0,BRf,am);mk(E0,E1,PIT_OFF+30);mk(X0,X1,PIT_OFF+30);
     wallQuad(E0,PIT_OFF+30,T.BR[wi(E0)],13,wm);wallQuad(X1,PIT_OFF+30,T.BR[wi(X1)],13,wm);
     const pw=new TH.MeshStandardMaterial({color:night?0xbfc3cc:0xdfe3e8,roughness:.8,side:TH.DoubleSide});add(new TH.Mesh(wallUp(strip(E1,X0,HW+KERB+3,HW+KERB+3,0,0,80),9),pw));add(new TH.Mesh(wallUp(strip(E1,X0,HW+KERB+7,HW+KERB+7,0,0,80),9),pw));add(new TH.Mesh(strip(E1,X0,HW+KERB+3,HW+KERB+7,9.1,9.1,80),capM));
@@ -439,7 +451,7 @@ function buildWorld(id){
     for(let s=0;s<STEPS;s++){const la=-(l0+(l1-l0)*s/STEPS),lb=-(l0+(l1-l0)*(s+1)/STEPS),y=6+s*7;add(Object.assign(new TH.Mesh(strip(i0,i1,la,lb,y,y,60),mat),{receiveShadow:true}));add(new TH.Mesh(strip(i0,i1,la,la,y-7,y,60),mat));}
     add(new TH.Mesh(strip(i0,i1,-l1,-l1,0,6+STEPS*7+38,80),mat));
     const rm=new TH.MeshStandardMaterial({color:night?0x2a2640:0xf2f4f7,roughness:.5,side:TH.DoubleSide});const ro=add(new TH.Mesh(strip(i0-1,i1+1,-(l0-6),-(l1+4),6+STEPS*7+40,6+STEPS*7+34,80),rm));ro.castShadow=true;
-    if(night)add(new TH.Mesh(wallUp(strip(i0-1,i1+1,-(l0-6),-(l0-6),6+STEPS*7+31,6+STEPS*7+31,80),6+STEPS*7+34),new TH.MeshBasicMaterial({color:0xff5fd2,side:TH.DoubleSide})));
+    if(night)add(new TH.Mesh(wallUp(strip(i0-1,i1+1,-(l0-6),-(l0-6),6+STEPS*7+31,6+STEPS*7+31,80),6+STEPS*7+34),new TH.MeshBasicMaterial({color:DEF.ncfg?DEF.ncfg.neon[0]:0xff5fd2,side:TH.DoubleSide})));
     const pg=new TH.CylinderGeometry(1.6,1.6,1,8);for(let i=i0;i<=i1;i+=12){for(const l of[l0-4,l1]){const k=i%N,h=6+STEPS*7+38;const o=add(new TH.Mesh(pg,rm));o.scale.y=h;o.position.set(T.X[k]-T.NX[k]*l,h/2,T.Y[k]-T.NY[k]*l);}}
     const r=rng(9),cols=['#f4f4f4','#e8322a','#ffd23f','#2f6bff','#ff8a3d','#9be7ff','#36d98a','#ff7ac0','#7b3fe4','#13202c'];
     for(let s=0;s<STEPS;s++)for(let i=i0+.6;i<i1;i+=1.05+r()*.5){if(r()<.12)continue;const k=Math.floor(i)%N,f=i-Math.floor(i),k2=(k+1)%N;const la=-(l0+(l1-l0)*(s+.55)/STEPS)+(r()-.5)*2;
@@ -461,7 +473,7 @@ function buildWorld(id){
     const box=new TH.BoxGeometry(3,10,7);for(let i=0;i<5;i++){const z0=(i-2)*13;const b=new TH.Mesh(box,gm);b.position.set(-3.5,70,z0);g.add(b);
       for(const yy of[73,67]){const l=new TH.Mesh(new TH.SphereGeometry(2.2,12,8),new TH.MeshBasicMaterial({color:0x3a0d0d}));l.position.set(-5.2,yy,z0);g.add(l);lights.push({m:l,i});}}}
   AVOID=[];if(DEF.theme==='monza'){const sp=DEF._bank!==undefined?DEF._bank:(DEF._bank=freeSpot(330));if(sp)AVOID.push({x:sp.x,z:sp.z,r:Math.min(420,sp.d-130)+70});}
-  if(night)buildVegas();else buildDay(DEF.day||{});
+  if(night){WET=null;if(FEATN[DEF.theme+'Pre'])FEATN[DEF.theme+'Pre']();buildVegas();}else buildDay(DEF.day||{});
   if(FEAT[DEF.theme])FEAT[DEF.theme]();if(DEF.signs)DEF.signs.forEach(q=>mkSign(q[0],q[1]));
   buildCrowd(lite?Math.floor(people.length*.45):people.length);
   rn.shadowMap.enabled=!lite&&!night;sun.castShadow=!lite&&!night;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
@@ -488,34 +500,35 @@ function buildDay(o){const list=[];const r=rng(DEF.seed),NT=o.n||300,EX=o.ex||14
 function buildVegas(){const r=rng(DEF.seed),list=[];
   for(let a=0;a<1600&&list.length<300;a++){const x=T.minX-500+r()*(T.maxX-T.minX+1000),y=T.minY-500+r()*(T.maxY-T.minY+1000);
     let dm=1e18,im=0;for(let i=0;i<N;i+=3){const dx=x-T.X[i],dy=y-T.Y[i],d=dx*dx+dy*dy;if(d<dm){dm=d;im=i;}}
-    const sz=28+r()*30;if(dm<(HW+150+sz*.8)**2)continue;if((im<80||im>N-10)&&dm<(HW+300)**2)continue;list.push({x,y,w:sz*1.6,d:sz*1.6,h:40+r()*140,a:r()*TAU});}
+    const sz=28+r()*30;if(dm<(HW+150+sz*.8)**2)continue;if((im<80||im>N-10)&&dm<(HW+300)**2)continue;if(WET&&WET(x,y,sz*1.2))continue;list.push({x,y,w:sz*1.6,d:sz*1.6,h:40+r()*140,a:r()*TAU});}
   const near=(x,y,lim)=>{for(let i=0;i<N;i+=4){const dx=x-T.X[i],dy=y-T.Y[i];if(dx*dx+dy*dy<lim*lim)return true;}return false;};
-  const r2=rng(41);for(let i=0;i<N;i+=22){for(const sd of[-1,1]){if(r2()<.35)continue;const lat=sd*(BARRIER+190+r2()*260);const p=at(i,lat);if(near(p[0],p[1],BARRIER+150))continue;
+  const r2=rng(41);for(let i=0;i<N;i+=22){for(const sd of[-1,1]){if(r2()<.35)continue;const lat=sd*(BARRIER+190+r2()*260);const p=at(i,lat);if(near(p[0],p[1],BARRIER+150))continue;if(WET&&WET(p[0],p[1],120))continue;
       list.push({x:p[0],y:p[1],w:90+r2()*90,d:70+r2()*80,h:160+r2()*340,a:-T.A[i],tall:1});}}
-  for(let i=0;i<70;i++){const ang=r2()*TAU,d=3000+r2()*1500;list.push({x:cx0+Math.cos(ang)*d*1.15,y:cy0+Math.sin(ang)*d,w:120+r2()*160,d:120+r2()*160,h:200+r2()*600,a:r2()*TAU,tall:1});}
+  for(let i=0;i<70;i++){const ang=r2()*TAU,d=3000+r2()*1500;if(WET&&WET(cx0+Math.cos(ang)*d*1.15,cy0+Math.sin(ang)*d,200))continue;list.push({x:cx0+Math.cos(ang)*d*1.15,y:cy0+Math.sin(ang)*d,w:120+r2()*160,d:120+r2()*160,h:200+r2()*600,a:r2()*TAU,tall:1});}
   const use=lite?list.filter((t,i)=>i%2===0||t.tall):list;
   const bm=new TH.MeshLambertMaterial({color:0xffffff,emissive:0xffffff,emissiveMap:texWin,emissiveIntensity:1});
   const bg=new TH.BoxGeometry(1,1,1);bg.translate(0,.5,0);const B=new TH.InstancedMesh(bg,bm,use.length);
   const NE=new TH.InstancedMesh(new TH.BoxGeometry(1,1,1),new TH.MeshBasicMaterial({color:0xffffff}),use.length*2);
-  const m=new TH.Matrix4(),q=new TH.Quaternion(),s=new TH.Vector3(),p=new TH.Vector3(),c=new TH.Color(),e=new TH.Euler();const neon=['#ff5fd2','#5ef2ff','#ffd23f','#ff8a3d','#7dff8a','#b06bff'];
-  use.forEach((t,i)=>{e.set(0,t.a,0);q.setFromEuler(e);m.compose(p.set(t.x,0,t.y),q,s.set(t.w,t.h,t.d));B.setMatrixAt(i,m);c.setHSL(.7+r2()*.15,.25,.16+r2()*.12);B.setColorAt(i,c);
+  const m=new TH.Matrix4(),q=new TH.Quaternion(),s=new TH.Vector3(),p=new TH.Vector3(),c=new TH.Color(),e=new TH.Euler();const NC=DEF.ncfg,neon=NC?NC.neon:['#ff5fd2','#5ef2ff','#ffd23f','#ff8a3d','#7dff8a','#b06bff'];
+  use.forEach((t,i)=>{e.set(0,t.a,0);q.setFromEuler(e);m.compose(p.set(t.x,0,t.y),q,s.set(t.w,t.h,t.d));B.setMatrixAt(i,m);if(NC)c.setHSL(NC.bh+r2()*.06,NC.bs,NC.bl+r2()*.12);else c.setHSL(.7+r2()*.15,.25,.16+r2()*.12);B.setColorAt(i,c);
     const nc=neon[(r2()*neon.length)|0];for(let j=0;j<2;j++){const y=j?t.h*(.45+r2()*.3):t.h-2;m.compose(p.set(t.x,y,t.y),q,s.set(t.w*1.04,j?2.2:4,t.d*1.04));NE.setMatrixAt(i*2+j,m);c.set(nc);NE.setColorAt(i*2+j,c);}});
   B.instanceColor.needsUpdate=true;NE.instanceColor.needsUpdate=true;add(B);add(NE);
   // 가로등(트랙 위로 팔이 나온 모양) + 불빛 번짐 + 바닥 빛 웅덩이
   const poles=[];for(let i=0;i<N;i+=14)for(const sd of[-1,1]){const j=pj(i);if(sd>0&&j>=E0-4&&j<=X1+4)continue;if(sd<0&&i>=0&&i<=70)continue;poles.push([i,sd]);}
   const pm=new TH.MeshStandardMaterial({color:0x5b5f68,roughness:.5,metalness:.6});const PG=new TH.CylinderGeometry(1.2,1.6,1,6);PG.translate(0,.5,0);
-  const PL=new TH.InstancedMesh(PG,pm,poles.length),AR=new TH.InstancedMesh(new TH.BoxGeometry(1.2,1.4,1),pm,poles.length),HD=new TH.InstancedMesh(new TH.BoxGeometry(10,1.6,4),new TH.MeshBasicMaterial({color:0xfff3d6}),poles.length);
-  const gl=[],pools=new TH.InstancedMesh(new TH.PlaneGeometry(1,1),new TH.MeshBasicMaterial({map:texGlow,color:0xffd9a0,transparent:true,opacity:.4,blending:TH.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-16}),poles.length);
+  const PL=new TH.InstancedMesh(PG,pm,poles.length),AR=new TH.InstancedMesh(new TH.BoxGeometry(1.2,1.4,1),pm,poles.length),HD=new TH.InstancedMesh(new TH.BoxGeometry(10,1.6,4),new TH.MeshBasicMaterial({color:NC?NC.lamp:0xfff3d6}),poles.length);
+  const gl=[],pools=new TH.InstancedMesh(new TH.PlaneGeometry(1,1),new TH.MeshBasicMaterial({map:texGlow,color:NC?NC.pool:0xffd9a0,transparent:true,opacity:.4,blending:TH.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-16}),poles.length);
   const H=62,arm=34;poles.forEach(([i,sd],n)=>{const k=i%N,lat=sd*((sd>0?T.BR[k]:T.BL[k])+6);e.set(0,-T.A[k],0);q.setFromEuler(e);
     const pp=at(k,lat);m.compose(p.set(pp[0],0,pp[1]),q,s.set(1,H,1));PL.setMatrixAt(n,m);
     const ap=at(k,lat-sd*arm/2);m.compose(p.set(ap[0],H,ap[1]),q,s.set(1,1,arm));AR.setMatrixAt(n,m);
     const hp=at(k,lat-sd*arm);m.compose(p.set(hp[0],H-1.5,hp[1]),q,s.set(1,1,1));HD.setMatrixAt(n,m);gl.push(hp[0],H-4,hp[1]);
     const fp=at(k,lat-sd*(arm+10));m.makeRotationX(-Math.PI/2);m.scale(s.set(150,150,1));m.setPosition(fp[0],.6,fp[1]);pools.setMatrixAt(n,m);});
   add(PL);add(AR);add(HD);add(pools);
-  const gg=new TH.BufferGeometry();gg.setAttribute('position',new TH.Float32BufferAttribute(gl,3));add(new TH.Points(gg,new TH.PointsMaterial({map:texGlow,color:0xffe2b0,size:46,transparent:true,blending:TH.AdditiveBlending,depthWrite:false})));
+  const gg=new TH.BufferGeometry();gg.setAttribute('position',new TH.Float32BufferAttribute(gl,3));add(new TH.Points(gg,new TH.PointsMaterial({map:texGlow,color:NC?NC.lamp:0xffe2b0,size:46,transparent:true,blending:TH.AdditiveBlending,depthWrite:false})));
   {const sp=[];const r3=rng(7);for(let i=0;i<900;i++){const a=r3()*TAU,y=.08+r3()*.92,rr=Math.sqrt(1-y*y);sp.push(Math.cos(a)*rr*7000,y*7000,Math.sin(a)*rr*7000);}
     const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(sp,3));const st=new TH.Points(g,new TH.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:.8}));st.userData.follow=1;st.frustumCulled=false;add(st);}
-  {const mo=new TH.Sprite(new TH.SpriteMaterial({map:texGlow,color:0xf4f1ff,fog:false,transparent:true}));mo.scale.set(600,600,1);mo.userData.follow=2;add(mo);}
+  if(!NC||NC.moon){const mo=new TH.Sprite(new TH.SpriteMaterial({map:texGlow,color:0xf4f1ff,fog:false,transparent:true}));mo.scale.set(600,600,1);mo.userData.follow=2;add(mo);}
+  if(FEATN[DEF.theme]){FEATN[DEF.theme]();return;}
   {const k=Math.floor(N*.42),pp=at(k,-(BARRIER+520));const gm=new TH.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'uniform float t;varying vec3 p;void main(){float a=atan(p.z,p.x)*3.+t*.6,b=p.y*6.-t*.9;vec3 c=.5+.5*cos(vec3(0.,2.,4.)+a+b*.4+t*.3);float dots=step(.35,fract(a*6.)*fract(b*3.));gl_FragColor=vec4(c*(.55+.45*dots),1.);}'});
     const o=add(new TH.Mesh(new TH.SphereGeometry(170,40,28),gm));o.position.set(pp[0],150,pp[1]);anim.push(dt=>gm.uniforms.t.value+=dt);}
@@ -588,6 +601,81 @@ function mkFerris(x,z,ry,y0){const g=new TH.Group();g.position.set(x,y0||0,z);g.
   anim.push(dt=>{wh.rotation.z+=dt*.05;});return g;}
 /* 가장 빈 땅 찾기(장식 놓을 곳) */
 function freeSpot(minD){let best=null,bd=0;const x0=T.minX-200,x1=T.maxX+200,z0=T.minY-200,z1=T.maxY+200;for(let x=x0;x<=x1;x+=140)for(let z=z0;z<=z1;z+=140){const d=distT(x,z);if(d>bd&&d<minD*3){bd=d;best=[x,z];}}return bd>minD?{x:best[0],z:best[1],d:bd}:null;}
+/* ---------- 밤 서킷 꾸밈(아부다비·제다): 물 영역 · 서킷별 소품 ---------- */
+let WET=null,COAST=null;
+const nMat=(col)=>new TH.MeshBasicMaterial({color:col});
+function waterMat(col,em){return new TH.MeshStandardMaterial({color:col,emissive:em||0x000000,roughness:.18,metalness:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});}
+function signBoard(x,z,ry,y,w,h,txt,bg,fg){const tx=ctex(512,64,(q,ww,hh)=>{q.fillStyle=bg;q.fillRect(0,0,ww,hh);q.fillStyle=fg;q.font='700 34px "Chakra Petch","IBM Plex Sans KR",sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(txt,ww/2,hh/2+2);});
+  for(const f of[0,Math.PI]){const o=add(new TH.Mesh(new TH.PlaneGeometry(w,h),new TH.MeshBasicMaterial({map:tx})));o.position.set(x,y,z);o.rotation.y=ry+f;}}
+/* 직선에 가까운 구간 찾기(피트·출발선 피함) */
+function straightSeg(len,f0,f1){let best=-1,bs=1e9;for(let k=Math.floor(N*f0);k<Math.floor(N*f1);k+=2){const j=pj(k);if(j>=E0-30&&j<=X1+30)continue;let sc=0;for(let d=0;d<len;d++)sc+=Math.abs(T.K[wi(k+d)]);if(sc<bs){bs=sc;best=k;}}return best;}
+const FEATN={
+  /* 아부다비: 서킷 안쪽 빈 곳을 마리나(물)로 */
+  yasPre(){const sp=freeSpot(330);DEF._lake=null;if(!sp)return;const a=Math.min(880,sp.d-100),b=a*.72;DEF._lake=[sp.x,sp.z,a,b];
+    WET=(x,z,pad)=>((x-sp.x)/(a+pad+380))**2+((z-sp.z)/(b+pad+380))**2<1;},
+  yas(){const r=rng(DEF.seed+9),m=new TH.Matrix4(),q=new TH.Quaternion(),s=new TH.Vector3(),p=new TH.Vector3(),e=new TH.Euler(),c=new TH.Color();
+    // 마리나 물 + 요트(불 켜진 창) + 부두
+    const lk=DEF._lake;if(lk){const wg=new TH.CircleGeometry(1,72);wg.rotateX(-Math.PI/2);const w=add(new TH.Mesh(wg,waterMat(0x3a6fb0,0x1d3f78)));w.scale.set(lk[2],1,lk[3]);w.position.set(lk[0],.4,lk[1]);
+      const ys=[];for(let a=0;a<900&&ys.length<(lite?16:30);a++){const an=r()*TAU,rr=Math.sqrt(r())*.8,x=lk[0]+Math.cos(an)*lk[2]*rr,z=lk[1]+Math.sin(an)*lk[3]*rr;if(ys.some(o=>Math.hypot(o[0]-x,o[1]-z)<95))continue;ys.push([x,z,.8+r()*.9,r()*TAU,r()<.4]);}
+      const HU=new TH.InstancedMesh(new TH.BoxGeometry(60,9,18),M('#f4f6fa',.4),ys.length),CA=new TH.InstancedMesh(new TH.BoxGeometry(30,8,13),new TH.MeshBasicMaterial({color:0xffe9b8}),ys.length),ST=new TH.InstancedMesh(new TH.BoxGeometry(62,1.6,19),nMat(0x5ef2ff),ys.length);
+      const sail=ys.filter(o=>o[4]),MA=new TH.InstancedMesh(new TH.CylinderGeometry(.8,.8,80,6),M('#d9dde3',.4,.5),Math.max(1,sail.length)),TL=[];
+      ys.forEach((t,i)=>{e.set(0,t[3],0);q.setFromEuler(e);m.compose(p.set(t[0],3,t[1]),q,s.set(t[2],1,t[2]));HU.setMatrixAt(i,m);m.compose(p.set(t[0],-1.2,t[1]),q,s.set(t[2],1,t[2]));ST.setMatrixAt(i,m);
+        const o=new TH.Vector3(-6*t[2],10,0).applyQuaternion(q);m.compose(p.set(t[0]+o.x,10,t[1]+o.z),q,s.set(t[2],1,t[2]));CA.setMatrixAt(i,m);});
+      sail.forEach((t,i)=>{m.makeTranslation(t[0],46,t[1]);MA.setMatrixAt(i,m);TL.push(t[0],86,t[1]);});MA.count=sail.length;add(HU);add(CA);add(ST);add(MA);
+      if(TL.length){const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(TL,3));add(new TH.Points(g,new TH.PointsMaterial({map:texGlow,color:0xff6b6b,size:18,transparent:true,blending:TH.AdditiveBlending,depthWrite:false})));}
+      const pm=M('#8f97a6',.8);for(let i=0;i<6;i++){const an=i/6*TAU+r()*.4,len=lk[2]*.32,x=lk[0]+Math.cos(an)*(lk[2]-len/2),z=lk[1]+Math.sin(an)*(lk[3]-len/2*lk[3]/lk[2]);const o=add(new TH.Mesh(new TH.BoxGeometry(len,3,12),pm));o.position.set(x,1.5,z);o.rotation.y=-an;}
+      signBoard(lk[0],lk[1]+lk[3]*.15,0,40,150,18,'⛵ MARINA · 마리나','#0e1630','#5ef2ff');}
+    // 색이 바뀌는 호텔: 트랙 위를 덮는 격자 지붕 + 양쪽 건물
+    {const k0=straightSeg(40,.6,.95);if(k0>=0){const k1=k0+40,km=k0+20,lw=i=>-(T.BL[wi(i)]+80),rw=i=>T.BR[wi(i)]+80;
+      const gt=ctex(256,256,(q,w,h)=>{q.fillStyle='rgba(0,0,0,0)';q.clearRect(0,0,w,h);q.strokeStyle='#fff';q.lineWidth=7;for(let i=-w;i<w*2;i+=32){q.beginPath();q.moveTo(i,0);q.lineTo(i+h,h);q.stroke();q.beginPath();q.moveTo(i,h);q.lineTo(i+h,0);q.stroke();}});
+      gt.wrapS=gt.wrapT=TH.RepeatWrapping;gt.repeat.set(4,1);gt.needsUpdate=true;
+      const cm=new TH.MeshBasicMaterial({map:gt,color:0x5ef2ff,transparent:true,side:TH.DoubleSide,depthWrite:false});const ca=add(new TH.Mesh(strip(k0-2,k1+2,lw,rw,104,104,60),cm));
+      const cm2=new TH.MeshBasicMaterial({color:0x5ef2ff,transparent:true,opacity:.16,side:TH.DoubleSide,depthWrite:false});add(new TH.Mesh(strip(k0-2,k1+2,lw,rw,103,103,60),cm2));
+      let tt=0;anim.push(dt=>{tt+=dt;c.setHSL((tt*.05)%1,.85,.6);cm.color.copy(c);cm2.color.copy(c);});
+      const bm=new TH.MeshLambertMaterial({color:0xd8e2ef,emissive:0xffffff,emissiveMap:texWin,emissiveIntensity:.9});
+      for(const sd of[-1,1]){const kk=wi(km),lat=sd*((sd>0?T.BR[kk]:T.BL[kk])+60),pp=at(kk,lat),bx=new TH.Mesh(new TH.BoxGeometry(400,96,70),bm);bx.position.set(pp[0],48,pp[1]);bx.rotation.y=-T.A[kk];add(bx);}
+      signBoard(...at(km,0),-T.A[wi(km)]+Math.PI/2,90,120,14,'HOTEL · 색이 바뀌는 지붕','#0e1630','#ffffff');}}
+    // 피트 출구 터널(지붕 덮은 구간)
+    {const t0=X0-1,t1=X1+1,li=HW+KERB+8,lo=PIT_OFF+40,tm=new TH.MeshLambertMaterial({color:0x2b2f3a,side:TH.DoubleSide});
+      add(new TH.Mesh(wallUp(strip(t0,t1,lo,lo,0,0,80),26),tm));const rf=add(new TH.Mesh(strip(t0,t1,li,lo+3,26,26,80),new TH.MeshLambertMaterial({color:0x1d2029,side:TH.DoubleSide})));
+      layer(strip(t0,t1,li,lo,.7,.7,80),new TH.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.5,depthWrite:false}),8);
+      add(new TH.Mesh(strip(t0,t1,(li+lo)/2-1,(li+lo)/2+1,25.6,25.6,80),nMat(0x5ef2ff)));
+      const pp=at(t0,(li+lo)/2);signBoard(pp[0],pp[1],-T.A[wi(t0)]+Math.PI/2,31,70,10,'PIT EXIT · 터널','#0e1630','#ffd23f');}
+    // 해 질 녘: 지평선 위 큰 해(구름 없는 주황빛)
+    {const su=new TH.Sprite(new TH.SpriteMaterial({map:texGlow,color:0xffa060,fog:false,transparent:true}));su.scale.set(900,900,1);su.userData.follow=2;add(su);}
+  },
+  /* 제다: 서쪽이 바다(홍해) — 트랙 서쪽 끝을 따라 해안선 */
+  jeddahPre(){const B=200,z0=T.minY-2600,z1=T.maxY+2600,n=Math.ceil((z1-z0)/B)+1,cx=new Float32Array(n);
+    for(let b=0;b<n;b++){const z=z0+b*B;let mx=1e9;for(let i=0;i<N;i++)if(Math.abs(T.Y[i]-z)<420&&T.X[i]<mx)mx=T.X[i];cx[b]=(mx<1e9?mx:T.minX)-(BARRIER+170);}
+    const sm=new Float32Array(n);for(let b=0;b<n;b++){let a=1e9;for(let d=-2;d<=2;d++){const v=cx[Math.min(n-1,Math.max(0,b+d))];if(v<a)a=v;}sm[b]=a;}
+    COAST={z0,B,n,x:sm};const cAt=z=>{const f=Math.min(n-1.001,Math.max(0,(z-z0)/B)),b=f|0,t=f-b;return sm[b]*(1-t)+sm[b+1]*t;};COAST.at=cAt;
+    WET=(x,z,pad)=>x<cAt(z)+pad;},
+  jeddah(){const r=rng(DEF.seed+3),m=new TH.Matrix4(),q=new TH.Quaternion(),s=new TH.Vector3(),p=new TH.Vector3(),e=new TH.Euler();const C=COAST;if(!C)return;
+    // 바다 면
+    {const pos=[],idx=[];for(let b=0;b<C.n;b++){const z=C.z0+b*C.B,x=C.x[b];pos.push(x,.4,z,x-9000,.4,z);if(b>0){const o=(b-1)*2;idx.push(o,o+1,o+2,o+1,o+3,o+2);}}
+      const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();add(new TH.Mesh(g,waterMat(0x167a8a,0x0a4552)));
+      // 해안 산책로(밝은 띠) + 불 켜진 야자수
+      const pw=[],pi=[];for(let b=0;b<C.n;b++){const z=C.z0+b*C.B,x=C.x[b];pw.push(x+60,.5,z,x,.5,z);if(b>0){const o=(b-1)*2;pi.push(o,o+1,o+2,o+1,o+3,o+2);}}
+      const g2=new TH.BufferGeometry();g2.setAttribute('position',new TH.Float32BufferAttribute(pw,3));g2.setIndex(pi);add(new TH.Mesh(g2,new TH.MeshLambertMaterial({color:0x6d6a60,side:TH.DoubleSide})));
+      const pa=[];for(let z=T.minY-1500;z<T.maxY+1500;z+=120){const x=C.at(z)+30;if(!clearAt(x,z,BARRIER+40))continue;pa.push([x,z,r()*TAU,.8+r()*.4]);}
+      const PT=new TH.InstancedMesh(new TH.CylinderGeometry(1,1.5,1,6),M('#6e5a44',.9),pa.length),PL=new TH.InstancedMesh(new TH.BoxGeometry(1,1,1),new TH.MeshLambertMaterial({color:0x2f7a4e,emissive:0x0c3a24}),pa.length*6),GL=[];
+      pa.forEach((t,i)=>{const H=46*t[3];m.compose(p.set(t[0],H/2,t[1]),q.identity(),s.set(1,H,1));PT.setMatrixAt(i,m);GL.push(t[0],4,t[1]);for(let j=0;j<6;j++){const a=t[2]+j*TAU/6;e.set(0,a,-.38,'YXZ');q.setFromEuler(e);m.compose(p.set(t[0]+Math.cos(a)*9,H-2,t[1]-Math.sin(a)*9),q,s.set(22,1.2,6));PL.setMatrixAt(i*6+j,m);}});
+      add(PT);add(PL);if(GL.length){const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(GL,3));add(new TH.Points(g,new TH.PointsMaterial({map:texGlow,color:0x63e0b0,size:40,transparent:true,blending:TH.AdditiveBlending,depthWrite:false})));}}
+    // 바다 분수(아주 높은 물기둥) — 반짝이며 출렁임
+    {const zc=(T.minY+T.maxY)/2,xc=C.at(zc)-650,jm=new TH.MeshBasicMaterial({color:0xeafcff,transparent:true,opacity:.75,depthWrite:false});
+      const jet=add(new TH.Mesh(new TH.CylinderGeometry(5,9,1,12,1,true),jm));jet.position.set(xc,0,zc);
+      const top=add(new TH.Sprite(new TH.SpriteMaterial({map:texGlow,color:0xdffcff,transparent:true,blending:TH.AdditiveBlending,depthWrite:false})));
+      const base=add(new TH.Sprite(new TH.SpriteMaterial({map:texGlow,color:0x9ff0ff,transparent:true,opacity:.7,blending:TH.AdditiveBlending,depthWrite:false})));base.position.set(xc,20,zc);base.scale.set(160,60,1);
+      let tt=0;anim.push(dt=>{tt+=dt;const h=300+18*Math.sin(tt*1.7)+8*Math.sin(tt*5.3);jet.scale.set(1,h,1);jet.position.y=h/2;top.position.set(xc,h+10,zc);top.scale.set(110+10*Math.sin(tt*3),150,1);});
+      signBoard(C.at(zc)+40,zc,Math.PI/2,26,130,16,'⛲ 바다 분수 · RED SEA','#071a1c','#63e0b0');}
+    // 먼바다 배 불빛
+    {const L=[];for(let i=0;i<40;i++){const z=T.minY-2000+r()*(T.maxY-T.minY+4000),x=C.at(z)-1500-r()*4000;L.push(x,6+r()*10,z);}const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(L,3));
+      add(new TH.Points(g,new TH.PointsMaterial({map:texGlow,color:0xffe6b0,size:30,transparent:true,blending:TH.AdditiveBlending,depthWrite:false})));}
+    // 높은 벽 위 초록 불빛 띠
+    {const gm=nMat(0x63e0b0),H=DEF.wallH||13;for(const sd of[-1,1]){const f=i=>sd*((sd>0?T.BR[wi(i)]:T.BL[wi(i)])-.2);add(new TH.Mesh(strip(70,N-6,i=>f(i)-sd*.1,i=>f(i)-sd*.1,H+.2,H+1.4,80),gm));}}
+  }
+};
+
 const FEAT={
   monaco(){const r=rng(DEF.seed+5),stand=at(30,-(HW+185));
     // 바닷가 언덕 위 집들(크림·살구·분홍 벽 + 주황 지붕)
@@ -778,7 +866,7 @@ function showEnd(){if(pitOn()&&!me.pitted&&!me.pen){me.pen=10;me.finT+=10;}
   finishOrder.sort((a,b)=>a.finT-b.finT);const pos=finishOrder.indexOf(me)+1||cars.length;$('ovEnd').hidden=false;$('hud').hidden=true;engSet(0,false);
   $('rKick').textContent='RESULT · '+(DEF.kick||(DEF.night?'LAS VEGAS NIGHT':'SUNSHINE OVAL'));
   $('rBig').textContent=pos===1?'🏆 1위!':pos+'위';$('rStars').textContent=pos===1?'★★★':pos<=3?'★★☆':'★☆☆';
-  $('rMsg').textContent=(me.pen?'피트를 안 해서 +10초 벌칙! ':'')+(!me.fin?'다른 차가 다 들어와서 경기가 끝났어요. 핸들을 직접 돌리면 훨씬 빨라요!':pos===1?'우승! 운전석에서도 제일 빨라요!':pos<=3?'시상대에 올랐어요! 다음엔 1등 해 봐요.':'끝까지 잘 달렸어요! 벽에 덜 부딪히면 더 빨라요.');
+  $('rMsg').textContent=(me.pen?'피트를 안 해서 +10초 벌칙! ':'')+(!me.fin?'다른 차가 다 들어와서 경기가 끝났어요. 핸들을 직접 돌리면 훨씬 빨라요!':pos===1?'우승! 운전석에서도 제일 빨라요!':pos<=3?'시상대에 올랐어요! 다음엔 1등 해 봐요.':(hits?'끝까지 잘 달렸어요! 벽에 덜 부딪히면 더 빨라요.':'끝까지 잘 달렸어요! 벽에 한 번도 안 부딪혔어요. 다음엔 더 빨리!'));
   const best=me.laps.length?Math.min(...me.laps):0;$('rTot').textContent=fmt(me.finT)+(me.pen?' (+10초)':'');$('rLap').textContent=best?fmt(best):'-';
   $('rPit').textContent=!pitOn()?'없음 (3바퀴)':me.pitted?me.pitTime.toFixed(1)+'초':'안 함';$('rHit').textContent=hits+'번';$('rTop').textContent=Math.round(topV*KMH)+' km/h';
   $('rOrder').innerHTML=finishOrder.map((c,i)=>(i+1)+'. '+(c.me?'<b>나</b>':c.tm.name)).join(' · ');
@@ -923,7 +1011,7 @@ function optUi(){$('oLap').textContent='랩 수: '+LAPS+'바퀴'+(LAPS>3?' · �
   const lb=(SV.lapBy&&SV.lapBy[trk])||(trk==='oval'&&SV.lap),b=SV.best&&(SV.best[trk+'_'+LAPS+'_'+aiLv]||(trk==='oval'&&SV.best[LAPS+'_'+aiLv]));
   $('mRec').textContent=DEFS[trk].name+' · '+(lb?'가장 빠른 랩 '+fmt(lb):'아직 기록이 없어요')+(b?' · 이 설정 최고 '+fmt(b):'')+(SV.wins?' · 우승 '+SV.wins+'번':'');}
 const pickMap=id=>{if(trk===id)return;trk=id;SV.trk=id;saveS();buildWorld(trk);optUi();};
-$('maps').innerHTML=MAPS.map(id=>{const d=DEFS[id];return'<button data-m="'+id+'"'+(d.night?' class="vg"':d.mbg?' style="background:'+d.mbg+'"':'')+'>'+d.emo+' '+d.name+'<small>'+d.sub+'</small></button>';}).join('');
+$('maps').innerHTML=MAPS.map(id=>{const d=DEFS[id];return'<button data-m="'+id+'"'+(d.night?' class="vg"'+(d.mbg?' style="background:'+d.mbg+'"':''):d.mbg?' style="background:'+d.mbg+'"':'')+'>'+d.emo+' '+d.name+'<small>'+d.sub+'</small></button>';}).join('');
 [...$('maps').children].forEach(b=>b.onclick=()=>pickMap(b.dataset.m));
 $('oLap').onclick=()=>{LAPS=LAPS===3?5:3;SV.laps=LAPS;saveS();optUi();};
 $('oAi').onclick=()=>{aiLv=(aiLv+1)%3;SV.ai=aiLv;saveS();optUi();};
