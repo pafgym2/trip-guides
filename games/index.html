@@ -130,7 +130,15 @@ footer{grid-area:foot;text-align:center;margin:0}
 /* 20261220: 대장님 기기에서만 보이는 바로가기(지인 게임 MORUNG, 원본 링크). ?boss=1 로 켜고 ?boss=0 으로 끔 */
 (function(){var K='mongfam_boss';try{var q=new URLSearchParams(location.search).get('boss');if(q==='1')localStorage.setItem(K,'1');if(q==='0')localStorage.removeItem(K);
   if(q!==null)history.replaceState(null,'',location.pathname);
-  if(localStorage.getItem(K)==='1'){var t=document.getElementById('tileMorung');if(t)t.style.display='';}}catch(e){}})();
+  }catch(e){}
+  function on(){try{return localStorage.getItem(K)==='1';}catch(e){return false;}}
+  function show(){var t=document.getElementById('tileMorung');if(t)t.style.display=on()?'':'none';}
+  show();
+  /* 홈 화면 앱은 사파리와 저장공간이 따로라 주소로 못 켬 → 제목 '몽팸게임방'을 빠르게 5번 누르면 켜고/끔 */
+  var h=document.querySelector('h1'),n=0,tm;if(h)h.addEventListener('click',function(){n++;clearTimeout(tm);tm=setTimeout(function(){n=0;},1500);
+    if(n>=5){n=0;try{if(on())localStorage.removeItem(K);else localStorage.setItem(K,'1');}catch(e){}show();
+      var d=document.createElement('div');d.id='stampToast';d.textContent=on()?'🕊️ 아빠 게임 보이기':'🙈 아빠 게임 숨기기';document.body.appendChild(d);setTimeout(function(){d.remove();},1500);}});
+})();
 </script>
 <script src="games/ticket.js"></script>
 <script>
