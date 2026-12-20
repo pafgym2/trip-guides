@@ -115,6 +115,7 @@ footer{grid-area:foot;text-align:center;margin:0}
     <a class="tile" href="games/archery.html" style="--c:#8fd0f5"><img class="art" src="img/archery.webp" alt=""><span class="label"><span class="nm">텐텐 양궁</span></span></a>
     <a class="tile" href="games/sling.html" style="--c:#ffd0a6"><img class="art" src="img/sling.webp" alt=""><span class="label"><span class="nm">새총 비행기</span></span></a>
     <a class="tile" href="games/tree.html" style="--c:#1f3a78"><img class="art" src="img/tree.webp" alt=""><span class="label"><span class="nm">트리 꾸미기</span></span></a>
+    <a class="tile boss-only" id="tileMorung" href="https://morung-seoul.pages.dev/" rel="noopener" style="--c:#1d2533;display:none"><span class="tag">아빠</span><span class="art" style="display:flex;align-items:center;justify-content:center;font-size:44px">🕊️</span><span class="label"><span class="nm">비둘기 서울</span></span></a>
   </div>
 
   <div class="row learn">
@@ -125,6 +126,12 @@ footer{grid-area:foot;text-align:center;margin:0}
 
   <footer><button type="button" id="btnGate">🎟 티켓 · 📋 성적표</button></footer>
 </main>
+<script>
+/* 20261220: 대장님 기기에서만 보이는 바로가기(지인 게임 MORUNG, 원본 링크). ?boss=1 로 켜고 ?boss=0 으로 끔 */
+(function(){var K='mongfam_boss';try{var q=new URLSearchParams(location.search).get('boss');if(q==='1')localStorage.setItem(K,'1');if(q==='0')localStorage.removeItem(K);
+  if(q!==null)history.replaceState(null,'',location.pathname);
+  if(localStorage.getItem(K)==='1'){var t=document.getElementById('tileMorung');if(t)t.style.display='';}}catch(e){}})();
+</script>
 <script src="games/ticket.js"></script>
 <script>
 /* 오늘의 게임 + 오늘 도장 (첫 화면에서만 기록, 기기마다 따로 저장) */
