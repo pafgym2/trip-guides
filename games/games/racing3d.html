@@ -857,14 +857,72 @@ function pitUi(){const b=$('bPit');if(!me)return;b.classList.toggle('off',!pitOn
   b.textContent=!pitOn()?'PIT 없음':me.pit?'피트 중':me.pitReq?'BOX ✓ 이번 바퀴':me.pitted?'피트 완료 ✓':'PIT';}
 
 /* ---------- 소리 ---------- */
-let AC=null,eng=null,sndOn=SV.snd!==false;
+let AC=null,eng=null,sndOn=SV.snd!==false,OUTN=null,AIE=[],sGear=1,lastV=0,popT=0,blipT=1.2,blipU=0;
 function ac(){if(AC)return AC;try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}return AC;}
-function engStart(){const a=ac();if(!a||eng)return;const o1=a.createOscillator(),o2=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=900;g.gain.value=0;
-  o1.connect(f);o2.connect(f);f.connect(g);g.connect(a.destination);o1.start();o2.start();eng={o1,o2,f,g};}
-function engSet(v,on){if(!eng||!AC)return;const t=AC.currentTime,gr=gearOf(v),fr=(v-(gr-1)*68)/68,hz=70+fr*150+gr*14;eng.o1.frequency.setTargetAtTime(hz,t,.05);eng.o2.frequency.setTargetAtTime(hz*.5,t,.05);eng.f.frequency.setTargetAtTime(500+fr*900,t,.08);eng.g.gain.setTargetAtTime(on&&sndOn?.05+.05*(v/VMAX):0,t,.1);}
-function beep(f,d,type,vol){const a=ac();if(!a||!sndOn)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d+.02);}
-function noiseB(len,freq,vol){const a=ac();if(!a||!sndOn)return;const b=a.createBuffer(1,a.sampleRate*len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start();}
-function boostSnd(){const a=ac();if(!a||!sndOn)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(880,t+.55);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.11,t+.07);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.95);noiseB(.9,650,.4);}
+/* 소리 출구: 낮은 소리 자르기(폰 스피커 보호) → 압축 → 리미터(-3dB) → 전체 음량. 모든 소리가 여기로 모여요 */
+function mkMaster(a){const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=95;
+  const cp=a.createDynamicsCompressor();cp.threshold.value=-12;cp.knee.value=10;cp.ratio.value=4;cp.attack.value=.003;cp.release.value=.2;
+  const lm=a.createDynamicsCompressor();lm.threshold.value=-4;lm.knee.value=0;lm.ratio.value=20;lm.attack.value=.001;lm.release.value=.06;
+  const g=a.createGain();g.gain.value=.78;hp.connect(cp);cp.connect(lm);lm.connect(g);g.connect(a.destination);return hp;}
+function OUT(){const a=ac();if(!a)return null;if(!OUTN)OUTN=mkMaster(a);return OUTN;}
+const NZB={};function nzBuf(a){const k=a.sampleRate;if(NZB[k])return NZB[k];const b=a.createBuffer(1,k*2,k),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NZB[k]=b;}
+/* F1 V6 터보 하이브리드 느낌을 코드로 합성(녹음·외부 음원 없음).
+   점화 주파수 = rpm ÷ 60 × 3 (6기통 4행정) → 12,000rpm이면 600Hz. 배음 5개 + 부드러운 찌그러짐 + 금속성 강조(2~3kHz) + 배기 잡음 + 터보 휘슬 */
+function mkEngine(a,dest,o){o=o||{};const vol=o.vol||1,t0=a.currentTime;
+  const sum=a.createGain();sum.gain.value=.22;
+  const mk=(type,mul,gv,det)=>{const os=a.createOscillator();os.type=type;os.detune.value=det||0;os.frequency.value=230*mul;const gg=a.createGain();gg.gain.value=gv;os.connect(gg);gg.connect(sum);os.start(t0);return{os,mul};};
+  const V=[mk('sawtooth',1,.9,0),mk('square',2,.32,6),mk('sawtooth',.5,.42,-4),mk('sine',3,.28,0),mk('sawtooth',1.5,.16,3)];
+  const ws=a.createWaveShaper(),n=1024,cv=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*2.4)/Math.tanh(2.4);}ws.curve=cv;
+  const pk=a.createBiquadFilter();pk.type='peaking';pk.frequency.value=2500;pk.Q.value=2;pk.gain.value=7;
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.Q.value=.7;lp.frequency.value=2200;
+  const g=a.createGain();g.gain.value=0;
+  const pan=a.createStereoPanner?a.createStereoPanner():null;if(pan)pan.pan.value=o.pan||0;const tail=pan||dest;if(pan)pan.connect(dest);
+  sum.connect(ws);ws.connect(pk);pk.connect(lp);lp.connect(g);g.connect(tail);
+  const nz=a.createBufferSource();nz.buffer=nzBuf(a);nz.loop=true;const nb=a.createBiquadFilter();nb.type='bandpass';nb.Q.value=1.3;const ng=a.createGain();ng.gain.value=.04;nz.connect(nb);nb.connect(ng);ng.connect(lp);nz.start(t0);
+  const tw=a.createOscillator();tw.type='sine';tw.frequency.value=6000;const tg=a.createGain();tg.gain.value=0;tw.connect(tg);tg.connect(tail);tw.start(t0);
+  const E={on:false,rpm:4500,thr:0,lv:1,
+    tgt(){return this.on?vol*this.lv*(.16+.84*this.thr)*(.45+.55*Math.min(1,this.rpm/12000)):0;},
+    set(rpm,thr,t,tc){t=t==null?a.currentTime:t;tc=tc||.035;this.rpm=rpm;this.thr=thr;const f=rpm/20;
+      for(const v of V)v.os.frequency.setTargetAtTime(f*v.mul,t,tc);
+      lp.frequency.setTargetAtTime(800+rpm*.3+thr*2200,t,tc*1.5);pk.frequency.setTargetAtTime(1700+rpm*.1,t,.1);
+      nb.frequency.setTargetAtTime(f*4,t,tc);ng.gain.setTargetAtTime(.025+.08*thr,t,.05);
+      if(!(t<this.cutU))g.gain.setTargetAtTime(this.tgt(),t,.045);
+      tw.frequency.setTargetAtTime(2800+rpm*.45,t,.3);tg.gain.setTargetAtTime(this.on?vol*this.lv*.022*thr*Math.max(0,(rpm-7500)/4500):0,t,.35);},
+    pan(p,t){if(pan)pan.pan.setTargetAtTime(Math.max(-1,Math.min(1,p)),t==null?a.currentTime:t,.08);},
+    /* 업시프트: 아주 짧게 힘이 끊김(약 60ms) + 철컥 */
+    cut(t){t=t==null?a.currentTime:t;this.cutU=t+.06;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(this.tgt()*.03,t,.004);g.gain.setTargetAtTime(this.tgt(),t+.06,.02);this.click(t,.35);},
+    click(t,k){const s=a.createBufferSource();s.buffer=nzBuf(a);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=3800;f.Q.value=3;const gg=a.createGain();gg.gain.setValueAtTime(vol*this.lv*k,t);gg.gain.exponentialRampToValueAtTime(.0005,t+.03);s.connect(f);f.connect(gg);gg.connect(tail);s.start(t,Math.random(),.05);},
+    /* 감속할 때 배기 팝(따닥) */
+    pop(t){t=t==null?a.currentTime:t;const k=vol*this.lv*(.5+Math.random()*.5);const s=a.createBufferSource();s.buffer=nzBuf(a);const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=900+Math.random()*1600;f.Q.value=1.1;const gg=a.createGain();gg.gain.setValueAtTime(k*.9,t);gg.gain.exponentialRampToValueAtTime(.0005,t+.05+Math.random()*.04);s.connect(f);f.connect(gg);gg.connect(tail);s.start(t,Math.random(),.12);
+      const os=a.createOscillator();os.type='sine';os.frequency.setValueAtTime(170,t);os.frequency.exponentialRampToValueAtTime(70,t+.07);const og=a.createGain();og.gain.setValueAtTime(k*.5,t);og.gain.exponentialRampToValueAtTime(.0005,t+.08);os.connect(og);og.connect(tail);os.start(t);os.stop(t+.1);}};
+  return E;}
+/* 출발 신호음: 빨간불이 켜질 때마다 짧은 '삑' */
+function pip(a,dest,t,last){a=a||ac();dest=dest||OUT();if(!a||!dest||!sndOn)return;t=t==null?a.currentTime:t;const o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='square';o.frequency.value=last?1046:880;f.type='lowpass';f.frequency.value=3000;g.gain.setValueAtTime(.0005,t);g.gain.exponentialRampToValueAtTime(.16,t+.005);g.gain.setValueAtTime(.16,t+.1);g.gain.exponentialRampToValueAtTime(.0005,t+.16);o.connect(f);f.connect(g);g.connect(dest);o.start(t);o.stop(t+.18);}
+function engStart(){const a=ac();if(!a||eng)return;eng=mkEngine(a,OUT(),{vol:1});AIE=[mkEngine(a,OUT(),{vol:.3,pan:-.5}),mkEngine(a,OUT(),{vol:.3,pan:.5})];AIE.forEach((e,i)=>{e.bT=.6+i*.9;e.bU=0;});}
+function engSet(v,on){if(!eng||!AC)return;if(!on){eng.on=false;eng.set(eng.rpm,0);AIE.forEach(e=>{e.on=false;e.set(e.rpm,0);});}}
+const rpmOf=v=>{const gr=gearOf(v),fr=clamp((v-(gr-1)*68)/68,0,1);return v<5?9000:8600+fr*3400;};
+/* 매 프레임 소리: 그리드 공회전·회전수 올리기 → 불 켜지면 런치 회전수에서 떨림 → 출발 굉음·변속 끊김·감속 팝 + 주변 차 2대 */
+function sndTick(dt){if(!eng||!AC)return;const on=sndOn&&!paused&&(state==='race'||state==='count')&&!!me;eng.on=on;AIE.forEach(e=>e.on=on);
+  if(!on){eng.set(eng.rpm,0);AIE.forEach(e=>e.set(e.rpm,0));return;}
+  let rpm,thr;
+  if(state==='count'){const n=setLights.n||0;
+    if(n===0){blipT-=dt;if(blipT<=0){blipT=1+Math.random()*1.3;blipU=.3;}if(blipU>0){blipU-=dt;rpm=9800;thr=1;}else{rpm=4500+Math.sin(cdT*9)*90;thr=.22;}}
+    else{rpm=10200+Math.sin(cdT*21)*280+Math.random()*140;thr=.8;}
+    AIE.forEach((e,i)=>{e.lv=1;e.pan(i?.55:-.55);if(n===0){e.bT-=dt;if(e.bT<=0){e.bT=.8+Math.random()*1.5;e.bU=.25;}if(e.bU>0){e.bU-=dt;e.set(9400+i*300,1);}else e.set(4300+i*400+Math.sin(cdT*(7+i))*90,.2);}else e.set(10000+i*250+Math.sin(cdT*(17+i*4))*300,.8);});
+    sGear=1;lastV=0;}
+  else{const gr=gearOf(me.v);rpm=rpmOf(me.v);if(raceT<.45&&!me.pit)rpm=Math.max(rpm,11300);
+    const acc=(me.v-lastV)/Math.max(dt,1e-3);thr=me.fin?.25:(brake||acc<-60)?0:(acc>12||me.v>=VMAX*.96)?1:.45;if(me.lim)thr=.45;if(me.bstT>0)thr=1;
+    if(gr>sGear&&me.v>5)eng.cut();else if(gr<sGear&&!me.pit)eng.pop();sGear=gr;
+    if(thr===0&&rpm>9300&&!me.pit){popT-=dt;if(popT<=0){popT=.05+Math.random()*.18;eng.pop();}}else popT=0;
+    lastV=me.v;
+    const near=cars.filter(c=>!c.me).map(c=>({c,d:Math.hypot(c.x-me.x,c.y-me.y)})).sort((p,q)=>p.d-q.d);
+    const fx=Math.cos(me.h),fy=Math.sin(me.h);
+    AIE.forEach((e,i)=>{const p=near[i];if(!p){e.lv=0;e.set(e.rpm,0);return;}const c=p.c,dx=c.x-me.x,dy=c.y-me.y,side=-dx*fy+dy*fx,close=((me.v*fx-c.v*Math.cos(c.h))*dx+(me.v*fy-c.v*Math.sin(c.h))*dy)/Math.max(p.d,1);
+      e.lv=Math.pow(clamp(1-p.d/650,0,1),1.6);e.pan(side/160);const r=rpmOf(c.v)*(1+clamp(close/2600,-.08,.08));e.set(c.pit?6500:r,c.pit?.3:.85);});}
+  eng.set(rpm,thr);}
+function beep(f,d,type,vol){const a=ac();if(!a||!sndOn)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(OUT());o.start();o.stop(a.currentTime+d+.02);}
+function noiseB(len,freq,vol){const a=ac();if(!a||!sndOn)return;const b=a.createBuffer(1,a.sampleRate*len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(OUT());s.start();}
+function boostSnd(){const a=ac();if(!a||!sndOn)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(880,t+.55);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.11,t+.07);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(OUT());o.start(t);o.stop(t+.95);noiseB(.9,650,.4);}
 const thud=()=>noiseB(.25,300,.6),gun=()=>noiseB(.1,2600,.22);
 const say=t=>{if(sndOn)try{V.speak(t);}catch(e){}};
 
@@ -974,9 +1032,9 @@ function drsCheck(c,R){if(c.pit||c.lim||c.fin){c.drs=0;c.drsOpen=false;return;}c
 function update(dt){
   if(banT>0){banT-=dt;if(banT<=0)$('banner').classList.remove('on');}if(toT>0){toT-=dt;if(toT<=0)$('toast').classList.remove('on');}if(raT>0){raT-=dt;if(raT<=0)$('radio').classList.remove('on');}if(W.toastT>0)W.toastT-=dt;
   for(const f of anim)f(dt);
-  if(state==='count'){cdT+=dt;const n=Math.min(5,Math.floor((cdT-.6)/.7)+1);if(cdT>.6&&n!==setLights.n){setLights.n=n;setLights(n);beep(440,.12,'sine',.12);}
-    if(cdT>=goAt){state='race';raceT=0;setLights(0,true);setLights.n=0;banner('출발!',1.2);beep(880,.35,'sine',.18);say('출발!');}
-    for(const c of cars)place(c);return;}
+  if(state==='count'){cdT+=dt;const n=Math.min(5,Math.floor((cdT-.6)/.7)+1);if(cdT>.6&&n!==setLights.n){setLights.n=n;setLights(n);pip(null,null,null,n===5);}
+    if(cdT>=goAt){state='race';raceT=0;setLights(0,true);setLights.n=0;banner('출발!',1.2);beep(880,.2,'sine',.07);say('출발!');}
+    for(const c of cars)place(c);sndTick(dt);return;}
   if(state==='race'||state==='end'){raceT+=dt;if(raceT>4.5&&!$('hint').hidden)$('hint').hidden=true;if(raceT>1.4&&!$('lamps').hidden){$('lamps').hidden=true;setLights(0);}
     const R=ranks();
     for(const c of cars){if(c.me&&!c.fin)playerDrive(c,dt);else aiDrive(c,dt);nearIdx(c);wall(c);
@@ -991,7 +1049,7 @@ function update(dt){
       if(wrongT>3.5||stuckT>2.5){const k=me.idx;me.x=T.X[k];me.y=T.Y[k];me.h=me.md=T.A[k];me.v=80;me.drift=0;wrongT=stuckT=0;toast('길 가운데로 다시 놓았어요');}
       if(cars.every(c=>c.me||c.fin)){endWait+=dt;if(endWait>20){banner('다른 차가 다 들어왔어요',2);finishRace();}}}
     if(state==='end'){endT+=dt;if(endT>2.6&&$('ovEnd').hidden){const left=cars.filter(c=>!c.fin).sort((a,b)=>b.prog-a.prog);left.forEach((c,i)=>{c.fin=true;finishOrder.push(c);c.finT=raceT+(c.me?0:i*.1);});showEnd();}}
-    me.shake=Math.max(0,me.shake-dt*2.5);engSet(me.v,state==='race');}
+    me.shake=Math.max(0,me.shake-dt*2.5);sndTick(dt);}
 }
 let wdT=0,lastGear=1;
 function updateHud(dt){if($('hud').hidden||!me)return;const r=ranks(),pos=r.indexOf(me)+1;me.pos=pos;
@@ -1067,7 +1125,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){
   requestAnimationFrame(frame);}
 buildWorld(trk);optUi();resize();$('ovLoad').hidden=true;requestAnimationFrame(frame);
 window.__r3={get state(){return state},get cars(){return cars},get me(){return me},get T(){return T},start:startRace,step(dt,n){paused=false;$('ovPause').hidden=true;for(let i=0;i<(n||1);i++){update(dt);updateHud(dt);}render(dt);},
-  steer(v){ptr.clear();if(v)ptr.set(999,v);},brake(v){brake=!!v;},set help(v){help=!!v;},set ai(v){aiLv=v;},set laps(v){LAPS=v;},get hits(){return hits},cam(m){camMode=m;},lite(v){lite=!!v;applyQ();},get raceT(){return raceT},
+  snd:{mkMaster,mkEngine,pip,rpmOf,gearOf,get on(){return sndOn},set on(v){sndOn=!!v},get eng(){return eng},get ai(){return AIE}},steer(v){ptr.clear();if(v)ptr.set(999,v);},brake(v){brake=!!v;},set help(v){help=!!v;},set ai(v){aiLv=v;},set laps(v){LAPS=v;},get hits(){return hits},cam(m){camMode=m;},lite(v){lite=!!v;applyQ();},get raceT(){return raceT},
   noPause(){noAutoPause=true;paused=false;$('ovPause').hidden=true;},finishOrder:()=>finishOrder,ranks,track(id){pickMap(id);},btn:wheelBtn,get pit(){return{E0,E1,X0,X1,PIT_OFF,N,HW,BOXES}},get DEF(){return DEF},view(p,l,fov){HV=p?[p,l,fov]:null;render(0);},maps:MAPS,hAt:c=>hAt(c),get W(){return W},pj:k=>pj(k),wheelHit,render(){render(0);}};
 })();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
