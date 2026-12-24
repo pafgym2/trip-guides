@@ -116,6 +116,7 @@ footer{grid-area:foot;text-align:center;margin:0}
     <a class="tile" href="games/sling.html" style="--c:#ffd0a6"><img class="art" src="img/sling.webp" alt=""><span class="label"><span class="nm">새총 비행기</span></span></a>
     <a class="tile" href="games/tree.html" style="--c:#1f3a78"><img class="art" src="img/tree.webp" alt=""><span class="label"><span class="nm">트리 꾸미기</span></span></a>
     <a class="tile boss-only" id="tileMorung" href="https://morung-seoul.pages.dev/" rel="noopener" style="--c:#1d2533;display:none"><span class="tag">아빠</span><span class="art" style="display:flex;align-items:center;justify-content:center;font-size:44px">🕊️</span><span class="label"><span class="nm">비둘기 서울</span></span></a>
+    <a class="tile boss-only" id="tileBikeNyc" href="https://bikearoundnyc.com/" rel="noopener" style="--c:#bfe3f7;display:none"><span class="tag">아빠</span><span class="art" style="display:flex;align-items:center;justify-content:center;font-size:44px">🚲</span><span class="label"><span class="nm">뉴욕 자전거</span></span></a>
   </div>
 
   <div class="row learn">
@@ -132,7 +133,7 @@ footer{grid-area:foot;text-align:center;margin:0}
   if(q!==null)history.replaceState(null,'',location.pathname);
   }catch(e){}
   function on(){try{return localStorage.getItem(K)==='1';}catch(e){return false;}}
-  function show(){var t=document.getElementById('tileMorung');if(t)t.style.display=on()?'':'none';}
+  function show(){['tileMorung','tileBikeNyc'].forEach(function(id){var t=document.getElementById(id);if(t)t.style.display=on()?'':'none';});}
   show();
   /* 홈 화면 앱은 사파리와 저장공간이 따로라 주소로 못 켬 → 제목 '몽팸게임방'을 빠르게 5번 누르면 켜고/끔 */
   var h=document.querySelector('h1'),n=0,tm;if(h)h.addEventListener('click',function(){n++;clearTimeout(tm);tm=setTimeout(function(){n=0;},1500);
