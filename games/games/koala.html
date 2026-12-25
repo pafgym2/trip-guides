@@ -213,7 +213,7 @@ function tap(side){if(state!=='play'||stun>0||K.nap>0)return;const from=sx(K.sid
   if(p!==thA&&thK===0&&(THEMES[p].deco==='star'))setTimeout(()=>{if(state==='play')say('밤이에요! 코알라가 쌩쌩해져요',1.8,true);},2100);
   for(let i=step+1;i<step+14;i++)seg(i);for(const k in segs)if(+k<step-8)delete segs[k];}
 function update(dt){T+=dt;if(shake>0)shake-=dt;if(flash>0)flash-=dt;if(stun>0)stun-=dt;if(K.nap>0)K.nap-=dt;if(K.yum>0)K.yum-=dt;if(K.ouch>0)K.ouch-=dt;if(fever>0)fever-=dt;if(thK<1)thK=Math.min(1,thK+dt/1.2);
-  cam+=(step-cam)*Math.min(1,dt*12);K.hop=Math.min(1,K.hop+dt*4);K.blink-=dt;if(K.blink<-.15)K.blink=R(1.5,4);
+  cam+=(step-cam)*Math.min(1,dt*12);K.hop=Math.min(1,K.hop+dt*3.4);K.blink-=dt;if(K.blink<-.15)K.blink=R(1.5,4);
   for(const f of fx){f.t+=dt;if(!f.ring&&!f.txt&&!f.glow&&!f.puff)f.vy+=300*dt;if(!f.ring){f.x+=(f.vx||0)*dt;f.y+=f.vy*dt;}}fx=fx.filter(f=>f.t<f.l);
   for(const l of leaves){l.y+=l.v*dt+(state==='play'?0:0);l.x+=Math.sin(T*1.3+l.ph)*14*dt;if(l.y>FH+10){l.y=-10;l.x=R(0,FW);}}
   if(state!=='play')return;
@@ -234,8 +234,9 @@ var SPR=null;
 var PR=null;
 function goldTint(fr){const gd=document.createElement('canvas');gd.width=gd.height=fr.width;const x=gd.getContext('2d');x.drawImage(fr,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(255,196,40,.5)';x.fillRect(0,0,gd.width,gd.height);return gd;}
 function drawKoala(x,y,dir,sleepy,gold,gold2){if(SPR===null&&window.__mkSpr)window.__mkSpr();if(!SPR)return drawKoala2D(x,y,dir,sleepy,gold,gold2);
-  const D=SPR.D,ph=(((step-1+Math.min(1,K.hop))/2)%1+1)%1,fi=Math.round(ph*SPR.NF)%SPR.NF;
+  const D=SPR.D,hp_=Math.min(1,K.hop),fi=hp_<1?Math.min(SPR.NF-1,Math.floor(hp_*SPR.NF)):0;
   const Q=dir>0?SPR.L:SPR.R;let fr=(stun>0||K.ouch>0)?Q.ouch:K.yum>0?(Math.floor(T*9)%2?Q.yum:Q.yum2):Q.rows[gold?2:(sleepy||K.blink<0)?1:0][fi];
+  if(hp_>=1&&!gold&&!sleepy&&K.blink>=0&&stun<=0&&!(K.ouch>0)&&!(K.yum>0)&&T-lastTap>1.6){const it=(T-lastTap-1.6)%3.8;if(it<1.35)fr=Q.idle[Math.min(Q.idle.length-1,Math.floor(it/1.35*Q.idle.length))];}
   if(gold)fr=fr._g||(fr._g=goldTint(fr));
   g.save();g.translate(x,y);g.scale(dir,1);
   if(K.baby&&!gold2){const bd=D*.46;g.drawImage(Q.rows[0][0],-50-bd/2,-30-bd/2,bd,bd);}
@@ -328,7 +329,7 @@ function render(){g.setTransform(DPR*S,0,0,DPR*S,0,0);const A=THEMES[thA],B=THEM
     if(goal&&i===goal){for(let q=0;q<12;q++){g.fillStyle=q%2?'#fff':'#3f4a3c';g.fillRect(q*FW/12,y-4,FW/12,8);}g.font='400 22px Jua,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='#2f3a2c';g.lineJoin='round';g.strokeText('🏁 도착!',FW/2,y-24);g.fillStyle='#ffe06b';g.fillText('🏁 도착!',FW/2,y-24);}}
   for(let i=Math.floor(cam)-4;i<cam+12;i++)drawSeg(i);
   /* 코알라 */
-  const tx=sx(K.side),e=1-(1-K.hop)*(1-K.hop),kx=K.px+(tx-K.px)*e,ky=sy(step)+(1-e)*SEG-Math.sin(e*Math.PI)*10,sleepy=(energy<28&&fever<=0)||K.nap>0;
+  const tx=sx(K.side),e0=clamp((K.hop-.1)/.8,0,1),e=e0*e0*(3-2*e0),kx=K.px+(tx-K.px)*e,ky=sy(step)+(1-e)*SEG-Math.sin(e*Math.PI)*(Math.abs(tx-K.px)>1?9:2.5),sleepy=(energy<28&&fever<=0)||K.nap>0;
   if(fever>0){glowSoft(kx,ky-4,70+Math.sin(T*12)*6,'255,220,110',.7);if(Math.random()<.5)fx.push({x:kx+R(-22,22),y:ky+R(-30,30),glow:1,c:'255,235,150',l:.4,t:0,r:14,vx:0,vy:40});}
   {const dd=K.side==='L'?1:-1;g.save();g.beginPath();g.rect(FW/2-TW,-10,TW*2,FH+20);g.clip();glow(kx+dd*36,ky+10,46,'40,22,8',.5);g.restore();}if(stun<=0||Math.floor(T*16)%2)drawKoala(kx,ky,K.side==='L'?1:-1,sleepy,fever>0);
   if(shield)bug(kx+(K.side==='L'?-1:1)*27,ky-36+Math.sin(T*5)*2,7);
@@ -429,18 +430,25 @@ function pose(type,t){const c=C3,k=c.k,L=c.arms[0],Rm=c.arms[1];k.position.set(0
   else{c.br.visible=true;k.position.y=-.22;c.eyes.forEach(e=>e.scale.set(1.2,.1,1));c.head.rotation.z=.32;c.head.rotation.x=.22;k.scale.y=1+Math.sin(t*2)*.03;L.rotation.x=Rm.rotation.x=-.8;k.rotation.z=Math.sin(t*1)*.03;}}
 function cut(type,text,after){const c=init3();if(!c){if(after)after();return;}CUT={type,t:0,after,dur:type==='start'?2.6:3.2};state='cut';const el=$('cut');el.hidden=false;el.dataset.k=type;$('cutT').textContent=text;const cvs=$('c3'),w=cvs.clientWidth||300,h=cvs.clientHeight||300;c.rn.setSize(w,h,false);c.cam.aspect=w/h;c.cam.updateProjectionMatrix();zz(type==='sleep'?'lose':type==='eat'?'coin':'win');if(type==='cheer')cf(1);cutStep(0);}
 /* 본 화면용: 3D 코알라를 동작별로 미리 찍어 둬요 (눈 뜸/감음 × 팔 번갈아 × 보통/황금) */
-window.__mkSpr=function(){if(SPR!==null||!window.THREE||CUT)return;SPR=false;try{const c=init3();if(!c)return;const N=288,NF=12,rn=c.rn,pr=rn.getPixelRatio();rn.setPixelRatio(1);rn.setSize(N,N,false);c.cam.aspect=1;c.cam.updateProjectionMatrix();
+window.__mkSpr=function(){if(SPR!==null||!window.THREE||CUT)return;SPR=false;try{const c=init3();if(!c)return;const N=288,NF=14,NI=9,rn=c.rn,pr=rn.getPixelRatio();rn.setPixelRatio(1);rn.setSize(N,N,false);c.cam.aspect=1;c.cam.updateProjectionMatrix();
   const base=(cs,sn)=>{pose('start',0);c.gnd.visible=c.br.visible=c.leaf.visible=false;c.k.position.set(0,Math.abs(sn)*.07,0);c.k.rotation.set(0,.8,cs*.045);c.head.rotation.set(.05,-.62,.06-cs*.05);c.arms[0].rotation.set(-1.575-.4*cs,0,.1);c.arms[1].rotation.set(-1.575+.4*cs,0,-.1);c.legs[0].position.y=-.98-.17*cs;c.legs[1].position.y=-.98+.17*cs;c.legs[0].rotation.x=.18*cs;c.legs[1].rotation.x=-.18*cs;c.mouth.scale.set(1.2,.6,.5);c.eyes.forEach(e=>{e.scale.set(1,1,1);e.rotation.z=0;});};
+  /* 20261225 진짜 코알라처럼: 두 팔을 위로 뻗어 나무를 잡고(몸이 길어짐) → 몸을 끌어올리며 뒷다리를 모아 올리고 → 자리 잡기. 한 번 누르면 이 동작이 한 번 */
+  const kf=(u,ks)=>{for(let i=1;i<ks.length;i++)if(u<=ks[i][0]){const a=ks[i-1],b=ks[i],q=(u-a[0])/(b[0]-a[0]),s2=q*q*(3-2*q);return a[1]+(b[1]-a[1])*s2;}return ks[ks.length-1][1];};
+  const climb=u=>{base(0,0);const A=kf(u,[[0,0],[.3,1],[.66,-.6],[1,0]]),A2=kf(u,[[0,0],[.38,1],[.72,-.6],[1,0]]),Lg=kf(u,[[0,0],[.34,-.3],[.72,1],[1,0]]),Lg2=kf(u,[[0,0],[.4,-.3],[.8,1],[1,0]]),St=kf(u,[[0,0],[.3,1],[.66,-.8],[.86,.2],[1,0]]),Hd=kf(u,[[0,0],[.24,1],[.62,-.35],[1,0]]),sw=Math.sin(u*TAU);
+    c.k.scale.set(1-St*.035,1+St*.075,1-St*.035);c.k.position.set(0,St*.06,0);c.k.rotation.set(-.06*St,.8,.035*sw);c.head.rotation.set(.05-.22*Hd,-.62+.3*Hd,.06+.05*sw);
+    c.arms[0].rotation.set(-1.575-.6*A,0,.1);c.arms[1].rotation.set(-1.575-.6*A2,0,-.1);c.legs[0].position.y=-.98+.24*Lg;c.legs[1].position.y=-.98+.24*Lg2;c.legs[0].rotation.x=-.3*Lg;c.legs[1].rotation.x=-.3*Lg2;};
+  /* 가만히 있을 때: 나무 위쪽을 올려다보고 눈 깜빡, 한 팔로 고쳐 잡기 */
+  const idleP=v=>{base(0,0);const b=Math.sin(v*Math.PI);c.head.rotation.set(.05-.28*b,-.62+.55*b,.06-.08*b);c.arms[1].rotation.set(-1.575-.28*b,0,-.1);c.k.rotation.set(0,.8,.02*b);if(v>.42&&v<.58)c.eyes.forEach(e=>e.scale.set(1.2,.1,1));};
   const shot=()=>{rn.render(c.sc,c.cam);const cv=document.createElement('canvas');cv.width=cv.height=N;cv.getContext('2d').drawImage(rn.domElement,0,0);return cv;};
   /* 표정 3줄: 보통 / 눈 감음(졸림·깜빡) / 신남(무적) */
   const FACE=[()=>{},()=>c.eyes.forEach(e=>e.scale.set(1.2,.1,1)),()=>{c.eyes.forEach(e=>e.scale.set(1.15,.35,1));c.mouth.scale.set(1.5,1.3,.5);}];
-  const mkSet=()=>{const rows=FACE.map(face=>{const row=[];for(let f=0;f<NF;f++){const a=f/NF*TAU;base(Math.cos(a),Math.sin(a));face();row.push(shot());}return row;});
+  const mkSet=()=>{const rows=FACE.map(face=>{const row=[];for(let f=0;f<NF;f++){climb(f/NF);face();row.push(shot());}return row;});const idle=[];for(let f=0;f<NI;f++){idleP(f/(NI-1));idle.push(shot());}
   /* 아야! */
   base(1,0);c.k.rotation.set(0,.45,-.2);c.k.position.set(-.25,.05,0);c.head.rotation.set(-.2,-.4,-.18);c.arms[0].rotation.set(0,0,-2.1);c.arms[1].rotation.set(-.6,0,1.9);c.eyes.forEach((e,i)=>{e.scale.set(1.5,.14,1);e.rotation.z=i?.5:-.5;});c.mouth.scale.set(1.7,1.9,.5);const ouch=shot();
   /* 냠냠 */
-  base(1,0);c.head.rotation.set(.1,-.62,.14);c.eyes.forEach(e=>e.scale.set(1.15,.35,1));c.mouth.scale.set(1.4,1.6,.5);const yum=shot();c.mouth.scale.set(1.3,.45,.5);const yum2=shot();return {rows,ouch,yum,yum2};};
+  base(1,0);c.head.rotation.set(.1,-.62,.14);c.eyes.forEach(e=>e.scale.set(1.15,.35,1));c.mouth.scale.set(1.4,1.6,.5);const yum=shot();c.mouth.scale.set(1.3,.45,.5);const yum2=shot();return {rows,ouch,yum,yum2,idle};};
   const R_=mkSet();c.dl.position.x=-3.5;c.rim.position.x=4;const L_=mkSet();c.dl.position.x=3.5;c.rim.position.x=-4;
-  c.eyes.forEach(e=>{e.scale.set(1,1,1);e.rotation.z=0;});c.legs.forEach(l=>{l.position.y=-.98;l.rotation.x=0;});
+  c.eyes.forEach(e=>{e.scale.set(1,1,1);e.rotation.z=0;});c.legs.forEach(l=>{l.position.y=-.98;l.rotation.x=0;});c.k.scale.set(1,1,1);
   SPR={L:L_,R:R_,rows:L_.rows,ouch:L_.ouch,yum:L_.yum,yum2:L_.yum2,NF,D:168,ox:-10,oy:-10};
   try{PR=mkProps(rn);}catch(e){PR=false;window.__prErr=String(e);}
   rn.setPixelRatio(pr);}catch(e){SPR=false;window.__sprErr=String(e);}};
