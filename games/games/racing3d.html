@@ -311,7 +311,11 @@ const texWinDay=ctex(128,256,(g,w,h)=>{g.fillStyle='#ffffff';g.fillRect(0,0,w,h)
 let wet=!!SV.wet,introOn=false,WXD=null,rainT=0,RSN=null;const wetV=()=>wet||introOn||!!(DEF&&DEF.rain); // 화면에 비를 그릴지(싱가포르는 항상 비)
 const PMG=new TH.PMREMGenerator(rn);let ENVT=null;
 function bakeEnv(){if(ENVT){ENVT.dispose();ENVT=null;}if(lite){envSet();return;}
-  const s=new TH.Scene();s.add(new TH.Mesh(sky.geometry,ENVSKY));ENVT=PMG.fromScene(s,.03,1,9000).texture;envSet();}
+  const s=new TH.Scene();s.add(new TH.Mesh(sky.geometry,ENVSKY));
+  if(DEF&&DEF.post&&DEF.ncfg){const nc=DEF.ncfg.neon; // 네온 거리: 차 도색에 비칠 색 간판·가로등을 가짜로 둘러 세움
+    for(let i=0;i<16;i++){const sd=i%2?1:-1,b=new TH.Mesh(new TH.BoxGeometry(70,170+70*(i%3),380),new TH.MeshBasicMaterial({color:nc[i%nc.length]}));b.position.set(-3000+i*400,260+(i%4)*130,sd*(1300+(i%3)*260));s.add(b);}
+    for(let i=0;i<8;i++){const l=new TH.Mesh(new TH.SphereGeometry(95,10,8),new TH.MeshBasicMaterial({color:0xffe6bd}));l.position.set(-2800+i*800,1700,(i%2?1:-1)*520);s.add(l);}}
+  ENVT=PMG.fromScene(s,.03,1,9000).texture;envSet();}
 /* 반사는 차 도색(항상)과 젖은 노면(비 올 때)에만 — 나머지 세상 색은 그대로 */
 function envSet(){PMC.forEach(m=>{m.envMap=ENVT;m.needsUpdate=true;});if(WXD)for(const r of WXD.roads){r.m.envMap=wetV()?ENVT:null;r.m.needsUpdate=true;}}
 /* 반사 굽기용 하늘(굽는 곳의 색 형식에 맞춰 내보냄 — 안 하면 반사가 까맣게 됨) */
@@ -454,29 +458,45 @@ function loft(secs,n){const pos=[],idx=[],m=secs.length;
   for(let i=0;i<m-1;i++)for(let j=0;j<n;j++){const a=i*n+j,b=i*n+(j+1)%n,c=a+n,d=b+n;idx.push(a,b,c,b,d,c);}
   for(const e of[0,m-1]){const q=secs[e],ci=pos.length/3;pos.push(q[0],q[2]+q[4]/2,q[1]);for(let j=0;j<n;j++){const a=e*n+j,b=e*n+(j+1)%n;e?idx.push(ci,a,b):idx.push(ci,b,a);}}
   const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+/* 단면 사이를 부드럽게 한 칸씩 더 끼워 넣음(차체 곡면이 각져 보이지 않게) */
+function smoothSecs(a){const o=[];for(let i=0;i<a.length-1;i++){const p0=a[Math.max(0,i-1)],p1=a[i],p2=a[i+1],p3=a[Math.min(a.length-1,i+2)];o.push(p1);
+  o.push(p1.map((v,j)=>typeof v!=='number'?v:.5*(2*p1[j]+(-p0[j]+p2[j])*.5+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*.25+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*.125)));}o.push(a[a.length-1]);return o;}
 const MC=new Map();const M=(col,ro,me)=>{const k=col+ro+'|'+(me||0);if(!MC.has(k))MC.set(k,new TH.MeshStandardMaterial({color:col,roughness:ro,metalness:me||0,side:TH.DoubleSide}));return MC.get(k);};
-function mkCar(tm,pov){const m1=PM(tm.c1,.3,.2),m2=PM(tm.c2,.34,.15),mh=PM(tm.helm,.25,.1),CB=M('#1b1d22',.55,.2),DK=M('#0b0c0f',.8),TY=M('#131315',.92),GR=M('#30343c',.6,.3),YL=M('#ffd23f',.6);
+function mkCar(tm,pov){const m1=PM(tm.c1,.3,.2),m2=PM(tm.c2,.34,.15),mh=PM(tm.helm,.25,.1),CB=M('#1b1d22',.55,.2),DK=M('#0b0c0f',.8),TY=M('#131315',.74),GR=M('#30343c',.6,.3),YL=M('#ffd23f',.6),CW=PM('#15171c',.32,.3),RIM=M('#191b20',.34,.85),GLS=M('#9fb4c8',.1,.9);
   const car=new TH.Group();
   const add=(g,m,x,y,z)=>{const o=new TH.Mesh(g,m);o.position.set(x||0,y||0,z||0);car.add(o);return o;},box=(m,sx,sy,sz,x,y,z)=>add(new TH.BoxGeometry(sx,sy,sz),m,x,y,z);
   const rod=(a,b)=>{const va=new TH.Vector3(a[0],a[1],a[2]),vb=new TH.Vector3(b[0],b[1],b[2]),d=vb.clone().sub(va),o=add(new TH.CylinderGeometry(.3,.3,d.length(),6),GR);o.position.copy(va).add(vb).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new TH.Vector3(0,1,0),d.normalize());};
   box(CB,26.5,.8,18,-4.75,1.2,0);box(DK,4,2,10.8,-19,1.9,0);
   const BODY=[[23.4,0,1.6,.7,.9],[20,0,1.6,1,1.4],[14,0,1.6,1.9,2.3],[9,0,1.4,2.9,3.6],[5,0,1.2,3.5,4.6],[1,0,1.2,3.7,5.2],[-3,0,1.2,3.3,8.2],[-6,0,1.2,3,7.4],[-11,0,1.4,2.3,5.2],[-16,0,1.6,1.5,3.2],[-18.5,0,1.8,1,2]];
-  add(loft(BODY,20),m1);
+  add(loft(smoothSecs(BODY),28),m1);
   add(loft(BODY.slice(0,4).map(q=>[q[0]-.3,0,q[2],q[3]*.34,q[4]+.16]),12),m2);add(loft(BODY.slice(7).map(q=>[q[0],0,q[2],q[3]*.3,q[4]+.16]),12),m2);
-  for(const sd of[-1,1]){add(loft([[6.2,sd*6,1.4,2.5,4.2],[2,sd*6.2,1.4,2.8,4.4],[-4,sd*5.8,1.4,2.7,3.8],[-10,sd*4.4,1.4,1.9,2.8],[-15,sd*2.8,1.5,1,1.8]],16),m1);
+  for(const sd of[-1,1]){add(loft(smoothSecs([[6.2,sd*6,1.4,2.5,4.2],[2,sd*6.2,1.4,2.8,4.4],[-4,sd*5.8,1.4,2.7,3.8],[-10,sd*4.4,1.4,1.9,2.8],[-15,sd*2.8,1.5,1,1.8]]),22),m1);
     box(DK,.5,2.6,3.6,6.25,3.6,sd*6);box(m1,1.6,1,2,3.8,6.5,sd*5.6);box(CB,.5,.5,2.4,3.8,6.2,sd*4.2);}
   {const o=add(new TH.SphereGeometry(1,16,10),DK,.6,5.5,0);o.scale.set(4,.9,2.5);
     if(!pov){add(new TH.SphereGeometry(2.45,18,14),mh,-.5,6.3,0);const v=add(new TH.SphereGeometry(2.5,16,10),DK,-.05,6.2,0);v.scale.set(1,.42,.9);}
     const ha=4.3,t=add(new TH.TorusGeometry(3.7,.42,8,26,ha),CB,-.3,7.5,0);t.rotation.x=Math.PI/2;t.rotation.z=-ha/2;rod([3.4,7.5,0],[6.6,5.3,0]);}
-  for(const[wx,wz,r,wd]of[[12.3,10.5,3.9,5.4],[12.3,-10.5,3.9,5.4],[-12.2,10.6,4.6,6.8],[-12.2,-10.6,4.6,6.8]]){const sd=wz>0?1:-1,t=add(new TH.CylinderGeometry(r,r,wd-1,26),TY,wx,r,wz);t.rotation.x=Math.PI/2;
-    for(const e of[-1,1]){add(new TH.TorusGeometry(r-.5,.5,8,26),TY,wx,r,wz+e*(wd/2-.5));add(new TH.TorusGeometry(r*.74,.14,6,26),YL,wx,r,wz+e*(wd/2-.05));}
-    const hub=add(new TH.CylinderGeometry(r*.5,r*.5,wd+.1,14),GR,wx,r,wz);hub.rotation.x=Math.PI/2;
+  for(const[wx,wz,r,wd]of[[12.3,10.5,3.9,5.4],[12.3,-10.5,3.9,5.4],[-12.2,10.6,4.6,6.8],[-12.2,-10.6,4.6,6.8]]){const sd=wz>0?1:-1,h=wd/2,t=add(new TH.LatheGeometry([[r*.6,-h],[r-1.1,-h],[r-.45,-h+.35],[r-.1,-h+.95],[r,-h+1.7],[r,h-1.7],[r-.1,h-.95],[r-.45,h-.35],[r-1.1,h],[r*.6,h]].map(q=>new TH.Vector2(q[0],q[1])),30),TY,wx,r,wz);t.rotation.x=Math.PI/2;
+    for(const e of[-1,1]){add(new TH.TorusGeometry(r*.8,.13,6,30),YL,wx,r,wz+e*(h-.04));add(new TH.TorusGeometry(r*.61,.2,6,30),GR,wx,r,wz+e*(h-.25));}
+    const hub=add(new TH.CylinderGeometry(r*.61,r*.61,wd-.7,24),RIM,wx,r,wz);hub.rotation.x=Math.PI/2;const nut=add(new TH.CylinderGeometry(r*.13,r*.13,wd-.2,10),GR,wx,r,wz);nut.rotation.x=Math.PI/2;
+    box(DK,wx>0?2.4:2.6,wx>0?3:3.4,1.2,wx,r,sd*(Math.abs(wz)-h-.3));
     if(wx>0){rod([13.6,3.2,sd*1.9],[wx,4.6,sd*8.2]);rod([8.6,3.2,sd*2.8],[wx-.4,4.6,sd*8.2]);rod([11,2.2,sd*2.2],[wx,2.6,sd*8.2]);}else{rod([-9.5,3.4,sd*3.2],[wx,5,sd*7.6]);rod([-15,3,sd*2.4],[wx-.4,5,sd*7.6]);}}
   for(const sd of[-1,1]){const a=box(m2,3.8,.5,11.6,20.3,1.3,sd*6.6);a.rotation.y=-sd*.13;const b=box(CB,2,.4,10.6,18.3,2.1,sd*6.9);b.rotation.y=-sd*.13;box(m1,5.8,3.2,.7,19.3,2.4,sd*12.6);}
   for(const sd of[-1,1])box(m1,5.8,8.3,.8,-20.1,7.3,sd*9.6);
   box(CB,4,.6,18.4,-20.3,9.8,0);{const f=box(m2,1.9,.6,18.4,-22,11,0);f.rotation.z=-.25;}box(CB,2.4,.5,12,-19.8,5.3,0);box(CB,1.2,5.4,.9,-19.4,6.8,0);
+  // 다듬기: 앞날개 겹날개 · 기둥, 바닥 옆 울타리, 뒷날개 틈 · 겹날개, 뒤 바닥 날(디퓨저), 지느러미, 공기 구멍, 카메라, 거울 유리
+  for(const sd of[-1,1]){for(let i=0;i<2;i++){const f=box(CW,1.7,.3,10.2,17.3-i*1.2,2.8+i*.75,sd*7);f.rotation.y=-sd*.13;f.rotation.z=.32+i*.2;}
+    box(CW,.35,1.7,.35,19.4,2,sd*1.2);const ff=box(CB,3.6,2.2,.3,7.8,2.4,sd*8.7);ff.rotation.y=sd*.18;
+    for(let i=0;i<3;i++)box(DK,2.6,.25,.95,-19.2,9.3-i*.7,sd*9.62);box(GLS,.12,.75,1.6,3,6.5,sd*5.6);}
+  for(let i=-2;i<=2;i++)box(CB,3.8,2.2,.22,-20.4,2.3,i*2.1);
+  add(loft([[-5,0,7.6,.14,1.6],[-10,0,5.6,.14,3],[-15,0,4.2,.14,3.6],[-18.3,0,3.6,.14,2.4]],8),m1);
+  {const o=add(new TH.SphereGeometry(1,14,10),DK,-.7,8.3,0);o.scale.set(.55,.85,1.45);}box(CB,1.4,.5,.7,-2.8,9.75,0);rod([21.5,2.5,0],[21.5,3.7,0]);
+  {const f=box(CW,1.4,.35,17.6,-21.3,10.4,0);f.rotation.z=-.42;}
   add(new TH.BoxGeometry(.6,1.3,1.3),RLM,-23,3.6,0);
-  return merge(car,S);}
+  const out=merge(car,S);
+  // 차 밑 그림자(밤·가벼운 화면처럼 진짜 그림자가 없을 때 차가 떠 보이지 않게)
+  {const sh=new TH.Mesh(new TH.PlaneGeometry(66*S,36*S),BLOB);sh.rotation.x=-Math.PI/2;sh.position.set(-1,.55,0);sh.visible=!(sun.castShadow&&rn.shadowMap.enabled);sh.renderOrder=1;out.add(sh);}
+  return out;}
+const BLOB=new TH.MeshBasicMaterial({map:texGlow,color:0x000000,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-10,polygonOffsetUnits:-20});
 /* 같은 재질끼리 하나로 합쳐서 그리기 횟수를 줄임(폰 부담 줄이기) */
 function merge(g,sc){g.scale.setScalar(sc||1);g.updateMatrixWorld(true);const by=new Map();
   g.traverse(o=>{if(!o.isMesh)return;let q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();q.applyMatrix4(o.matrixWorld);if(!q.attributes.normal)q.computeVertexNormals();if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(q);});
