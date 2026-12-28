@@ -143,7 +143,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
     <div class="row"><button id="bMenu">처음 화면</button><button onclick="location.href='racing.html'">← 레이싱</button><button onclick="location.href='../index.html'">🏠</button></div>
   </div>
 </section>
-<div id="intro" hidden><div class="lb t"></div><div class="lb b"></div><div id="inTitle"><small>MONGFAM GRAND PRIX</small>몽팸 그랑프리<span>빗길 레이스 · 운전석에서 달려요</span></div><div id="inFade"></div><button id="inSnd">🔊 소리 켜기</button><button id="inSkip">건너뛰기 ▶</button></div>
+<div id="intro" hidden><div class="lb t"></div><div class="lb b"></div><div id="inTitle"><small>MONGFAM GRAND PRIX</small>몽팸 그랑프리<span>빗길 자리 싸움 · 운전석에서 달려요</span></div><div id="inFade"></div><button id="inSnd">🔊 소리 켜기</button><button id="inSkip">건너뛰기 ▶</button></div>
 <div id="ovLoad">차 준비 중… 🏎️</div>
 <script src="./three.min.js"></script>
 <script src="./ticket.js"></script>
@@ -363,30 +363,43 @@ function gfxTick(dt){const on=wet||introOn;rainT+=dt;RAIN.visible=on;
     if(RSN)RSN.g.gain.setTargetAtTime(on&&!paused&&(introOn||state==='race'||state==='count')?.06:0,AC.currentTime,.3);}
   else if(RSN&&AC)RSN.g.gain.setTargetAtTime(0,AC.currentTime,.1);}
 
-/* ---------- 빗길 인트로: 코드로 그린 약 8초 장면(진짜 영상 아님) ----------
-   맵에서 가장 굽은 코너를 골라, 비 오는 날 F1 모양 차 2대가 물보라를 날리며 코너를 돌아요. 카메라 3컷 → 제목 → 메뉴 */
-const IN_MAP='spa',IN={t:0,cars:[],kc:0,ins:1,eng:null,dur:8.4};
+/* ---------- 빗길 인트로: 코드로 그린 약 11초 장면(진짜 영상 아님) ----------
+   맵에서 가장 굽은 코너를 골라, 비 오는 날 F1 모양 차 6대가 물보라를 날리며 자리 싸움을 해요. 카메라 4컷(코너 옆 → 앞에서 → 뒤따라가며 → 옆에서) → 제목 → 메뉴 */
+const IN_MAP='spa',IN={t:0,cars:[],kc:0,ins:1,eng:null,dur:11.6,ref:0,rv:380};
 function introPickCorner(){let best=-1,bk=0;for(let i=0;i<N;i+=2){const j=pj(i);if(j>E0-60&&j<X1+60)continue;let s=0;for(let d=-10;d<=10;d++)s+=Math.abs(T.KS[wi(i+d)]);if(s>best){best=s;bk=i;}}return bk;}
-function introStart(){if(state!=='menu'||!world)return;introOn=true;state='intro';IN.prev=trk;if(trk!==IN_MAP)buildWorld(IN_MAP);IN.t=0;IN.kc=introPickCorner();IN.ins=Math.sign(T.KS[IN.kc])||1;
+/* 차 6대의 대본: [시간(초), 선두와의 거리(칸, -는 뒤), 줄(+1 코너 안쪽 · -1 바깥쪽)]
+   0 나(빨강): 3등에서 출발 → 브레이크 구간에서 안쪽으로 파고들어 2등 → 직선에서 선두 뒤에 붙었다가 옆으로 나와 1등
+   1 선두 · 2 처음 2등(바깥으로 밀려남) · 3,4 뒤에서 나란히 싸우는 두 대 · 5 맨 뒤 */
+const IN_KEYS=[
+  [[0,-14,.3],[.8,-13.4,1],[2.6,-7.6,1],[3.6,-7,1],[4.8,-6.6,.2],[7,-6.3,0],[7.9,-6.2,-1],[9.2,-2.5,-1],[10.4,.6,-1],[11.6,2.4,-.9]],
+  [[0,0,0],[8,0,0],[9.5,0,.25],[11.6,0,.3]],
+  [[0,-7,-.3],[.8,-7,-1],[2.6,-7.4,-1],[3.8,-9,-1],[5,-11.5,.1],[11.6,-12.5,.1]],
+  [[0,-20.5,.9],[3,-18,1],[5,-17.5,.9],[8,-19,.6],[11.6,-21,.5]],
+  [[0,-22,-.9],[3,-20.5,-1],[5,-17,-.9],[8,-17.5,-.8],[11.6,-18,-.7]],
+  [[0,-30,0],[5,-27,.1],[11.6,-28,0]]];
+function introKey(K,t){if(t<=K[0][0])return[K[0][1],K[0][2]];for(let i=1;i<K.length;i++)if(t<=K[i][0]){const a=K[i-1],b=K[i],u=(t-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e];}const z=K[K.length-1];return[z[1],z[2]];}
+function introP(s,L){const k0=Math.floor(s),kk=wi(k0),k2=wi(k0+1),ff=s-k0;return[T.X[kk]+(T.X[k2]-T.X[kk])*ff+T.NX[kk]*L,T.H[kk]+(T.H[k2]-T.H[kk])*ff,T.Y[kk]+(T.Y[k2]-T.Y[kk])*ff+T.NY[kk]*L];}
+function introStart(){if(state!=='menu'||!world)return;introOn=true;state='intro';IN.prev=trk;if(trk!==IN_MAP)buildWorld(IN_MAP);IN.t=0;IN.kc=introPickCorner();IN.ins=Math.sign(T.KS[IN.kc])||1;IN.ref=IN.kc-92;IN.rv=380;
   $('ovStart').hidden=true;$('intro').hidden=false;$('inTitle').classList.remove('on');$('inFade').style.opacity=0;$('inSnd').hidden=false;
-  IN.cars=[{tm:ME,s:IN.kc-64,v:340,lf:1},{tm:RIVALS[1],s:IN.kc-72.5,v:340,lf:.88}].map(o=>{o.obj=mkCar(o.tm,false);o.rl=addRainLight(o.obj);world.add(o.obj);return o;});
-  wxApply(true);for(const o of IN.cars)introPose(o,0);introCam();}
+  IN.cars=[ME,RIVALS[0],RIVALS[1],RIVALS[2],RIVALS[4],RIVALS[6]].map((tm,i)=>{const o={tm,K:IN_KEYS[i],v:380,pL:null};o.obj=mkCar(tm,false);o.rl=addRainLight(o.obj);world.add(o.obj);return o;});
+  wxApply(true);introPose(0);introCam();}
 function introEnd(){if(!introOn)return;introOn=false;for(const o of IN.cars)world.remove(o.obj);IN.cars=[];HV=null;
   if(IN.eng){IN.eng.on=false;IN.eng.set(IN.eng.rpm,0);const e=IN.eng;setTimeout(()=>e.stop(),400);IN.eng=null;}
   $('intro').hidden=true;if(state==='intro'){state='menu';$('ovStart').hidden=false;}if(DEF.id!==trk)buildWorld(trk);else wxApply(wet);}
-function introPose(o,dt){o.s+=o.v*dt/DS;const lat=s=>IN.ins*HW*.62*o.lf*(2*Math.exp(-(((s-IN.kc)/16)**2))-1);
-  const p=s=>{const k0=Math.floor(s),kk=wi(k0),k2=wi(k0+1),ff=s-k0,L=lat(s);return[T.X[kk]+(T.X[k2]-T.X[kk])*ff+T.NX[kk]*L,T.H[kk]+(T.H[k2]-T.H[kk])*ff,T.Y[kk]+(T.Y[k2]-T.Y[kk])*ff+T.NY[kk]*L];};
-  const a=p(o.s),b=p(o.s+.7);o.x=a[0];o.hy=a[1];o.y=a[2];o.h=Math.atan2(b[2]-a[2],b[0]-a[0]);
-  const dk=o.s-IN.kc;o.v=dk<-26?Math.max(255,o.v-170*dt):dk<7?255:Math.min(430,o.v+140*dt);
-  o.obj.position.set(o.x,o.hy,o.y);o.obj.rotation.set(0,-o.h,0);}
-function introCam(){const A=IN.cars[0],B=IN.cars[1],t=IN.t;let P,L,fov;
-  if(t<2.9){const k=wi(IN.kc+5),o=-IN.ins*(HW+34);P=[T.X[k]+T.NX[k]*o,T.H[k]+8,T.Y[k]+T.NY[k]*o];L=[A.x,A.hy+6,A.y];fov=31-t*2.4;}
-  else if(t<5.4){const u=t-2.9,fx=Math.cos(A.h),fz=Math.sin(A.h),side=-IN.ins,pt=innerHeight>innerWidth;const fw=135-u*30,sd=26+u*6;P=[A.x+fx*fw-fz*side*sd,A.hy+7,A.y+fz*fw+fx*side*sd];L=[A.x-fx*12,A.hy+4,A.y-fz*12];fov=pt?30:24;}
-  else{const fx=Math.cos(B.h),fz=Math.sin(B.h);P=[B.x+fx*12,B.hy+13,B.y+fz*12];L=[A.x+Math.cos(A.h)*30,A.hy+7,A.y+Math.sin(A.h)*30];fov=52;}
+function introPose(dt){const dk=IN.ref-IN.kc;IN.rv=dk<-30?Math.max(250,IN.rv-(dk>-62?190:0)*dt):dk<9?250:Math.min(445,IN.rv+125*dt);IN.ref+=IN.rv*dt/DS;const LANE=HW*.4,mx=HW-15;
+  for(const o of IN.cars){const g=introKey(o.K,IN.t);o.s=IN.ref+g[0];const line=s=>IN.ins*HW*.31*(2*Math.exp(-(((s-IN.kc)/16)**2))-1);
+    const L=Math.max(-mx,Math.min(mx,line(o.s)+IN.ins*g[1]*LANE)),dL=o.pL==null||dt<=0?0:(L-o.pL)/dt;o.pL=L;
+    const a=introP(o.s,L),b=introP(o.s+.7,Math.max(-mx,Math.min(mx,line(o.s+.7)-line(o.s)+L+dL*7/Math.max(200,IN.rv))));
+    o.x=a[0];o.hy=a[1];o.y=a[2];o.h=Math.atan2(b[2]-a[2],b[0]-a[0]);o.v=IN.rv;o.obj.position.set(o.x,o.hy,o.y);o.obj.rotation.set(0,-o.h,0);}}
+function introCam(){const A=IN.cars[0],B=IN.cars[1],C=IN.cars[2],t=IN.t,pt=innerHeight>innerWidth;let P,L,fov;
+  if(t<3.1){const q=introP(IN.kc+6,-IN.ins*(HW+30)),w=1-Math.min(1,Math.hypot(B.x-q[0],B.y-q[2])/420),sh=w*w*1.1;P=[q[0]+Math.sin(t*61)*sh,q[1]+7+Math.sin(t*47)*sh,q[2]+Math.cos(t*53)*sh];L=[(A.x+C.x)/2,A.hy+5,(A.y+C.y)/2];fov=(11+t*4.3)*(pt?1.6:1);}
+  else if(t<5.5){const u=t-3.1,fx=Math.cos(B.h),fz=Math.sin(B.h),side=-IN.ins,fw=124-u*22,sd=40+u*9;P=[B.x+fx*fw-fz*side*sd,B.hy+9,B.y+fz*fw+fx*side*sd];L=[(A.x+B.x)/2-fx*10,B.hy+4,(A.y+B.y)/2-fz*10];fov=pt?40:27;}
+  else if(t<8.3){const u=t-5.5,fx=Math.cos(A.h),fz=Math.sin(A.h),bk=104-u*9;P=[A.x-fx*bk,A.hy+31-u*3,A.y-fz*bk];L=[(A.x+B.x)/2+fx*20,A.hy+5,(A.y+B.y)/2+fz*20];fov=pt?58:44;}
+  else{const u=t-8.3,q=introP(A.s+15-u*4.2,-IN.ins*(HW+26));P=[q[0],q[1]+17-u*2.2,q[2]];L=[(A.x+B.x)/2,A.hy+4,(A.y+B.y)/2];fov=pt?50:33;}
   HV=[P,L,fov];sun.position.set(A.x+SUN_DIR.x*1200,A.hy+SUN_DIR.y*1200,A.y+SUN_DIR.z*1200);sun.target.position.set(A.x,A.hy,A.y);}
-function introTick(dt){if(!introOn||IN.hold)return;IN.t+=dt;for(const o of IN.cars)introPose(o,dt);introCam();const t=IN.t;
-  if(t>5.7)$('inTitle').classList.add('on');if(t>IN.dur-.8)$('inFade').style.opacity=1;
-  if(IN.eng){const A=IN.cars[0],d=Math.hypot(A.x-HV[0][0],A.y-HV[0][2]);IN.eng.lv=Math.max(.25,Math.min(1,1.25-d/700));IN.eng.set(rpmOf(A.v),A.v<300&&t<3?.3:1);}
+function introTick(dt){if(!introOn||IN.hold)return;IN.t+=dt;introPose(dt);introCam();const t=IN.t;
+  if(t>8.9)$('inTitle').classList.add('on');if(t>IN.dur-.8)$('inFade').style.opacity=1;
+  if(IN.eng){const A=IN.cars[0],d=Math.hypot(A.x-HV[0][0],A.y-HV[0][2]);IN.eng.lv=Math.max(.25,Math.min(1,1.25-d/700));IN.eng.set(rpmOf(A.v),A.v<300&&t<3.4?.3:1);}
   if(t>=IN.dur)introEnd();}
 $('inSkip').onclick=()=>introEnd();
 $('inSnd').onclick=()=>{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();if(!IN.eng){IN.eng=mkEngine(a,OUT(),{vol:.9});IN.eng.on=true;}$('inSnd').hidden=true;};
