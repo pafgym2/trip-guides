@@ -264,6 +264,7 @@ h2{font-family:var(--f-disp);font-style:italic;font-weight:700;font-size:34px;li
     <button id="btnStart" class="go">출발</button>
     <button id="btnSeason" class="ghost">🏆 시즌 (5라운드)</button>
     <button id="btn3d" class="ghost" onclick="location.href='racing3d.html'">🏎️ 운전석(1인칭) · 선샤인 오벌 / 라스베이거스</button>
+    <button id="btnIntro" class="ghost" type="button">🎬 인트로 다시 보기</button>
     <div class="opts"><button id="btnWx">날씨: 랜덤</button><button id="btnQ">예선: 켜짐</button><button id="btnN">차: 22대</button><button id="btnGp">출발: 16번째</button><button id="btnLap" style="grid-column:1/-1">랩 수: 5바퀴</button><button id="btnHard" style="grid-column:1/-1">실제 서킷 상대: 보통</button><button id="btnGh" style="grid-column:1/-1">유령차: 켜짐</button><button id="btnLn" style="grid-column:1/-1">주행 라인(실제 서킷): 켜짐</button><button id="btnFeel" style="grid-column:1/-1">핸들: 예민하게</button><button id="btnLite" style="grid-column:1/-1">화면: 선명하게</button></div>
     <dl class="howto">
       <dt>폰</dt><dd>화면 왼쪽·오른쪽 누르기 = 조향 (자동 가속), 브레이크·PIT·N2O 버튼. <b>같은 쪽을 톡톡 두 번 누르고 그대로 있으면 드리프트</b>, 떼면 부스트</dd>
@@ -1983,6 +1984,30 @@ window.__apex={fly(n){return FX.flyby(n)},get st2(){return T.st2},get st0(){retu
   sim(sec){for(let i=0;i<sec/STEP;i++)step(STEP);},draw(){cineSlow();render(.016);updateHud();},get cine(){return cnOn},get laps(){return LAPS},
   quali(){startQuali();},beginRace(){beginRace();},wx(m){forceWx=m||'';},setWet(v){wet=v;},setHard(n){SAVE.hard=n;optUi();},get hard(){return hard},get rainOn(){return rainOn},get wxEv(){return wxEv},get fl(){return fl},dmgHit(){dmgHit();},sea:{open(){openSeason();},go(){seaGo();},fresh(){seaNew();},get on(){return seasonOn}},get ghost(){return gh},ghPos(){return ghAt();},ghDelta(){return ghDelta();},ghTest(v){ghTest=!!v;},ghClear(){try{localStorage.removeItem(ghKey());}catch(e){}gh=null;},get wet(){return wet},get wxMode(){return wxMode},get qTimes(){return qTimes},get grid(){return gridOverride},
   addPoints(n){SAVE.points+=n;saveRec(SAVE);renderWallet();},get save(){return SAVE},get con(){return CON},shop(){openShop('menu');}};
+})();
+</script>
+<script>
+/* 3D 인트로: 운전석 레이싱(racing3d.html)의 인트로 장면만 전체 화면으로 잠깐 띄운다. 창마다 한 번. */
+(function(){
+  function play(force){
+    if(!force){if(/nointro|auto/.test(location.search))return;try{if(sessionStorage.getItem('r3intro')==='1')return;}catch(e){}}
+    if(document.getElementById('in3d'))return;
+    var w=document.createElement('div');w.id='in3d';
+    w.style.cssText='position:fixed;inset:0;z-index:99999;background:#05070c;transition:opacity .45s';
+    w.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;color:#9aa6b8;font:600 15px sans-serif">🏎️ 불러오는 중…</div>'
+      +'<iframe src="racing3d.html?introonly" title="레이싱 인트로" allow="autoplay" style="position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s"></iframe>'
+      +'<button type="button" style="position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font:700 14px sans-serif;padding:9px 15px">건너뛰기</button>';
+    var f=w.querySelector('iframe'),b=w.querySelector('button'),done=false,t1,t2;
+    function end(){if(done)return;done=true;removeEventListener('message',on);clearTimeout(t1);clearTimeout(t2);w.style.opacity=0;setTimeout(function(){w.remove();},470);}
+    function on(e){if(e.source!==f.contentWindow||!e.data||e.data.t!=='r3intro')return;
+      if(e.data.e==='start'){f.style.opacity=1;b.style.display='none';w.firstChild.style.display='none';clearTimeout(t1);}else end();}
+    addEventListener('message',on);b.onclick=end;
+    t1=setTimeout(end,8000);t2=setTimeout(end,24000);
+    document.body.appendChild(w);
+  }
+  window.__rcIntro=play;
+  var bi=document.getElementById('btnIntro');if(bi)bi.onclick=function(){play(true);};
+  play(false);
 })();
 </script>
 <script>

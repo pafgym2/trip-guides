@@ -379,11 +379,12 @@ const IN_KEYS=[
   [[0,-30,0],[5,-27,.1],[11.6,-28,0]]];
 function introKey(K,t){if(t<=K[0][0])return[K[0][1],K[0][2]];for(let i=1;i<K.length;i++)if(t<=K[i][0]){const a=K[i-1],b=K[i],u=(t-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e];}const z=K[K.length-1];return[z[1],z[2]];}
 function introP(s,L){const k0=Math.floor(s),kk=wi(k0),k2=wi(k0+1),ff=s-k0;return[T.X[kk]+(T.X[k2]-T.X[kk])*ff+T.NX[kk]*L,T.H[kk]+(T.H[k2]-T.H[kk])*ff,T.Y[kk]+(T.Y[k2]-T.Y[kk])*ff+T.NY[kk]*L];}
+const EMB=/introonly/.test(location.search);function embSay(e){try{parent.postMessage({t:'r3intro',e},location.origin);}catch(_){}}
 function introStart(){if(state!=='menu'||!world)return;introOn=true;state='intro';IN.prev=trk;if(trk!==IN_MAP)buildWorld(IN_MAP);IN.t=0;IN.kc=introPickCorner();IN.ins=Math.sign(T.KS[IN.kc])||1;IN.ref=IN.kc-92;IN.rv=380;
   $('ovStart').hidden=true;$('intro').hidden=false;$('inTitle').classList.remove('on');$('inFade').style.opacity=0;$('inSnd').hidden=false;
   IN.cars=[ME,RIVALS[0],RIVALS[1],RIVALS[2],RIVALS[4],RIVALS[6]].map((tm,i)=>{const o={tm,K:IN_KEYS[i],v:380,pL:null};o.obj=mkCar(tm,false);o.rl=addRainLight(o.obj);world.add(o.obj);return o;});
   wxApply(true);introPose(0);introCam();}
-function introEnd(){if(!introOn)return;introOn=false;for(const o of IN.cars)world.remove(o.obj);IN.cars=[];HV=null;
+function introEnd(){if(!introOn)return;introOn=false;if(EMB){$('inFade').style.opacity=1;$('inSkip').hidden=true;$('inSnd').hidden=true;if(IN.eng){IN.eng.on=false;const e=IN.eng;IN.eng=null;try{e.stop();}catch(_){}}embSay('end');return;}for(const o of IN.cars)world.remove(o.obj);IN.cars=[];HV=null;
   if(IN.eng){IN.eng.on=false;IN.eng.set(IN.eng.rpm,0);const e=IN.eng;setTimeout(()=>e.stop(),400);IN.eng=null;}
   $('intro').hidden=true;if(state==='intro'){state='menu';$('ovStart').hidden=false;}if(DEF.id!==trk)buildWorld(trk);else wxApply(wet);}
 function introPose(dt){const dk=IN.ref-IN.kc;IN.rv=dk<-30?Math.max(250,IN.rv-(dk>-62?190:0)*dt):dk<9?250:Math.min(445,IN.rv+125*dt);IN.ref+=IN.rv*dt/DS;const LANE=HW*.4,mx=HW-15;
@@ -1242,7 +1243,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){
   if(state==='race'&&!lite&&!autoLite&&SV.lite==null){frN++;frT+=dt;if(frN===180&&frT/180>.036){autoLite=true;lite=true;applyQ();toast('화면을 가볍게 바꿨어요',1.6);}}
   requestAnimationFrame(frame);}
 buildWorld(trk);optUi();resize();$('ovLoad').hidden=true;requestAnimationFrame(frame);
-if(!/nointro/.test(location.search)){let seen=false;try{seen=sessionStorage.getItem('r3intro')==='1';sessionStorage.setItem('r3intro','1');}catch(e){}if(!seen)introStart();}
+if(EMB){try{sessionStorage.setItem('r3intro','1');}catch(e){}const sp=$('inTitle').querySelector('span');if(sp)sp.textContent='빗길 자리 싸움 · 출발 준비!';introStart();embSay(introOn?'start':'end');}
+else if(!/nointro/.test(location.search)){let seen=false;try{seen=sessionStorage.getItem('r3intro')==='1';sessionStorage.setItem('r3intro','1');}catch(e){}if(!seen)introStart();}
 window.__r3={get state(){return state},get cars(){return cars},get me(){return me},get T(){return T},start:startRace,step(dt,n){paused=false;$('ovPause').hidden=true;for(let i=0;i<(n||1);i++){update(dt);updateHud(dt);}render(dt);},
   intro:{start:()=>introStart(),end:()=>introEnd(),get on(){return introOn},get t(){return IN.t},tick:dt=>{const h=IN.hold;IN.hold=0;introTick(dt);IN.hold=h;render(0);},set hold(v){IN.hold=v;},get cars(){return IN.cars}},set wet(v){wet=!!v;wxApply(wet);},get wet(){return wet},snd:{mkMaster,mkEngine,pip,rpmOf,gearOf,get on(){return sndOn},set on(v){sndOn=!!v},get eng(){return eng},get ai(){return AIE}},steer(v){ptr.clear();if(v)ptr.set(999,v);},brake(v){brake=!!v;},set help(v){help=!!v;},set ai(v){aiLv=v;},set laps(v){LAPS=v;},get hits(){return hits},cam(m){camMode=m;},lite(v){lite=!!v;applyQ();},get raceT(){return raceT},
   noPause(){noAutoPause=true;paused=false;$('ovPause').hidden=true;},finishOrder:()=>finishOrder,ranks,track(id){pickMap(id);},btn:wheelBtn,get pit(){return{E0,E1,X0,X1,PIT_OFF,N,HW,BOXES}},get DEF(){return DEF},view(p,l,fov){HV=p?[p,l,fov]:null;render(0);},maps:MAPS,hAt:c=>hAt(c),get W(){return W},pj:k=>pj(k),wheelHit,render(){render(0);}};
