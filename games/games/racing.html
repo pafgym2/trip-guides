@@ -272,6 +272,7 @@ h2{font-family:var(--f-disp);font-style:italic;font-weight:700;font-size:34px;li
     </dl>
     <p class="tip">순위대로 <b>포인트</b>를 받아요(우승 100P, 어려운 서킷일수록 최대 3배). 포인트로 상점에서 엔진·그립·니트로 같은 업그레이드를 사요. <b>PIT</b>은 다음 출발선에서 새 타이어로 교체. <b>비</b>가 오면 길이 미끄러워요 — PIT에서 비 타이어로 바꾸면 빨라요(비 경기 포인트 +20%). <b>예선</b> 한 바퀴 기록으로 출발 순서가 정해져요.</p>
     <div class="sound"><span>엔진 소리</span><button id="btnSound">켜짐</button></div>
+    <div class="sound"><span>엔진 종류</span><button id="btnEng">V10 비명 ▶</button></div>
   </div>
 </section>
 
@@ -340,6 +341,7 @@ h2{font-family:var(--f-disp);font-style:italic;font-weight:700;font-size:34px;li
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
 <script src="./film.js"></script>
+<script src="./engine.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -697,9 +699,9 @@ let coins=[],coinPts=0,coinN=0,trailPts=[],missions=[],passes=0,lastPlace=0,pass
 function zzOn(){return !!((soundOn)&&window.MongFx);}
 function zz(n,k){return zzOn()&&MongFx.sfx(n,k);}
 function cf(k){if(window.MongFx)MongFx.confetti(k);}
-function sfx(f,dur,type,vol){if(!ac||!soundOn)return;if(window.MongFx&&MongFx.tone){MongFx.tone(ac,f,dur,type,vol);return;}try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}catch(e){}}
+function sfx(f,dur,type,vol){if(!ac||!soundOn)return;if(window.MongFx&&MongFx.tone){MongFx.tone(ac,f,dur,type,vol);return;}try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g).connect(mOut());o.start();o.stop(ac.currentTime+dur);}catch(e){}}
 function jetSnd(){if(!ac||!soundOn||!nzBuf)return;try{const t=ac.currentTime;nzHit(t,'bandpass',260,1500,.7,.45,.9,2.6);nzHit(t+.15,'lowpass',200,90,.5,.4,1.1,3);}catch(e){}}
-function cheer(){if(!ac||!soundOn)return;try{const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/(n*.1))*Math.pow(1-i/n,1.5);const sr=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=1100;f.Q.value=.6;g.gain.value=.35;sr.buffer=b;sr.connect(f).connect(g).connect(ac.destination);sr.start();}catch(e){}}
+function cheer(){if(!ac||!soundOn)return;try{const n=ac.sampleRate*2,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.min(1,i/(n*.1))*Math.pow(1-i/n,1.5);const sr=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.frequency.value=1100;f.Q.value=.6;g.gain.value=.35;sr.buffer=b;sr.connect(f).connect(g).connect(mOut());sr.start();}catch(e){}}
 function misPts(m){return Math.round(30*(m.big?2:1)*PTS_MULT[T.def.diff]/5)*5;}
 function missionPool(){return[
   {t:'코인 15개 모으기',ok:()=>coinN>=15},
@@ -1169,23 +1171,41 @@ function renderShop(){
 
 /* ---------- sound ---------- */
 let ac=null,osc=null,osc2=null,gain=null,engF=null,skG=null,skF=null,nzBuf=null,packO=[],packG=null;const ENG_VOL=.11,SKID_VOL=.9,PACK_VOL=.075;
+/* 새 배기음(engine.js): 엔진 종류 · 발 떼면 팝콘 · 타이어 비명 · 옆 차 소리. 파일이 없으면 아래 예전 소리 */
+const MX=window.MongEngine;let eTy=MX&&MX.types[SAVE.eng]?SAVE.eng:'v10',XM=null,XE=null,XA=[],XR=null,xg=0,xt=0,xv=0,xp=0,xz=0,xs=0,xl=0;
+const mOut=()=>{if(MX&&!XM)try{XM=MX.master(ac);}catch(e){}return XM||ac.destination;};if(MX)MX.ready();
+function exFlame(c){if(!c||c.pit)return;const ca=Math.cos(c.h),sa=Math.sin(c.h);for(let i=0;i<4;i++){const b=24+i*4+Math.random()*4;dust.push({x:c.x-b*ca+(Math.random()-.5)*4,y:c.y-b*sa+(Math.random()-.5)*4,t:.13+Math.random()*.1,r:i<1?1.5:3-i*.4,f:i<1?2:1});}}
+function mxStart(){if(!MX||!ac)return false;try{if(!XM)XM=MX.master(ac);if(!XR)XR=MX.road(ac,XM);if(!XE||XE.type!==eTy){[XE,...XA].forEach(e=>e&&e.stop());XE=MX.create(ac,XM,{type:eTy,vol:1});XE.onPop=()=>exFlame(player);
+    const ot=['v10','v6','v8'].filter(t=>t!==eTy);XA=[0,1].map(i=>{const e=MX.create(ac,XM,{type:ot[i],vol:.32,pan:i?.5:-.5});e.lt=1;e.onPop=()=>exFlame(e.car);return e;});}return true;}catch(e){return false;}}
+function mxTick(on){const now=ac.currentTime,dt=Math.min(.1,Math.max(.001,now-xl));xl=now;XE.on=on;XA.forEach(e=>e.on=on);if(!on){XE.set(XE.rpm,0);XA.forEach(e=>e.set(e.rpm,0));XR.set(0,0);return;}
+  const cd=state==='countdown',p=player,v=Math.abs(p.v);let rpm,th;
+  if(cd){const L=lightsOn,ph=(cd0()*1.1)%1;rpm=L>=5?10300+Math.sin(now*24)*260:ph<.3?6000+L*700+ph*9000:5200+L*380;th=L>=5?.85:ph<.3?.95:.12;XA.forEach((e,i)=>{const q=(cd0()*(1.2+i*.31)+i*.4)%1;e.car=null;e.lv=.9;e.pan(i?.6:-.6);e.set(L>=5?10000+i*300+Math.sin(now*(19+i*5))*300:q<.3?6500+q*9000:4900+i*300,L>=5?.85:q<.3?.9:.12);});xg=0;xv=v;xt=0;XR.set(0,0);}
+  else{const gr=Math.min(7,Math.floor(v/75)),fr=Math.min(1.15,(v-gr*75)/75),acc=(v-xv)/dt;rpm=v<4?5200:8300+fr*3500;if(raceTime<.5&&state==='race')rpm=Math.max(rpm,11200);const hot=p.boost>0||p.dboost>0;th=p.finished?.25:hot?1:p.braking||acc<-90?0:acc>8||v>VMAX*.95?1:.5;if(p.pit){rpm=Math.min(rpm,6200);th=.3;}
+    if(gr>xg)XE.cut();else if(gr<xg&&!p.pit)XE.down();xg=gr;
+    if(xt>.6&&th<.2&&rpm>8000&&!p.pit){XE.burst(Math.min(1,.35+v/VMAX*.7));xp=.7;}else if(th===0&&v>150&&!p.pit){xp-=dt;if(xp<=0){xp=.14+Math.random()*.45;XE.pop(null,.5);}}xt=th;xv=v;
+    if(th===1&&v>VMAX*.99&&!hot){xz+=dt;rpm=11900+(xz*26%1<.5?0:-420);}else xz=0;
+    const sk=p.off||p.pit||p.finished?0:raceTime<.55&&state==='race'?.7:p.drift>0?1:p.slide>70?.45:p.braking&&v>230?.45:0;xs+=(sk*(wet>0?.4:1)-xs)*Math.min(1,dt*(sk?16:9));XR.set(xs<.02?0:xs,Math.min(1.1,v/VMAX));
+    const nr=cars.filter(c=>c!==p).map(c=>[c,Math.hypot(c.x-p.x,c.y-p.y)]).sort((a,b)=>a[1]-b[1]);
+    XA.forEach((e,i)=>{const q=nr[i];if(!q){e.lv=0;e.set(e.rpm,0);return;}const c=q[0],cv=Math.abs(c.v),dx=c.x-p.x,dy=c.y-p.y,g2=Math.min(7,Math.floor(cv/75)),t=c.pit?.3:c.braking?0:.9;e.lv=Math.pow(Math.max(0,1-q[1]/520),1.6);e.pan((-dx*Math.sin(p.h)+dy*Math.cos(p.h))/170);if(e.car===c&&e.lt>.5&&t===0&&e.lv>.12)e.burst(.6);e.car=c;e.lt=t;e.set(cv<4?5200:8300+(cv-g2*75)/75*3500,t);});}
+  XE.lv=!cd&&(p.boost>0||p.dboost>0)?1.15:1;XE.set(rpm,th);}
+const cd0=()=>typeof cd==='number'?cd:0;
 function initAudio(){
   if(ac||!soundOn)return;
   try{const AC=window.AudioContext||window.webkitAudioContext;ac=new AC();osc=ac.createOscillator();osc.type='sawtooth';osc2=ac.createOscillator();osc2.type='square';
     const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=1700;engF=f;gain=ac.createGain();gain.gain.value=0;
-    const g2=ac.createGain();g2.gain.value=.35;osc.connect(f);osc2.connect(g2).connect(f);f.connect(gain).connect(ac.destination);osc.start();osc2.start();
+    const g2=ac.createGain();g2.gain.value=.35;osc.connect(f);osc2.connect(g2).connect(f);f.connect(gain).connect(mOut());osc.start();osc2.start();
     try{const nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;nzBuf=nb;const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;
-      skF=ac.createBiquadFilter();skF.type='bandpass';skF.frequency.value=1500;skF.Q.value=3;skG=ac.createGain();skG.gain.value=0;ns.connect(skF).connect(skG).connect(ac.destination);ns.start();}catch(e){skG=null;}
+      skF=ac.createBiquadFilter();skF.type='bandpass';skF.frequency.value=1500;skF.Q.value=3;skG=ac.createGain();skG.gain.value=0;ns.connect(skF).connect(skG).connect(mOut());ns.start();}catch(e){skG=null;}
     try{packG=ac.createGain();packG.gain.value=0;const sh=ac.createWaveShaper(),cv=new Float32Array(257);for(let i=0;i<257;i++){const x=i/128-1;cv[i]=Math.tanh(x*2.6);}sh.curve=cv;const pf=ac.createBiquadFilter();pf.type='lowpass';pf.frequency.value=2400;pf.Q.value=.7;
-      for(let i=0;i<3;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=140;g.gain.value=.3;o.connect(g).connect(sh);o.start();packO.push(o);}sh.connect(pf).connect(packG).connect(ac.destination);}catch(e){packG=null;packO=[];}
+      for(let i=0;i<3;i++){const o=ac.createOscillator(),g=ac.createGain();o.type='sawtooth';o.frequency.value=140;g.gain.value=.3;o.connect(g).connect(sh);o.start();packO.push(o);}sh.connect(pf).connect(packG).connect(mOut());}catch(e){packG=null;packO=[];}
   }catch(e){ac=null;}
 }
-function nzHit(t,type,f0,f1,q,vol,a,d){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nzBuf;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d*.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(ac.destination);s.start(t,Math.random()*.5);s.stop(t+d+.05);return g;}
-function thump(t,f0,f1,vol,d){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.7);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03);}
+function nzHit(t,type,f0,f1,q,vol,a,d){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nzBuf;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d*.6);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(mOut());s.start(t,Math.random()*.5);s.stop(t+d+.05);return g;}
+function thump(t,f0,f1,vol,d){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.7);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(mOut());o.start(t);o.stop(t+d+.03);}
 /* 빨간 불 하나: 묵직한 '철컥' + 릴레이 딸깍 + 짧은 전기 웅 소리. n이 클수록 조금 더 세게 */
 function lightSnd(n){if(!ac||!soundOn)return;try{const t=ac.currentTime,k=1+.08*(n||1);thump(t,230,85,.26*k,.13);
     if(nzBuf){nzHit(t,'highpass',2600,0,.7,.07*k,.002,.035);nzHit(t+.012,'bandpass',900,0,2,.05*k,.004,.07);}
-    const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=100;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.022,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);const lf=ac.createBiquadFilter();lf.type='lowpass';lf.frequency.value=700;o.connect(lf).connect(g).connect(ac.destination);o.start(t);o.stop(t+.25);}catch(e){}}
+    const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=100;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.022,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);const lf=ac.createBiquadFilter();lf.type='lowpass';lf.frequency.value=700;o.connect(lf).connect(g).connect(mOut());o.start(t);o.stop(t+.25);}catch(e){}}
 /* 불 꺼짐: 딸깍(소등) → 쿵(출발 충격) → 타이어 비명 → 바람·굉음 → 관중 함성 */
 function launchSnd(){if(!ac||!soundOn||!nzBuf)return;try{const t=ac.currentTime;
     nzHit(t,'highpass',3000,0,.7,.09,.002,.04);thump(t+.02,150,38,.42,.34);
@@ -1194,20 +1214,22 @@ function launchSnd(){if(!ac||!soundOn||!nzBuf)return;try{const t=ac.currentTime;
     const c=nzHit(t+.15,'lowpass',650,900,.5,.11,.5,4.2);const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=5.5;lg.gain.value=.03;lfo.connect(lg).connect(c.gain);lfo.start(t);lfo.stop(t+4.5);}catch(e){}}
 function updateAudio(){
   if(!ac)return;const on=soundOn&&!paused&&(state==='race'||state==='countdown'||state==='quali')&&player&&!$('hud').hidden;
+  const mx=mxStart();if(mx)mxTick(!!on);
   const v=player?Math.abs(player.v):0;const gear=Math.min(7,Math.floor(v/75));const fr=(v-gear*75)/75;
   const rv=lightsOn>=5?1:.3+.13*lightsOn,cdn=state==='countdown';
   let hz=cdn?(150+rv*190)*(lightsOn>=5?1+.035*Math.sin(cd*150):.76+.44*Math.exp(-((cd*1.75)%1)*4.5)):120+fr*150+gear*20;if(state==='race'&&raceTime<1.1)hz=Math.max(hz,345-raceTime*170);const hot=player&&(player.boost>0||player.dboost>0);
   const sk=on&&state==='race'&&player&&!player.finished?(raceTime<.55?.8:player.drift>0?1:(player.slide>70&&!player.off?.35:0)):0;
-  try{osc.frequency.setTargetAtTime(hz,ac.currentTime,.03);osc2.frequency.setTargetAtTime(hz*.5,ac.currentTime,.03);gain.gain.setTargetAtTime(on?ENG_VOL*(cdn?.6+.6*rv:hot?1.3:1):0,ac.currentTime,.05);engF.frequency.setTargetAtTime(hot?2600:1700,ac.currentTime,.08);
+  try{osc.frequency.setTargetAtTime(hz,ac.currentTime,.03);osc2.frequency.setTargetAtTime(hz*.5,ac.currentTime,.03);gain.gain.setTargetAtTime(on&&!mx?ENG_VOL*(cdn?.6+.6*rv:hot?1.3:1):0,ac.currentTime,.05);engF.frequency.setTargetAtTime(hot?2600:1700,ac.currentTime,.08);
     if(packG){const tn=ac.currentTime;let pv=0;
-      if(on&&cdn){pv=PACK_VOL*(.45+.55*rv);for(let i=0;i<3;i++){const ph=(cd*(1.35+i*.37)+i*.31)%1;const h=(140+rv*185)*(lightsOn>=5?1+.03*Math.sin(cd*(120+i*23)):.74+.46*Math.exp(-ph*(4+i)))*(.93+i*.06);packO[i].frequency.setTargetAtTime(h,tn,.025);}}
+      if(mx);else if(on&&cdn){pv=PACK_VOL*(.45+.55*rv);for(let i=0;i<3;i++){const ph=(cd*(1.35+i*.37)+i*.31)%1;const h=(140+rv*185)*(lightsOn>=5?1+.03*Math.sin(cd*(120+i*23)):.74+.46*Math.exp(-ph*(4+i)))*(.93+i*.06);packO[i].frequency.setTargetAtTime(h,tn,.025);}}
       else if(on&&state==='race'&&raceTime<4.5){const rt=raceTime;pv=PACK_VOL*1.25*Math.pow(Math.max(0,1-rt/4.5),1.4);for(let i=0;i<3;i++){const k=1.5+i*.28,g=Math.floor(rt*k+i*.2),ph=(rt*k+i*.2)%1;const h=(rt<.35?330-rt*200:205+ph*(190-g*9)+g*7)*(.93+i*.06);packO[i].frequency.setTargetAtTime(h,tn,.02);}}
       packG.gain.setTargetAtTime(pv,tn,pv?.06:.15);}
-    if(nzBuf&&!rnG&&wet>0){const rs=ac.createBufferSource();rs.buffer=nzBuf;rs.loop=true;const rf=ac.createBiquadFilter();rf.type='highpass';rf.frequency.value=2600;rnG=ac.createGain();rnG.gain.value=0;rs.connect(rf).connect(rnG).connect(ac.destination);rs.start();}
+    if(nzBuf&&!rnG&&wet>0){const rs=ac.createBufferSource();rs.buffer=nzBuf;rs.loop=true;const rf=ac.createBiquadFilter();rf.type='highpass';rf.frequency.value=2600;rnG=ac.createGain();rnG.gain.value=0;rs.connect(rf).connect(rnG).connect(mOut());rs.start();}
     if(rnG)rnG.gain.setTargetAtTime(on&&(state==='race'||state==='countdown')?wet*.03:0,ac.currentTime,.3);
-    if(skG){skG.gain.setTargetAtTime(sk*SKID_VOL,ac.currentTime,sk?.03:.09);skF.frequency.setTargetAtTime(1300+Math.min(900,v*1.6)+(player&&player.driftRdy?500:0),ac.currentTime,.06);}}catch(e){}
+    if(skG){skG.gain.setTargetAtTime(mx?sk*.08:sk*SKID_VOL,ac.currentTime,sk?.03:.09);skF.frequency.setTargetAtTime(1300+Math.min(900,v*1.6)+(player&&player.driftRdy?500:0),ac.currentTime,.06);}}catch(e){}
 }
-$('btnSound').addEventListener('click',()=>{soundOn=!soundOn;SAVE.sound=soundOn;saveRec(SAVE);$('btnSound').textContent=soundOn?'켜짐':'꺼짐';if(!soundOn&&ac)try{gain.gain.value=0;if(skG)skG.gain.value=0;if(packG)packG.gain.value=0;}catch(e){}});
+if(!MX)$('btnEng').parentNode.hidden=true;else{const eU=()=>$('btnEng').textContent=MX.types[eTy].n+' ▶';eU();$('btnEng').addEventListener('click',()=>{eTy=MX.next(eTy);SAVE.eng=eTy;saveRec(SAVE);eU();if(!soundOn)return;initAudio();if(!ac)return;if(ac.state==='suspended')ac.resume();if(!XM)XM=MX.master(ac);MX.demo(ac,XM,eTy);});}
+$('btnSound').addEventListener('click',()=>{soundOn=!soundOn;SAVE.sound=soundOn;saveRec(SAVE);$('btnSound').textContent=soundOn?'켜짐':'꺼짐';if(!soundOn&&ac)try{gain.gain.value=0;if(skG)skG.gain.value=0;if(packG)packG.gain.value=0;if(XE)mxTick(false);}catch(e){}});
 $('btnSound').textContent=soundOn?'켜짐':'꺼짐';
 
 /* ---------- render ---------- */
@@ -1846,7 +1868,7 @@ function render(dt){
     if(player.braking&&sp>220&&!player.off&&Math.random()<.45)dust.push({x:player.x-14*ca+(Math.random()-.5)*16,y:player.y-14*sa+(Math.random()-.5)*16,t:.45,r:4+Math.random()*4,s:1});
     if(player.boost>0&&Math.random()<.6)dust.push({x:player.x-24*ca,y:player.y-24*sa,t:.35,r:4,b:1});}
   ctx.lineCap='round';ctx.lineWidth=5;ctx.strokeStyle='rgba(12,12,14,.34)';ctx.beginPath();for(const k of skids){ctx.moveTo(k[0],k[1]);ctx.lineTo(k[2],k[3]);}ctx.stroke();
-  dust=dust.filter(q=>(q.t-=dt||1/60)>0);for(const q of dust){const dc=q.b?'#bfefff':q.s?'#e9e9e9':(d.style==='pine'?'#ffffff':'#cdb88a');if(GXc){const R=(q.r+(1-q.t)*10)*1.8,pf=GXc.puff[dc]||(GXc.puff[dc]=gxPuff(dc));ctx.globalAlpha=Math.min(.7,q.t*1.5);ctx.drawImage(pf,q.x-R,q.y-R,R*2,R*2);}else{ctx.globalAlpha=Math.min(.5,q.t);ctx.fillStyle=dc;ctx.beginPath();ctx.arc(q.x,q.y,q.r+(1-q.t)*10,0,TAU);ctx.fill();}}ctx.globalAlpha=1;if(dust.length>120)dust.splice(0,dust.length-120);
+  dust=dust.filter(q=>(q.t-=dt||1/60)>0);for(const q of dust){const dc=q.f?(q.f===2?'#fff3c4':'#ff8a2a'):q.b?'#bfefff':q.s?'#e9e9e9':(d.style==='pine'?'#ffffff':'#cdb88a');if(GXc){const R=q.f?q.r*2.6*Math.min(1,q.t*7):(q.r+(1-q.t)*10)*1.8,pf=GXc.puff[dc]||(GXc.puff[dc]=gxPuff(dc));ctx.globalAlpha=q.f?.95:Math.min(.7,q.t*1.5);ctx.drawImage(pf,q.x-R,q.y-R,R*2,R*2);}else{ctx.globalAlpha=Math.min(.5,q.t);ctx.fillStyle=dc;ctx.beginPath();ctx.arc(q.x,q.y,q.r+(1-q.t)*10,0,TAU);ctx.fill();}}ctx.globalAlpha=1;if(dust.length>120)dust.splice(0,dust.length-120);
   {const g=ghAt();if(g){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.h);ctx.globalAlpha=.42;drawCarShape(ctx,{c1:'#eaf6ff',c2:'#8fd0ff',helm:'#ffffff'});ctx.globalAlpha=.7;ctx.strokeStyle='#bfe6ff';ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(0,0,25,0,TAU);ctx.stroke();ctx.restore();}}
   for(const c of cars)if(c!==player)drawCar(c);if(player)drawCar(player);drawTags(viewR);
   if(player&&player.drift>0&&!paused){const ca2=Math.cos(player.h),sa2=Math.sin(player.h),rdy=player.driftRdy;for(const dy of[-9,9]){if(GXc&&!player.off&&Math.random()<.45)dust.push({x:player.x-14*ca2-dy*sa2,y:player.y-14*sa2+dy*ca2,t:.5,r:5+Math.random()*4,s:1});if(Math.random()<(rdy?.9:.35)){const a=player.h+Math.PI+(Math.random()-.5)*1.1,v=(rdy?240:130)+Math.random()*120;sparksW.push({x:player.x-14*ca2-dy*sa2,y:player.y-14*sa2+dy*ca2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.16+Math.random()*.2});}}}

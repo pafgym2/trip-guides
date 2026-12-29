@@ -121,7 +121,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
     <div class="maps" id="maps"></div>
     <div class="opts">
       <button id="oLap">랩 수: 3바퀴</button><button id="oAi">상대: 쉬움</button>
-      <button id="oHelp">핸들 도움: 켜짐</button><button id="oQ">화면: 선명하게</button><button id="oW">날씨: 맑음 ☀️</button><button id="oIntro">🎬 빗길 인트로 보기</button>
+      <button id="oHelp">핸들 도움: 켜짐</button><button id="oQ">화면: 선명하게</button><button id="oW">날씨: 맑음 ☀️</button><button id="oIntro">🎬 빗길 인트로 보기</button><button id="oEng" style="grid-column:1/-1">🔊 엔진</button>
     </div>
     <button class="go" id="bGo">출발!</button>
     <div class="rec" id="mRec"></div>
@@ -150,6 +150,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script src="./ticket.js"></script>
 <script src="./voice.js"></script>
 <script src="./film.js"></script>
+<script src="./engine.js"></script>
 <script>
 (function(){
 'use strict';
@@ -342,8 +343,10 @@ const spM=new TH.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uni
   vertexShader:'attribute vec2 al;uniform float sc;varying float a;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);a=al.x;gl_PointSize=al.y*sc/max(1.,-mv.z);gl_Position=projectionMatrix*mv;}',
   fragmentShader:'uniform sampler2D map;uniform vec3 col;varying float a;void main(){vec4 t=texture2D(map,gl_PointCoord);if(a<.003)discard;gl_FragColor=vec4(col,t.a*a);}'});
 const SPRAY=new TH.Points(spG,spM);SPRAY.frustumCulled=false;SPRAY.renderOrder=4;scene.add(SPRAY);
-function sprayTick(dt,list){const on=((wet||DEF.rain)&&!lite)||introOn;SPRAY.visible=on;if(!on)return;
-  for(const c of list){if(c.v<110||c.pit)continue;const d=Math.hypot(c.x-cam.position.x,c.y-cam.position.z);if(d>1500)continue;
+function sprayTick(dt,list){const on=((wet||DEF.rain)&&!lite)||introOn;SPRAY.visible=on||smkT>0;flameTick(dt);
+  if(!on&&!lite&&state==='race')for(const c of list){if(c.pit||c.off||c.v<150)continue;const dc=((c.smv==null?c.v:c.smv)-c.v)/Math.max(dt,1e-3);c.smv=c.v;const hb=dc>330&&dc<2000;if(!c.drift&&!hb)continue;const r=(c.drift?70:26)*dt;let n=r|0;if(Math.random()<r-n)n++;if(n)smoke(c,!c.drift,n);}
+  if(!on&&smkT<=0)return;if(!on)smkT-=dt;
+  if(on)for(const c of list){if(c.v<110||c.pit)continue;const d=Math.hypot(c.x-cam.position.x,c.y-cam.position.z);if(d>1500)continue;
     const fx=Math.cos(c.h),fz=Math.sin(c.h),lx=-fz,lz=fx,rate=c.v/520*170*dt*(c===me&&camMode===1?.3:1);let n=rate|0;if(Math.random()<rate-n)n++;
     for(let j=0;j<n;j++){const sd=j%2?1:-1,i=SP.i;SP.i=(SP.i+1)%SPN;
       SP.pos[i*3]=c.x-fx*15*S+lx*sd*10.6*S+(Math.random()-.5)*6;SP.pos[i*3+1]=(c.hy||0)+2+Math.random()*3;SP.pos[i*3+2]=c.y-fz*15*S+lz*sd*10.6*S+(Math.random()-.5)*6;
@@ -355,6 +358,12 @@ function sprayTick(dt,list){const on=((wet||DEF.rain)&&!lite)||introOn;SPRAY.vis
     SP.pos[i*3]+=SP.vel[i*3]*dt;SP.pos[i*3+1]+=SP.vel[i*3+1]*dt;SP.pos[i*3+2]+=SP.vel[i*3+2]*dt;
     const t=a/SP.life[i];spA[i*2]=.4*(1-t)*Math.min(1,t*7);spA[i*2+1]=9+52*t;}
   spG.attributes.position.needsUpdate=true;spG.attributes.al.needsUpdate=true;spM.uniforms.sc.value=innerHeight*rn.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));}
+/* 배기 불꽃: 팝콘이 터질 때 뒤에서 번쩍 */
+const FLM=[];for(let i=0;i<8;i++){const s=new TH.Sprite(new TH.SpriteMaterial({map:texGlow,color:0xffa040,transparent:true,depthWrite:false,blending:TH.AdditiveBlending,fog:false}));s.visible=false;s.userData.t=0;scene.add(s);FLM.push(s);}let flI=0;
+function flame(c){if(c.pit||(c===me&&camMode===0))return;for(let j=0;j<2;j++){const s=FLM[flI=(flI+1)%8];s.userData.c=c;s.userData.t=s.userData.d=.07+Math.random()*.05;s.userData.b=26+j*5+Math.random()*4;s.userData.k=j?8+Math.random()*5:13+Math.random()*9;s.material.color.set(j?0xfff0c0:Math.random()<.3?0x6fa8ff:0xff8a30);s.visible=true;}}
+function flameTick(dt){for(const s of FLM){if(!s.visible)continue;const u=s.userData;u.t-=dt;if(u.t<=0){s.visible=false;continue;}const c=u.c;s.position.set(c.x-Math.cos(c.h)*u.b*S,(c.hy||0)+7*S,c.y-Math.sin(c.h)*u.b*S);s.scale.setScalar(u.k*(.5+.5*u.t/u.d));}}
+/* 마른 길 타이어 연기: 드리프트는 뒷바퀴, 세게 밟는 브레이크는 앞바퀴 */
+let smkT=0;function smoke(c,fr,n){const fx=Math.cos(c.h),fz=Math.sin(c.h);for(let j=0;j<n;j++){const sd=Math.random()<.5?1:-1,i=SP.i,b=fr?13:-15;SP.i=(SP.i+1)%SPN;SP.pos[i*3]=c.x+fx*b*S-fz*sd*10.6*S+(Math.random()-.5)*4;SP.pos[i*3+1]=(c.hy||0)+1.5+Math.random()*2;SP.pos[i*3+2]=c.y+fz*b*S+fx*sd*10.6*S+(Math.random()-.5)*4;const k=fr?.8:.3;SP.vel[i*3]=fx*c.v*k-fz*sd*22;SP.vel[i*3+1]=26+Math.random()*30;SP.vel[i*3+2]=fz*c.v*k+fx*sd*22;SP.age[i]=0;SP.life[i]=.5+Math.random()*.5;}smkT=1.2;}
 /* 날씨: 맵을 만들 때 원래 값을 저장해 두고, 비/맑음을 바로 바꿈 */
 function wxSave(){WXD={top:skyU.top.value.clone(),hor:skyU.hor.value.clone(),glow:skyU.glow.value.clone(),sunK:skyU.sunK.value,fog:scene.fog.color.clone(),fn:scene.fog.near,ff:scene.fog.far,hi:hemi.intensity,si:sun.intensity,roads:[],cl:[]};
   world.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial&&[texRoad,texPit,texChk,texKerb].includes(m.map)&&!WXD.roads.some(r=>r.m===m))WXD.roads.push({m,r:m.roughness,me:m.metalness,c:m.color.clone()});if(m&&m.map===texCloud&&!WXD.cl.includes(m))WXD.cl.push(m);});}
@@ -1145,12 +1154,17 @@ function mkEngine(a,dest,o){o=o||{};const vol=o.vol||1,t0=a.currentTime;
   return E;}
 /* 출발 신호음: 빨간불이 켜질 때마다 짧은 '삑' */
 function pip(a,dest,t,last){a=a||ac();dest=dest||OUT();if(!a||!dest||!sndOn)return;t=t==null?a.currentTime:t;const o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='square';o.frequency.value=last?1046:880;f.type='lowpass';f.frequency.value=3000;g.gain.setValueAtTime(.0005,t);g.gain.exponentialRampToValueAtTime(.16,t+.005);g.gain.setValueAtTime(.16,t+.1);g.gain.exponentialRampToValueAtTime(.0005,t+.16);o.connect(f);f.connect(g);g.connect(dest);o.start(t);o.stop(t+.18);}
-function engStart(){const a=ac();if(!a||eng)return;eng=mkEngine(a,OUT(),{vol:1});AIE=[mkEngine(a,OUT(),{vol:.3,pan:-.5}),mkEngine(a,OUT(),{vol:.3,pan:.5})];AIE.forEach((e,i)=>{e.bT=.6+i*.9;e.bU=0;});}
-function engSet(v,on){if(!eng||!AC)return;if(!on){eng.on=false;eng.set(eng.rpm,0);AIE.forEach(e=>{e.on=false;e.set(e.rpm,0);});}}
+/* 새 배기음(engine.js): 엔진 종류 고르기, 발 떼면 팝콘, 타이어 비명. 파일이 없으면 예전 소리 */
+const MX=window.MongEngine;let eTy=MX&&MX.types[SV.eng]?SV.eng:'v10',RDS=null,thr0=0,sk0=0,buzz=0;
+if(MX)MX.ready();
+function engStart(){const a=ac();if(!a)return;if(MX){if(eng&&eng.type===eTy)return;if(eng)[eng,...AIE].forEach(e=>e.stop());eng=MX.create(a,OUT(),{type:eTy,vol:1});eng.onPop=()=>me&&flame(me);
+    const ot=['v10','v6','v8'].filter(t=>t!==eTy);AIE=[0,1].map(i=>{const e=MX.create(a,OUT(),{type:ot[i],vol:.34,pan:i?.5:-.5});e.bT=.6+i*.9;e.bU=0;e.lt=1;e.onPop=()=>e.car&&flame(e.car);return e;});if(!RDS)RDS=MX.road(a,OUT());return;}
+  if(eng)return;eng=mkEngine(a,OUT(),{vol:1});AIE=[mkEngine(a,OUT(),{vol:.3,pan:-.5}),mkEngine(a,OUT(),{vol:.3,pan:.5})];AIE.forEach((e,i)=>{e.bT=.6+i*.9;e.bU=0;});}
+function engSet(v,on){if(!eng||!AC)return;if(!on){if(RDS)RDS.set(0,0);eng.on=false;eng.set(eng.rpm,0);AIE.forEach(e=>{e.on=false;e.set(e.rpm,0);});}}
 const rpmOf=v=>{const gr=gearOf(v),fr=clamp((v-(gr-1)*68)/68,0,1);return v<5?9000:8600+fr*3400;};
 /* 매 프레임 소리: 그리드 공회전·회전수 올리기 → 불 켜지면 런치 회전수에서 떨림 → 출발 굉음·변속 끊김·감속 팝 + 주변 차 2대 */
 function sndTick(dt){if(!eng||!AC)return;const on=sndOn&&!paused&&(state==='race'||state==='count')&&!!me;eng.on=on;AIE.forEach(e=>e.on=on);
-  if(!on){eng.set(eng.rpm,0);AIE.forEach(e=>e.set(e.rpm,0));return;}
+  if(!on){if(RDS)RDS.set(0,0);eng.set(eng.rpm,0);AIE.forEach(e=>e.set(e.rpm,0));return;}
   let rpm,thr;
   if(state==='count'){const n=setLights.n||0;
     if(n===0){blipT-=dt;if(blipT<=0){blipT=1+Math.random()*1.3;blipU=.3;}if(blipU>0){blipU-=dt;rpm=9800;thr=1;}else{rpm=4500+Math.sin(cdT*9)*90;thr=.22;}}
@@ -1159,13 +1173,18 @@ function sndTick(dt){if(!eng||!AC)return;const on=sndOn&&!paused&&(state==='race
     sGear=1;lastV=0;}
   else{const gr=gearOf(me.v);rpm=rpmOf(me.v);if(raceT<.45&&!me.pit)rpm=Math.max(rpm,11300);
     const acc=(me.v-lastV)/Math.max(dt,1e-3);thr=me.fin?.25:(brake||acc<-60)?0:(acc>12||me.v>=VMAX*.96)?1:.45;if(me.lim)thr=.45;if(me.bstT>0)thr=1;
-    if(gr>sGear&&me.v>5)eng.cut();else if(gr<sGear&&!me.pit)eng.pop();sGear=gr;
-    if(thr===0&&rpm>9300&&!me.pit){popT-=dt;if(popT<=0){popT=.05+Math.random()*.18;eng.pop();}}else popT=0;
+    if(gr>sGear&&me.v>5)eng.cut();else if(gr<sGear&&!me.pit){if(eng.down)eng.down();else eng.pop();}sGear=gr;
+    if(eng.burst){ // 밟다가 떼는 순간 팝콘 한 줌, 그 뒤로 브레이크 밟는 동안 드문드문
+      if(thr0>.6&&thr<.2&&rpm>8000&&!me.pit){eng.burst(clamp((rpm-8000)/3600,.2,1));popT=.7;}else if(thr===0&&rpm>8800&&!me.pit){popT-=dt;if(popT<=0){popT=.12+Math.random()*.4;eng.pop(null,.5);}}thr0=thr;
+      if(thr===1&&me.v>=VMAX*.985){buzz+=dt;rpm=11900+(buzz*26%1<.5?0:-420);}else buzz=0;
+      const wt=(wet||DEF.rain)?.35:1,sk=me.pit||me.off||me.fin?0:me.drift?1:brake&&me.v>210?.55:Math.abs(me.steer)>.8&&me.v>230?.32:0;sk0+=(sk*wt-sk0)*Math.min(1,dt*(sk?16:9));RDS.set(sk0<.02?0:sk0,clamp(me.v/VMAX,0,1.1));}
+    else if(thr===0&&rpm>9300&&!me.pit){popT-=dt;if(popT<=0){popT=.05+Math.random()*.18;eng.pop();}}else popT=0;
     lastV=me.v;
     const near=cars.filter(c=>!c.me).map(c=>({c,d:Math.hypot(c.x-me.x,c.y-me.y)})).sort((p,q)=>p.d-q.d);
     const fx=Math.cos(me.h),fy=Math.sin(me.h);
     AIE.forEach((e,i)=>{const p=near[i];if(!p){e.lv=0;e.set(e.rpm,0);return;}const c=p.c,dx=c.x-me.x,dy=c.y-me.y,side=-dx*fy+dy*fx,close=((me.v*fx-c.v*Math.cos(c.h))*dx+(me.v*fy-c.v*Math.sin(c.h))*dy)/Math.max(p.d,1);
-      e.lv=Math.pow(clamp(1-p.d/650,0,1),1.6);e.pan(side/160);const r=rpmOf(c.v)*(1+clamp(close/2600,-.08,.08));e.set(c.pit?6500:r,c.pit?.3:.85);});}
+      e.lv=Math.pow(clamp(1-p.d/650,0,1),1.6);e.pan(side/160);const r=rpmOf(c.v)*(1+clamp(close/2600,-.08,.08));const ac2=(c.v-(c.sv==null?c.v:c.sv))/Math.max(dt,1e-3);c.sv=c.v;const th=c.pit?.3:ac2<-90?0:.9;
+      if(e.burst&&e.car===c&&e.lt>.5&&th===0&&e.lv>.12)e.burst(.6);e.car=c;e.lt=th;e.set(c.pit?6500:r,e.burst?th:c.pit?.3:.85);});}
   eng.set(rpm,thr);}
 function beep(f,d,type,vol){const a=ac();if(!a||!sndOn)return;const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(OUT());o.start();o.stop(a.currentTime+d+.02);}
 function noiseB(len,freq,vol){const a=ac();if(!a||!sndOn)return;const b=a.createBuffer(1,a.sampleRate*len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(OUT());s.start();}
@@ -1253,7 +1272,7 @@ function playerDrive(c,dt){
   else if(c.v<top)c.v=Math.min(top,c.v+ACC*(c.bstT>0?BST.acc:1)*Math.max(.15,1-(c.v/topRaw)**2)*dt);else c.v=Math.max(top,c.v-(c.lim?520:top>=topRaw-1?110:help?BRAKE*.8:300)*dt);
   const yaw=c.steer*Math.min(3.6,GRIP/Math.max(c.v,60))*Math.min(1,Math.max(c.v/60,.25))*(c.drift?DRIFT.yaw:1);c.h+=yaw*dt;
   // 차가 가는 방향(md): 평소엔 핸들 방향 그대로(안 미끄러짐), 드리프트 때만 살짝 늦게 따라감
-  {const d=wrapA(c.h-c.md);if(c.drift){c.dT+=dt;c.md+=clamp(d,-DRIFT.follow*dt,DRIFT.follow*dt);const d2=wrapA(c.h-c.md);if(Math.abs(d2)>DRIFT.max)c.md=c.h-Math.sign(d2)*DRIFT.max;c.skT-=dt;if(c.skT<=0){c.skT=.16;noiseB(.2,2300,.1);}}
+  {const d=wrapA(c.h-c.md);if(c.drift){c.dT+=dt;c.md+=clamp(d,-DRIFT.follow*dt,DRIFT.follow*dt);const d2=wrapA(c.h-c.md);if(Math.abs(d2)>DRIFT.max)c.md=c.h-Math.sign(d2)*DRIFT.max;c.skT-=dt;if(c.skT<=0){c.skT=.16;if(!MX)noiseB(.2,2300,.1);}}
    else c.md=Math.abs(d)<.01||Math.abs(d)>.8?c.h:c.md+d*Math.min(1,dt*10);}
   c.x+=Math.cos(c.md)*c.v*dt;c.y+=Math.sin(c.md)*c.v*dt;topV=Math.max(topV,c.v);
   if(off)c.shake=Math.max(c.shake,.5);else if(Math.abs(c.lat)>HW-2&&T.K[c.idx]>.0009)c.shake=Math.max(c.shake,.25);}
@@ -1343,7 +1362,7 @@ addEventListener('resize',resize);
 function applyQ(){buildWorld(trk);if(state!=='menu'&&me){for(const c of cars)world.add(c.obj);}resize();$('oQ').textContent='화면: '+(lite?'가볍게 (느린 폰)':'선명하게');}
 
 /* ---------- 메뉴 ---------- */
-function optUi(){$('oLap').textContent='랩 수: '+LAPS+'바퀴'+(LAPS>3?' · 피트 1번':' · 피트 없음');$('oAi').textContent='상대: '+AI_NM[aiLv];$('oHelp').textContent='핸들 도움: '+(help?'켜짐':'꺼짐');$('oW').textContent='날씨: '+(wet?'비 🌧️':'맑음 ☀️');$('bSnd').textContent=sndOn?'🔊':'🔇';$('oQ').textContent='화면: '+(lite?'가볍게 (느린 폰)':'선명하게');
+function optUi(){if(MX)$('oEng').textContent='🔊 엔진: '+MX.types[eTy].n+' (누르면 바뀌고 소리가 나요)';$('oLap').textContent='랩 수: '+LAPS+'바퀴'+(LAPS>3?' · 피트 1번':' · 피트 없음');$('oAi').textContent='상대: '+AI_NM[aiLv];$('oHelp').textContent='핸들 도움: '+(help?'켜짐':'꺼짐');$('oW').textContent='날씨: '+(wet?'비 🌧️':'맑음 ☀️');$('bSnd').textContent=sndOn?'🔊':'🔇';$('oQ').textContent='화면: '+(lite?'가볍게 (느린 폰)':'선명하게');
   [...$('maps').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===trk));
   const lb=(SV.lapBy&&SV.lapBy[trk])||(trk==='oval'&&SV.lap),b=SV.best&&(SV.best[trk+'_'+LAPS+'_'+aiLv]||(trk==='oval'&&SV.best[LAPS+'_'+aiLv]));
   $('mRec').textContent=DEFS[trk].name+' · '+(lb?'가장 빠른 랩 '+fmt(lb):'아직 기록이 없어요')+(b?' · 이 설정 최고 '+fmt(b):'')+(SV.wins?' · 우승 '+SV.wins+'번':'');}
@@ -1355,6 +1374,7 @@ $('oAi').onclick=()=>{aiLv=(aiLv+1)%3;SV.ai=aiLv;saveS();optUi();};
 $('oHelp').onclick=()=>{help=!help;SV.help=help;saveS();optUi();};
 $('oQ').onclick=()=>{lite=!lite;SV.lite=lite;saveS();applyQ();};
 $('oW').onclick=()=>{wet=!wet;SV.wet=wet;saveS();wxApply(wetV());optUi();};
+$('oEng').hidden=!MX;$('oEng').onclick=()=>{if(!MX)return;eTy=MX.next(eTy);SV.eng=eTy;saveS();optUi();const a=ac();if(a&&sndOn){if(a.state==='suspended')a.resume();MX.demo(a,OUT(),eTy);}};
 $('oIntro').onclick=()=>film(true);
 const goGate=()=>{const go=()=>startRace();if(window.MongGate)MongGate.play(go);else go();};
 $('bGo').onclick=()=>{ac();goGate();};
