@@ -27,7 +27,9 @@
     sn.onclick=function(){v.muted=!v.muted;v.volume=1;lab();if(v.paused)v.play().catch(function(){});};
     v.onended=function(){close(o.end);};v.onerror=function(){fail();};
     v.onplaying=function(){v.style.opacity=1;q('.ld').hidden=true;sn.hidden=false;lab();};
-    v.ontimeupdate=function(){if(v.currentTime>F.TITLE)q('.ti').classList.add('on');};
+    // 길쭉한 폰은 양옆이 잘리므로, 마지막 정면 장면에서 왼쪽 차 이름까지 보이게 화면을 천천히 옮긴다
+    if(pt)v.style.transition='object-position 1.5s ease-in-out';
+    v.ontimeupdate=function(){if(v.currentTime>F.TITLE)q('.ti').classList.add('on');if(pt)v.style.objectPosition=v.currentTime>9.7?'0% 50%':'50% 50%';};
     document.body.appendChild(w);
     get('film/race_intro_'+(pt?'tall':'wide')+'.mp4',7000).then(function(u){return calm().then(function(){return u;});}).then(function(u){
       if(done)return;v.src=u;
