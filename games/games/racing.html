@@ -339,6 +339,7 @@ h2{font-family:var(--f-disp);font-style:italic;font-weight:700;font-size:34px;li
 
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./film.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -1987,11 +1988,14 @@ window.__apex={fly(n){return FX.flyby(n)},get st2(){return T.st2},get st0(){retu
 })();
 </script>
 <script>
-/* 3D 인트로: 운전석 레이싱(racing3d.html)의 인트로 장면만 전체 화면으로 잠깐 띄운다. 창마다 한 번. */
+/* 인트로: 미리 만든 영상(film.js)을 튼다. 못 불러오면 운전석 레이싱(racing3d.html)의 3D 인트로가 대신 나온다. 창마다 한 번. */
 (function(){
   function play(force){
     if(!force){if(/nointro|auto/.test(location.search))return;try{if(sessionStorage.getItem('r3intro')==='1')return;}catch(e){}}
     if(document.getElementById('in3d'))return;
+    if(window.MongFilm){try{sessionStorage.setItem('r3intro','1');}catch(e){}MongFilm.play({sub:'빗길 자리 싸움 · 출발 준비!',sound:force,fail:old});}else old();
+  }
+  function old(){
     var w=document.createElement('div');w.id='in3d';
     w.style.cssText='position:fixed;inset:0;z-index:99999;background:#05070c;transition:opacity .45s';
     w.innerHTML='<div style="position:absolute;inset:0;display:grid;place-items:center;color:#9aa6b8;font:600 15px sans-serif">🏎️ 불러오는 중…</div>'

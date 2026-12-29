@@ -149,6 +149,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script src="./three.min.js"></script>
 <script src="./ticket.js"></script>
 <script src="./voice.js"></script>
+<script src="./film.js"></script>
 <script>
 (function(){
 'use strict';
@@ -430,6 +431,8 @@ function introStart(){if(state!=='menu'||!world)return;introOn=true;state='intro
   $('ovStart').hidden=true;$('intro').hidden=false;$('inTitle').classList.remove('on');$('inFade').style.opacity=0;$('inSnd').hidden=false;
   IN.cars=[ME,RIVALS[0],RIVALS[1],RIVALS[2],RIVALS[4],RIVALS[6]].map((tm,i)=>{const o={tm,K:IN_KEYS[i],v:380,pL:null};o.obj=mkCar(tm,false);o.rl=addRainLight(o.obj);world.add(o.obj);return o;});
   wxApply(true);introPose(0);introCam();}
+// 12/29: 처음에는 미리 만든 영상(film/)을 틀고, 못 불러오면 아래 3D 인트로가 대신 나온다
+function film(snd){if(state!=='menu'||!window.MongFilm)return introStart();MongFilm.play({sub:'빗길 자리 싸움 · 운전석에서 달려요',sound:snd,fail:()=>introStart()});}
 function introEnd(){if(!introOn)return;introOn=false;if(EMB){$('inFade').style.opacity=1;$('inSkip').hidden=true;$('inSnd').hidden=true;if(IN.eng){IN.eng.on=false;const e=IN.eng;IN.eng=null;try{e.stop();}catch(_){}}embSay('end');return;}for(const o of IN.cars)world.remove(o.obj);IN.cars=[];HV=null;
   if(IN.eng){IN.eng.on=false;IN.eng.set(IN.eng.rpm,0);const e=IN.eng;setTimeout(()=>e.stop(),400);IN.eng=null;}
   $('intro').hidden=true;if(state==='intro'){state='menu';$('ovStart').hidden=false;}if(DEF.id!==trk)buildWorld(trk);else wxApply(wetV());}
@@ -1352,7 +1355,7 @@ $('oAi').onclick=()=>{aiLv=(aiLv+1)%3;SV.ai=aiLv;saveS();optUi();};
 $('oHelp').onclick=()=>{help=!help;SV.help=help;saveS();optUi();};
 $('oQ').onclick=()=>{lite=!lite;SV.lite=lite;saveS();applyQ();};
 $('oW').onclick=()=>{wet=!wet;SV.wet=wet;saveS();wxApply(wetV());optUi();};
-$('oIntro').onclick=()=>introStart();
+$('oIntro').onclick=()=>film(true);
 const goGate=()=>{const go=()=>startRace();if(window.MongGate)MongGate.play(go);else go();};
 $('bGo').onclick=()=>{ac();goGate();};
 $('bAgain').onclick=()=>{goGate();};
@@ -1365,13 +1368,13 @@ $('bSnd').onclick=()=>{sndOn=!sndOn;SV.snd=sndOn;saveS();optUi();if(!sndOn)engSe
 let noAutoPause=false;document.addEventListener('visibilitychange',()=>{if(!noAutoPause&&document.hidden&&(state==='race'||state==='count'))pause(true);});
 
 /* ---------- 돌리기 ---------- */
-let last=performance.now(),frN=0,frT=0;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){update(dt);updateHud(dt);}if(state==='intro')introTick(dt);gfxTick(dt);render(dt);
+let frN0=0,last=performance.now(),frN=0,frT=0;
+function frame(now){if(window.MongFilm&&MongFilm.on&&frN0++>2){last=now;requestAnimationFrame(frame);return;}const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused){update(dt);updateHud(dt);}if(state==='intro')introTick(dt);gfxTick(dt);render(dt);
   if(state==='race'&&!lite&&!autoLite&&SV.lite==null){frN++;frT+=dt;if(frN===180&&frT/180>.036){autoLite=true;lite=true;applyQ();toast('화면을 가볍게 바꿨어요',1.6);}}
   requestAnimationFrame(frame);}
 buildWorld(trk);optUi();resize();$('ovLoad').hidden=true;requestAnimationFrame(frame);
 if(EMB){try{sessionStorage.setItem('r3intro','1');}catch(e){}const sp=$('inTitle').querySelector('span');if(sp)sp.textContent='빗길 자리 싸움 · 출발 준비!';introStart();embSay(introOn?'start':'end');}
-else if(!/nointro/.test(location.search)){let seen=false;try{seen=sessionStorage.getItem('r3intro')==='1';sessionStorage.setItem('r3intro','1');}catch(e){}if(!seen)introStart();}
+else if(!/nointro/.test(location.search)){let seen=false;try{seen=sessionStorage.getItem('r3intro')==='1';sessionStorage.setItem('r3intro','1');}catch(e){}if(!seen)film(false);}
 window.__r3={get state(){return state},get cars(){return cars},get me(){return me},get T(){return T},start:startRace,step(dt,n){paused=false;$('ovPause').hidden=true;for(let i=0;i<(n||1);i++){update(dt);updateHud(dt);}render(dt);},
   intro:{start:()=>introStart(),end:()=>introEnd(),get on(){return introOn},get t(){return IN.t},tick:dt=>{const h=IN.hold;IN.hold=0;introTick(dt);IN.hold=h;render(0);},set hold(v){IN.hold=v;},get cars(){return IN.cars}},set wet(v){wet=!!v;wxApply(wetV());},get mir(){return MIR;},get wet(){return wet},snd:{mkMaster,mkEngine,pip,rpmOf,gearOf,get on(){return sndOn},set on(v){sndOn=!!v},get eng(){return eng},get ai(){return AIE}},steer(v){ptr.clear();if(v)ptr.set(999,v);},brake(v){brake=!!v;},set help(v){help=!!v;},set ai(v){aiLv=v;},set laps(v){LAPS=v;},get hits(){return hits},cam(m){camMode=m;},lite(v){lite=!!v;applyQ();},get raceT(){return raceT},
   noPause(){noAutoPause=true;paused=false;$('ovPause').hidden=true;},finishOrder:()=>finishOrder,ranks,track(id){pickMap(id);},btn:wheelBtn,get pit(){return{E0,E1,X0,X1,PIT_OFF,N,HW,BOXES}},get DEF(){return DEF},view(p,l,fov){HV=p?[p,l,fov]:null;render(0);},maps:MAPS,hAt:c=>hAt(c),get W(){return W},pj:k=>pj(k),wheelHit,render(){render(0);}};
