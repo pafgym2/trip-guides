@@ -23,6 +23,7 @@
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--ink);color:var(--text);overflow:hidden;font-family:var(--f-body);}
 body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none;}
+#game3{position:fixed;inset:0;width:100%;height:100%;display:none;}body.real3d #game3{display:block;}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
@@ -70,6 +71,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 #banner.go{font-family:var(--f-disp);font-size:40px;font-style:italic;color:var(--green)}
 #banner.call{top:33%;background:rgba(10,16,30,.92);font-family:var(--f-disp);font-size:clamp(26px,8vw,44px);font-style:italic;line-height:1.05;padding:12px 20px;white-space:nowrap}
 #banner.call small{display:block;font-family:var(--f-body);font-style:normal;font-size:14px;font-weight:600;opacity:.8;margin-top:5px}
+body.g3in #banner.call{top:auto;bottom:14px;font-size:24px;padding:8px 18px}
 #banner.call.rdy{color:#ffe08a;border-color:var(--amber)}
 #banner.call.gogo{color:var(--green);border-color:var(--green);font-size:clamp(44px,14vw,72px)}
 #banner.warn{border-color:var(--amber);color:#ffe0a6}
@@ -251,6 +253,7 @@ body.v3d #stand{left:auto;right:calc(10px + env(safe-area-inset-right,0px));top:
 canvas.dg{display:block;width:100%;max-width:300px;aspect-ratio:16/15;margin:0 auto 9px;border-radius:10px}
 </style>
 
+<canvas id="game3" aria-hidden="true"></canvas>
 <canvas id="game" aria-label="쇼트트랙 경기장"></canvas>
 
 <div id="hud" hidden>
@@ -361,6 +364,9 @@ canvas.dg{display:block;width:100%;max-width:300px;aspect-ratio:16/15;margin:0 a
 
 <script src="./ticket.js"></script>
 <script src="./fx.js"></script>
+<script src="./three.min.js" async></script>
+<script src="./skate3d_body.js" async></script>
+<script src="./skate3d.js" async></script>
 <script>
 (()=>{
 'use strict';
@@ -1136,7 +1142,42 @@ function draw3D(){
   if(me.v>9&&me.eff===2&&state==='race'){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;const n2=10,cx0=W/2,cy0=H*.55;for(let i=0;i<n2;i++){const a=i*2.399+Math.floor(raceT*14)*1.7,r0=Math.max(W,H)*.48,r1=r0+30+(me.v-9)*14;ctx.beginPath();ctx.moveTo(cx0+Math.cos(a)*r0,cy0+Math.sin(a)*r0);ctx.lineTo(cx0+Math.cos(a)*r1,cy0+Math.sin(a)*r1);ctx.stroke();}}
   ctx.setTransform(DPR,0,0,DPR,0,0);const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.hypot(W,H)*.62);vg.addColorStop(0,'rgba(5,12,24,0)');vg.addColorStop(1,'rgba(5,12,24,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
 }
+
+/* ---------- 진짜 3D 화면(skate3d.js). 안 되는 기기에서는 아래 옛 그림으로 돌아갑니다 ---------- */
+let g3Bad=/[?&]no3d/.test(location.search),g3T=0,g3Cam=null,g3K=0,g3Fly=0;
+function g3Ready(){if(g3Bad)return false;const G=window.Skate3D;if(!G||!window.THREE||!window.SKATE_BODY)return false;if(G.ok)return true;
+  try{if(!G.init($('game3'),{UF:UF}))g3Bad=true;}catch(e){g3Bad=true;console.warn('3D 화면을 열지 못했어요',e);}
+  if(!g3Bad)$('game3').addEventListener('webglcontextlost',()=>{g3Bad=true;});return !g3Bad;}
+function g3Draw(mode){ // mode: race · cut · menu
+  const now=performance.now(),dt=Math.min(.05,(now-(g3T||now))/1000);g3T=now;const paused=state==='paused',slow=cutActive&&me?(me.fin?.1:.3):1;if(!paused)g3K+=dt*slow;
+  const W=VW,H=VH,fin=me&&me.fin;
+  const list=sk.map(s=>{const q=pos(U0+s.P,s.d),c=Math.cos(q.h),n=Math.sin(q.h);
+    if(!s.tr)s.tr=[];if(!paused&&s.started&&s.fallT<=0&&s.v>2){const l=s.tr[s.tr.length-1];if(!l||Math.hypot(l.x-q.x,l.y-q.y)>.45){s.tr.push({x:q.x,y:q.y});if(s.tr.length>46)s.tr.shift();}}
+    const pre=!s.started&&!s.fin,go=(state==='set'&&readySaid)||(state==='race'&&pre);
+    return{x:q.x,z:-q.y,h:q.h,rx:n,rz:c,c:q.c,d:s.d,v:s.started?s.v:0,ph:s.ph,eff:s.eff,slide:s.slide,fall:s.fallT,kick:s.kick>0,fin:s.fin,stand:pre&&!go,set:pre&&go,win:s.fin&&s.me&&!s.dq&&finPlace()===1&&!cutActive,me:s.me&&mode!=='menu',name:s.me?String(s.name||'나').replace(/\(.*$/,'').slice(0,6):String(s.name||'').slice(0,6),suit:s.suit,helm:s.helm,tr:s.tr};});
+  let C;
+  if(mode==='race'){const p=pos(U0+me.P,me.d),ha=pos(U0+me.P+4.5,me.d).h;if(cam3H==null)cam3H=ha;let dh=ha-cam3H;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;cam3H+=dh*(1-Math.exp(-dt*5.5));
+    const cf=Math.cos(cam3H),sf=-Math.sin(cam3H),dist=portrait?5.0:4.3,hg=portrait?2.25:1.75,px=p.x,pz=-p.y,sk2=shakeT>0?(shakeT-=dt,.06):0;
+    C={p:[px-cf*dist+rnd(-sk2,sk2),hg+rnd(-sk2,sk2),pz-sf*dist],l:[px+cf*4.2,portrait?.25:.62,pz+sf*4.2],fov:portrait?62:50,f:[px+cf*2,pz+sf*2],roll:p.c?-Math.min(.05,me.v*.004):0};
+    if(state==='set'){ // 출발 전: 앞에서 선수를 비추다가 뒤로 돌아가요
+      const t=Math.min(1,Math.max(0,(setT-.85)/1.3)),e=t*t*(3-2*t),a=(1-e)*2.55,r0=portrait?3.1:2.7,r=r0+(dist-r0)*e,ca=Math.cos(cam3H+a),sa=-Math.sin(cam3H+a);C.p=[px-ca*r,1.15+(hg-1.15)*e,pz-sa*r];C.l=[px+cf*4.2*e,(portrait?1.62:1.3)+(C.l[1]-(portrait?1.62:1.3))*e,pz+sf*4.2*e];C.fov=lerpN(portrait?52:38,C.fov,e);}
+  }else if(mode==='cut'){const mx=me.P-D,mz=me.d,tx=mx<-2.5?mx+clamp(.45+(mx+5)*.22,.45,1):Math.min(mx*.6,1);cutCamX=cutCamX==null?tx:cutCamX+(tx-cutCamX)*.22;const b=pos(UF,0),hc=Math.cos(b.h),hs=Math.sin(b.h),L=(x,y,d)=>[b.x+hc*x+hs*d,y,-(b.y+hs*x-hc*d)],orb=Math.min(cutT,3)*.22,ds=portrait?3.7:3.4;
+    C={p:L(cutCamX+(portrait?1.85:2.25)-orb,.42+orb*.12,mz-ds+.25),l:L(cutCamX-(portrait?.4:.1),portrait?.62:.52,mz),fov:portrait?50:40};
+  }else{const t=g3K*.05,ld=list[0],a=t*2*Math.PI*.5+.6;C={p:[Math.cos(a)*19,2.6+Math.sin(t*3)*.7,Math.sin(a)*8.6],l:[ld?ld.x*.75:0,.7,ld?ld.z*.75:0],fov:portrait?62:46,f:ld?[ld.x,ld.z]:[0,0]};}
+  const lap=me?Math.floor(me.P/LAP):0,st=me&&mode==='race'?stars.filter(q=>q.lap!==lap).map(q=>{const p=pos(q.u,q.d);return[p.x,-p.y,(p.x-C.p[0])**2+(p.y+C.p[2])**2];}).sort((a,b)=>a[2]-b[2]).slice(0,10):[];
+  const gs=[];if(mode==='race'&&guideOn()){const ua=Math.floor((U0+me.P-1.5)/1.2)*1.2,mk=(fn,c)=>{const o=[];for(let i=0;i<36;i++){const p=pos(ua+i*1.2,fn(ua+i*1.2));o.push([p.x,-p.y]);}gs.push({p:o,c:c});};mk(drill?drill.g:lineD,[.05,.75,.32]);if(drill&&drill.rv&&!drill.passed)mk(drill.r,[.9,.12,.12]);}
+  const tt=Math.max(0,raceT);window.Skate3D.draw({t:g3K,dt:dt*slow,paused:paused,cam:C,sk:list,stars:st,knocks:knocks,guides:gs,clock:mode==='menu'?'몽팸':Math.floor(tt/60)+':'+('0'+Math.floor(tt%60)).slice(-2),sub:mode==='menu'?'':'다윤 파이팅!',cheer:mode==='cut'||!!fin||(me&&D-me.P<40),noring:mode!=='race',near:mode==='race'?2.3:0});
+  // 위에 얹는 글자와 효과
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  const vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.45,W/2,H/2,Math.hypot(W,H)*.62);vg.addColorStop(0,'rgba(3,8,18,0)');vg.addColorStop(1,'rgba(3,8,18,'+(mode==='menu'?.75:.5)+')');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  if(mode==='race'&&me.v>9&&me.eff===2&&state==='race'){ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2;const cy0=H*.55;for(let i=0;i<10;i++){const a=i*2.399+Math.floor(raceT*14)*1.7,r0=Math.max(W,H)*.48,r1=r0+30+(me.v-9)*14;ctx.beginPath();ctx.moveTo(W/2+Math.cos(a)*r0,cy0+Math.sin(a)*r0);ctx.lineTo(W/2+Math.cos(a)*r1,cy0+Math.sin(a)*r1);ctx.stroke();}}
+  if(mode==='cut'){if(me.fin&&!me.dq){const pl=finPlace(),txt=(pl===1?'🥇 1등!':pl===2?'🥈 2등!':pl===3?'🥉 3등!':pl+'등')+(me.st.kick==='good'?' 날 내밀기 성공':'');ctx.font='800 '+Math.round(Math.min(34,W*.075))+'px sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(6,14,26,.85)';ctx.strokeText(txt,W/2,H*(portrait?.74:.86));ctx.fillStyle=pl===1?'#ffd23f':'#ffffff';ctx.fillText(txt,W/2,H*(portrait?.74:.86));}
+    if(cutFlash>0){ctx.fillStyle='rgba(255,255,255,'+(cutFlash*.6).toFixed(3)+')';ctx.fillRect(0,0,W,H);if(!paused)cutFlash=Math.max(0,cutFlash-.09);}}
+}
+function lerpN(a,b,t){return a+(b-a)*t;}
 function render(){
+  const inRace=['race','set','hold','paused'].includes(state),g3m=cutActive&&me?'cut':viewMode===0&&!!me&&(inRace||state==='done')?'race':state==='attract'?'menu':'',g3=!!g3m&&g3Ready();document.body.classList.toggle('real3d',g3);
+  if(g3){document.body.classList.toggle('v3d',g3m==='race'&&inRace);if(g3m!=='race')cam3H=null;document.body.classList.toggle('g3in',g3m==='race'&&state==='set'&&!portrait&&setT<2.1);try{g3Draw(g3m);return;}catch(e){g3Bad=true;console.error(e);document.body.classList.remove('real3d');}}
   if(cutActive&&me){document.body.classList.remove('v3d');drawCut();return;}
   {const on3=viewMode===0&&!!me&&['race','set','hold','paused'].includes(state);document.body.classList.toggle('v3d',on3);if(on3){draw3D();return;}cam3H=null;}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0b1622';ctx.fillRect(0,0,VW,VH);
