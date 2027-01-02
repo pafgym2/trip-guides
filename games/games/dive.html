@@ -827,3 +827,4 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!S.paused)
 V.mount($('hud'),$('hHearts'));try{const sv=loadSave();if(sv.last)S.loc=Math.max(0,LOCS.findIndex(l=>l.id===sv.last));if(sv.q)S.q=sv.q;}catch(e){}menu();menuWorld();applyQ();requestAnimationFrame(loop);
 window.__d={S,begin,update,render,dodge,kick,shoot,LOCS,DIFF,zoneAt,zd,setJoy:(x,y)=>{S.joy.x=x;S.joy.y=y;},get world(){return world;},get diver(){return diver;},act:()=>$("act").click(),finish,cam};
 </script>
+<script src="./miyako3d.js"></script>
