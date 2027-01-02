@@ -696,8 +696,8 @@ function thumb(c,i){const x=c.getContext('2d'),w=c.width=224,h=c.height=132,LN=L
  const col=['#2f9a63','#18b39b','#ffffff'][i];x.fillStyle=col;x.beginPath();x.moveTo(w*.5-30,h);x.lineTo(w*.5-(i===2?8:16),96);x.lineTo(w*.5+(i===2?8:16),96);x.lineTo(w*.5+30,h);x.fill();
  if(i===0){x.fillStyle='#2a2740';x.fillRect(w*.5-5,84,10,14);x.fillStyle='#fff';[[w*.5+6,74,7],[w*.5+16,62,9],[w*.5+30,50,11]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],p[2],0,7);x.fill();});x.fillStyle='#ffd23f';x.fillRect(w*.5-20,112,40,4);}
  if(i===2){x.fillStyle='#2f7fe0';x.fillRect(w*.5-24,120,48,5);}if(i===1){x.fillStyle='#fff';x.fillRect(w*.5-22,116,44,4);}}
-function renderMenu(){if(window.MongShop)MongShop.refresh();const box=$('lines');box.innerHTML='';LINES.forEach(function(LN,i){const lock=i>0&&!SAVE.best[LINES[i-1].id],b=SAVE.best[LN.id],el=document.createElement('button');el.className='line'+(lock?' lock':'');el.style.setProperty('--c',LN.c);
-  el.innerHTML='<canvas></canvas><span><span class="nm">'+(lock?'🔒 ':'')+LN.name+'</span><span class="ds">'+(lock?LINES[i-1].name+'를 끝내면 열려요':LN.ds)+'</span>'+(b?'<span class="bs">'+b.md+' ⭐ '+b.stars+' · 💮 '+b.stamps+'</span>':'')+'</span>';
+function renderMenu(){if(window.MongShop)MongShop.refresh();const box=$('lines');box.innerHTML='';LINES.forEach(function(LN,i){const lock=i>1&&!SAVE.best[LINES[i-1].id],b=SAVE.best[LN.id],el=document.createElement('button');el.className='line'+(lock?' lock':'');el.style.setProperty('--c',LN.c);
+  el.innerHTML='<canvas></canvas><span><span class="nm">'+(lock?'🔒 ':'')+LN.name+'</span><span class="ds">'+(lock?LINES[i-1].name+(iga(LINES[i-1].name)==='이'?'을':'를')+' 끝내면 열려요':LN.ds)+'</span>'+(b?'<span class="bs">'+b.md+' ⭐ '+b.stars+' · 💮 '+b.stamps+'</span>':'')+'</span>';
   thumb(el.querySelector('canvas'),i);el.onclick=function(){if(lock){fx('deny');return;}startGame(i);};box.appendChild(el);});
  $('btnSound').textContent=SAVE.sound?'🔊 소리 켬':'🔇 소리 끔';$('btnHelp').textContent=SAVE.help?'💡 도움 켬':'💡 도움 끔';}
 var USE={};if(window.MongShop){MongShop.setup({id:'train',unit:'🎫',get:function(){return SAVE.pts|0;},set:function(v){SAVE.pts=v;save();},items:[
@@ -742,5 +742,6 @@ window.__train={start:function(i){auto=true;start(i||0);},auto:function(v){auto=
  sim:function(dt,n){for(let i=0;i<n&&mode==='play';i++){TT+=dt;update(dt);ptUpdate(dt);}return S?{pos:Math.round(S.pos),v:+S.v.toFixed(1),si:S.si,stars:S.stars,stamps:S.stamps,riders:S.riders,st:S.st,mode:mode,t:Math.round(S.t),end:Math.round(S.L.end)}:{mode:mode};},
  draw:function(){if(!WD)return;if(S){view(S.pos,0,S.v/S.LN.vmax);if(mode==='play')hud(1);}R.render(scene,cam);},get S(){return S;},get W(){return WD;},get look(){return LOOK;},setLook:function(v){LOOK=LOOKT=v;},IN:IN,LINES:LINES,R:R,cam:cam,scene:scene};
 </script>
+<script src="./train3d.js"></script>
 </body>
 </html>
